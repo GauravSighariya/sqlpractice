@@ -45,7 +45,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
   <!-- Scripts -->
-  <script src="/static/app.js?v=4" defer></script>
+  <script src="/static/app.js?v=5" defer></script>
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
   <style>
@@ -101,47 +101,61 @@
 
     <!-- Left Sidebar: Questions -->
     <aside class="w-72 bg-gray-50 border-r border-gray-200 flex flex-col shrink-0 overflow-hidden">
-      <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 sticky top-0 z-10">
-        <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Challenges</h2>
-      </div>
+      <!-- Challenges List -->
+      <div class="flex-1 overflow-hidden flex flex-col">
+        <!-- Playground Button -->
+        <div class="p-2 border-b border-gray-100">
+          <button onclick="enterPlayground()"
+            class="w-full flex items-center gap-2 px-3 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-sm font-medium transition-colors group">
+            <div class="p-1.5 bg-white rounded-md shadow-sm text-indigo-600 group-hover:scale-110 transition-transform">
+              <i class="fas fa-terminal text-xs"></i>
+            </div>
+            <span>SQL Playground</span>
+          </button>
+        </div>
 
-      <div class="overflow-y-auto p-2 scrollbar-thin">
-        {% for topic, topic_questions in grouped_questions.items() %}
-        <details class="group mb-2">
-          <summary
-            class="flex items-center justify-between gap-2 px-3 py-3 cursor-pointer bg-white hover:bg-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow transition-all list-none group-open:bg-gray-50 group-open:border-primary-200 group-open:ring-1 group-open:ring-primary-500/10">
-            <h3 class="text-xs font-bold text-gray-600 uppercase tracking-widest">{{ topic if topic else 'Other' }}</h3>
-            <i
-              class="fas fa-chevron-down text-gray-400 text-[10px] transition-transform duration-200 group-open:rotate-180 group-open:text-primary-500"></i>
-          </summary>
+        <div class="p-3 border-b flex items-center justify-between bg-gray-50/50">
+          <h2 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Challenges</h2>
+        </div>
 
-          <div class="space-y-1 mt-1 pl-1">
-            {% for q in topic_questions %}
-            <a href="#"
-              class="block p-3 rounded-lg border text-left transition-all group/card
+        <div class="overflow-y-auto p-2 scrollbar-thin">
+          {% for topic, topic_questions in grouped_questions.items() %}
+          <details class="group mb-2">
+            <summary
+              class="flex items-center justify-between gap-2 px-3 py-3 cursor-pointer bg-white hover:bg-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow transition-all list-none group-open:bg-gray-50 group-open:border-primary-200 group-open:ring-1 group-open:ring-primary-500/10">
+              <h3 class="text-xs font-bold text-gray-600 uppercase tracking-widest">{{ topic if topic else 'Other' }}
+              </h3>
+              <i
+                class="fas fa-chevron-down text-gray-400 text-[10px] transition-transform duration-200 group-open:rotate-180 group-open:text-primary-500"></i>
+            </summary>
+
+            <div class="space-y-1 mt-1 pl-1">
+              {% for q in topic_questions %}
+              <a href="#"
+                class="block p-3 rounded-lg border text-left transition-all group/card
                {{ 'bg-white border-primary-200 shadow-sm ring-1 ring-primary-500/20' if q.id == default_question.id else 'border-transparent hover:bg-white hover:shadow-sm text-gray-600' }}"
-              data-question-id="{{ q.id }}" data-starter="{{ q.expected_sql|e }}" data-title="{{ q.title|e }}"
-              data-description="{{ q.description|e }}" data-difficulty="{{ q.difficulty|e }}"
-              onclick="selectQuestion(this); return false;">
+                data-question-id="{{ q.id }}" data-starter="{{ q.expected_sql|e }}" data-title="{{ q.title|e }}"
+                data-description="{{ q.description|e }}" data-difficulty="{{ q.difficulty|e }}"
+                onclick="selectQuestion(this); return false;">
 
-              <div class="flex items-center justify-between mb-1">
-                <span
-                  class="font-medium text-sm {{ 'text-primary-700' if q.id == default_question.id else 'text-gray-900 group-hover/card:text-primary-600' }}">
-                  {{ q.title }}
-                </span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded font-medium 
+                <div class="flex items-center justify-between mb-1">
+                  <span
+                    class="font-medium text-sm {{ 'text-primary-700' if q.id == default_question.id else 'text-gray-900 group-hover/card:text-primary-600' }}">
+                    {{ q.title }}
+                  </span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded font-medium 
                   {{ 'bg-green-100 text-green-700' if q.difficulty == 'Easy' else 
                      ('bg-yellow-100 text-yellow-700' if q.difficulty == 'Medium' else 'bg-red-100 text-red-700') }}">
-                  {{ q.difficulty.split()[0] if ' ' in q.difficulty else q.difficulty }}
-                </span>
-              </div>
-              <p class="text-xs text-gray-500 line-clamp-2">{{ q.description }}</p>
-            </a>
-            {% endfor %}
-          </div>
-        </details>
-        {% endfor %}
-      </div>
+                    {{ q.difficulty.split()[0] if ' ' in q.difficulty else q.difficulty }}
+                  </span>
+                </div>
+                <p class="text-xs text-gray-500 line-clamp-2">{{ q.description }}</p>
+              </a>
+              {% endfor %}
+            </div>
+          </details>
+          {% endfor %}
+        </div>
     </aside>
 
     <!-- Center: Editor & Results -->

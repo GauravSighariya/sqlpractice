@@ -256,7 +256,29 @@ async def editor(request: Request, set: str = "practice"):
 
 @app.post("/run")
 async def run_sql(question_id: int = Form(), user_sql: str = Form(default=""), schema_name: str = Form(default=None)):
-    # Find question across all sets
+    # Special Case: Playground Mode (ID = -1)
+    if question_id == -1:
+        target_schema_file = schema_name if schema_name else "hospital.sql"
+        try:
+            schema_sql = load_schema(target_schema_file)
+            user_rows, user_columns = await run_in_threadpool(execute_user_sql, target_schema_file, schema_sql, user_sql)
+            return {
+                "result": {
+                    "success": True,
+                    "rows": [dict(row) for row in user_rows],
+                    "columns": user_columns,
+                },
+                "correct": None, # Indicates Playground/No Validation
+                "expected": None,
+            }
+        except Exception as e:
+             return {
+                "result": {"success": False, "error": str(e)},
+                "correct": False,
+                "expected": None,
+            }
+
+    # Standard Question Logic
     question = None
     for q_set in QUESTION_SETS.values():
         for q in q_set["questions"]:

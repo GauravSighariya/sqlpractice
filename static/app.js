@@ -113,6 +113,47 @@ window.selectQuestion = function (el) {
   syncHiddenSql();
 };
 
+window.enterPlayground = function () {
+  // 1. Update Hidden Form Input to -1 (Special ID for Playground)
+  const qInput = document.getElementById('question_id');
+  if (qInput) qInput.value = "-1";
+
+  // 2. Update Header
+  document.getElementById('q-title').textContent = "SQL Playground";
+  document.getElementById('q-desc').textContent = "Experiment freely with the database. No validation checks.";
+
+  // 3. Hide Difficulty Badge
+  const badge = document.getElementById('q-diff');
+  badge.textContent = "Sandbox";
+  badge.className = "px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap bg-indigo-100 text-indigo-700";
+
+  // 4. Deselect all sidebar items
+  const allLinks = document.querySelectorAll('aside a');
+  allLinks.forEach(a => {
+    a.classList.remove('bg-white', 'border-primary-200', 'shadow-sm', 'ring-1', 'ring-primary-500/20');
+    a.classList.add('border-transparent', 'text-gray-600');
+    const activeTitle = a.querySelector('span.font-medium');
+    if (activeTitle) {
+      activeTitle.classList.remove('text-primary-700');
+      activeTitle.classList.add('text-gray-900');
+    }
+  });
+
+  // 5. Reset Editor
+  if (window.editor) {
+    window.currentStarterSql = "-- Playground Mode\n-- Write any SQL query here\nSELECT * FROM patients LIMIT 5;";
+    window.editor.setValue(window.currentStarterSql);
+    window.editor.setPosition({ lineNumber: 3, column: 32 });
+  }
+
+  // 6. Reset Results
+  document.getElementById('result').innerHTML = `
+      <div class="flex flex-col items-center justify-center h-48 text-gray-400">
+        <i class="fas fa-terminal text-4xl mb-3 opacity-20"></i>
+        <p class="text-sm">Enter SQL to explore the data</p>
+      </div>`;
+};
+
 // Reset button handler
 window.resetEditor = function () {
   if (window.editor) {
