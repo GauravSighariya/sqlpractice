@@ -46,15 +46,6 @@ QUESTION_SETS = {
             },
             {
                 "id": 5,
-                "title": "Nulls Last Sorting",
-                "difficulty": "Medium",
-                "description": "List patients' first_name and allergies. Sort by allergies ascending, putting NULLs at the end.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT first_name, allergies FROM patients ORDER BY allergies ASC NULLS LAST;",
-                "topic": "Basics & Filtering"
-            },
-            {
-                "id": 6,
                 "title": "Pattern Matching",
                 "difficulty": "Easy",
                 "description": "Find patients whose first_name starts with 'J'.",
@@ -63,7 +54,7 @@ QUESTION_SETS = {
                 "topic": "Basics & Filtering"
             },
             {
-                "id": 7,
+                "id": 6,
                 "title": "Age Range with BETWEEN",
                 "difficulty": "Easy",
                 "description": "Find patients born between 1980 and 1990 (inclusive).",
@@ -72,12 +63,21 @@ QUESTION_SETS = {
                 "topic": "Basics & Filtering"
             },
             {
-                "id": 8,
+                "id": 7,
                 "title": "Complex Filtering (IN)",
                 "difficulty": "Easy",
                 "description": "Find patients who live in 'Toronto' or 'Montreal'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT * FROM patients WHERE city IN ('Toronto', 'Montreal');",
+                "topic": "Basics & Filtering"
+            },
+            {
+                "id": 8,
+                "title": "Nulls Last Sorting",
+                "difficulty": "Medium",
+                "description": "List patients' first_name and allergies. Sort by allergies ascending, putting NULLs at the end.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT first_name, allergies FROM patients ORDER BY allergies ASC NULLS LAST;",
                 "topic": "Basics & Filtering"
             },
             {
@@ -147,42 +147,6 @@ QUESTION_SETS = {
             },
             {
                 "id": 16,
-                "title": "Max Weight per Gender",
-                "difficulty": "Medium",
-                "description": "Show gender and the maximum weight for that gender.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT gender, MAX(weight) FROM patients GROUP BY gender;",
-                "topic": "Aggregation Mastery"
-            },
-            {
-                "id": 17,
-                "title": "Admissions Count by Doctor",
-                "difficulty": "Medium",
-                "description": "Count how many admissions each doctor has attended.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT attending_doctor_id, COUNT(*) FROM admissions GROUP BY attending_doctor_id;",
-                "topic": "Aggregation Mastery"
-            },
-            {
-                "id": 18,
-                "title": "High Admission Doctors",
-                "difficulty": "Medium",
-                "description": "Show attending_doctor_id that have more than 1 admission (HAVING clause).",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT attending_doctor_id FROM admissions GROUP BY attending_doctor_id HAVING COUNT(*) > 1;",
-                "topic": "Aggregation Mastery"
-            },
-            {
-                "id": 19,
-                "title": "Total Cost per Patient",
-                "difficulty": "Medium",
-                "description": "Calculate total admission_cost for each patient_id.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT patient_id, SUM(admission_cost) FROM admissions GROUP BY patient_id;",
-                "topic": "Aggregation Mastery"
-            },
-            {
-                "id": 44,
                 "title": "Min Weight",
                 "difficulty": "Easy",
                 "description": "Find the minimum weight of any patient.",
@@ -191,7 +155,44 @@ QUESTION_SETS = {
                 "topic": "Aggregation Mastery"
             },
             {
-                "id": 45,
+                "id": 17,
+                "title": "Max Weight per Gender",
+                "difficulty": "Medium",
+                "description": "Show gender and the maximum weight for that gender.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT gender, MAX(weight) FROM patients GROUP BY gender;",
+                "topic": "Aggregation Mastery"
+            },
+            {
+                "id": 18,
+                "title": "Admissions Count by Doctor",
+                "difficulty": "Medium",
+                "description": "Count how many admissions each doctor has attended.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT attending_doctor_id, COUNT(*) FROM admissions GROUP BY attending_doctor_id;",
+                "topic": "Aggregation Mastery"
+            },
+            {
+                "id": 19,
+                "title": "High Admission Doctors",
+                "difficulty": "Medium",
+                "description": "Show attending_doctor_id that have more than 1 admission (HAVING clause).",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT attending_doctor_id FROM admissions GROUP BY attending_doctor_id HAVING COUNT(*) > 1;",
+                "topic": "Aggregation Mastery"
+            },
+            {
+                "id": 20,
+                "title": "Total Cost per Patient",
+                "difficulty": "Medium",
+                "description": "Calculate total admission_cost for each patient_id.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT patient_id, SUM(admission_cost) FROM admissions GROUP BY patient_id;",
+                "topic": "Aggregation Mastery"
+            },
+            
+            {
+                "id": 21,
                 "title": "Tall Provinces",
                 "difficulty": "Hard",
                 "description": "Show province_id and average height for provinces where the average height is greater than 170.",
@@ -200,7 +201,7 @@ QUESTION_SETS = {
                 "topic": "Aggregation Mastery"
             },
             {
-                "id": 46,
+                "id": 22,
                 "title": "Expensive Doctors",
                 "difficulty": "Hard",
                 "description": "Show the attending_doctor_id and total admission_cost for doctors whose admissions total over 50000.",
@@ -209,7 +210,7 @@ QUESTION_SETS = {
                 "topic": "Aggregation Mastery"
             },
             {
-                "id": 47,
+                "id": 23,
                 "title": "Busy Days",
                 "difficulty": "Hard",
                 "description": "List admission_date and the count of admissions for days with more than 5 admissions. Order by count descending.",
@@ -222,7 +223,7 @@ QUESTION_SETS = {
             # --- 3. Inner Join Mastery ---
             # EASY (3 questions)
             {
-                "id": 21,
+                "id": 24,
                 "title": "Patient Province Names",
                 "difficulty": "Easy",
                 "description": "Show first_name, last_name, and province_name for all patients.",
@@ -231,7 +232,7 @@ QUESTION_SETS = {
                 "topic": "Inner Join Mastery"
             },
             {
-                "id": 22,
+                "id": 25,
                 "title": "Admissions and Patients",
                 "difficulty": "Easy",
                 "description": "Show admission_id, admission_date, and the patient's first_name for every admission.",
@@ -240,7 +241,7 @@ QUESTION_SETS = {
                 "topic": "Inner Join Mastery"
             },
             {
-                "id": 23,
+                "id": 26,
                 "title": "Doctors and Admissions",
                 "difficulty": "Easy",
                 "description": "Show admission_id and the attending doctor's last_name.",
@@ -251,7 +252,7 @@ QUESTION_SETS = {
 
             # MEDIUM (3 questions)
             {
-                "id": 24,
+                "id": 27,
                 "title": "Admissions for 'Cardiologist'",
                 "difficulty": "Medium",
                 "description": "Show admission_id, patient_id, and doctor's last_name for admissions attended by a 'Cardiologist'.",
@@ -260,7 +261,7 @@ QUESTION_SETS = {
                 "topic": "Inner Join Mastery"
             },
             {
-                "id": 25,
+                "id": 28,
                 "title": "Ontario Patients Admissions",
                 "difficulty": "Medium",
                 "description": "Show admission_id, admission_date, and patient's city for patients from 'ON' (Ontario).",
@@ -269,7 +270,7 @@ QUESTION_SETS = {
                 "topic": "Inner Join Mastery"
             },
             {
-                "id": 26,
+                "id": 29,
                 "title": "Full Admission Details",
                 "difficulty": "Medium",
                 "description": "Show patient first_name, diagnosis, and attending doctor's last_name for all admissions.",
@@ -280,7 +281,7 @@ QUESTION_SETS = {
 
             # HARD (3 questions)
             {
-                "id": 27,
+                "id": 30,
                 "title": "Total Cost by Province",
                 "difficulty": "Hard",
                 "description": "Calculate the total admission_cost for all patients in each province. Show province_name and total cost.",
@@ -289,7 +290,7 @@ QUESTION_SETS = {
                 "topic": "Inner Join Mastery"
             },
             {
-                "id": 28,
+                "id": 31,
                 "title": "Expensive Admissions Details",
                 "difficulty": "Hard",
                 "description": "Show patient first_name, doctor last_name, and diagnosis for admissions costing more than 5000.",
@@ -298,7 +299,7 @@ QUESTION_SETS = {
                 "topic": "Inner Join Mastery"
             },
             {
-                "id": 29,
+                "id": 32,
                 "title": "Doctors with Ontario Patients",
                 "difficulty": "Hard",
                 "description": "List distinct first_name and last_name of doctors who have treated patients from 'Ontario'.",
@@ -309,17 +310,9 @@ QUESTION_SETS = {
 
             # --- 4-7. Other Joins ---
             # --- 4. Left Join ---
+            
             {
-                "id": 30,
-                "title": "Patients / Admissions (Left)",
-                "difficulty": "Medium",
-                "description": "List all patients and their admissions. Keep patients with no admissions.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT p.first_name, a.admission_id FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id;",
-                "topic": "Left Join"
-            },
-            {
-                "id": 57,
+                "id": 33,
                 "title": "All Doctors (Left)",
                 "difficulty": "Easy",
                 "description": "List all doctors and their admissions. Keep doctors with no admissions.",
@@ -328,7 +321,7 @@ QUESTION_SETS = {
                 "topic": "Left Join"
             },
             {
-                "id": 58,
+                "id": 34,
                 "title": "Provinces / Patients (Left)",
                 "difficulty": "Easy",
                 "description": "List all province names and the patients in them. Keep provinces with no patients.",
@@ -337,7 +330,7 @@ QUESTION_SETS = {
                 "topic": "Left Join"
             },
             {
-                "id": 59,
+                "id": 35,
                 "title": "Patients No Admissions Only",
                 "difficulty": "Easy",
                 "description": "Find patients who have never been admitted (using LEFT JOIN ... IS NULL).",
@@ -346,7 +339,7 @@ QUESTION_SETS = {
                 "topic": "Left Join"
             },
              {
-                "id": 60,
+                "id": 36,
                 "title": "Doctors No Admissions Only",
                 "difficulty": "Medium",
                 "description": "Find doctors who have never attended an admission (using LEFT JOIN).",
@@ -355,7 +348,16 @@ QUESTION_SETS = {
                 "topic": "Left Join"
             },
             {
-                "id": 61,
+                "id": 37,
+                "title": "Patients / Admissions (Left)",
+                "difficulty": "Medium",
+                "description": "List all patients and their admissions. Keep patients with no admissions.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT p.first_name, a.admission_id FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id;",
+                "topic": "Left Join"
+            },
+            {
+                "id": 38,
                 "title": "Province Count (Left)",
                 "difficulty": "Hard",
                 "description": "Count patients per province_name, including provinces with 0 patients.",
@@ -364,7 +366,7 @@ QUESTION_SETS = {
                 "topic": "Left Join"
             },
             {
-                "id": 62,
+                "id": 39,
                 "title": "Doctor Admission Cost (Left)",
                 "difficulty": "Hard",
                 "description": "Total admission cost per doctor, including 0 for those with no admissions.",
@@ -373,7 +375,7 @@ QUESTION_SETS = {
                 "topic": "Left Join"
             },
              {
-                "id": 63,
+                "id": 40,
                 "title": "Patient diagnosis list",
                 "difficulty": "Hard",
                 "description": "Show patient name and diagnosis. If valid, show diagnosis, else 'Healthy'.",
@@ -383,17 +385,9 @@ QUESTION_SETS = {
             },
 
             # --- 5. Right Join (Simulated) ---
+            
             {
-                "id": 31,
-                "title": "Admissions / Doctors (Right)",
-                "difficulty": "Medium",
-                "description": "List all doctors and their admissions (Simulate Right Join using Left Join starting with doctors).",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT d.last_name, a.admission_id FROM doctors d LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id;",
-                "topic": "Right Join (Simulated)"
-            },
-            {
-                "id": 64,
+                "id": 42,
                 "title": "Admissions / Patients (Right)",
                 "difficulty": "Easy",
                 "description": "List all patients and admission IDs (Simulate Right Join: Patients LEFT JOIN Admissions).",
@@ -402,7 +396,7 @@ QUESTION_SETS = {
                 "topic": "Right Join (Simulated)"
             },
              {
-                "id": 65,
+                "id": 43,
                 "title": "Provinces / Patients (Right)",
                 "difficulty": "Easy",
                 "description": "Show all provinces and any patients (Province Left Join Patients).",
@@ -411,7 +405,7 @@ QUESTION_SETS = {
                 "topic": "Right Join (Simulated)"
             },
             {
-                "id": 66,
+                "id": 44,
                 "title": "All Allergies",
                 "difficulty": "Easy",
                 "description": "Select distinct allergies from patients (Use Left Join to nothing... actually just distinct is fine but let's do Patients Left Join Admissions for context).",
@@ -420,7 +414,7 @@ QUESTION_SETS = {
                 "topic": "Right Join (Simulated)"
             },
             {
-                "id": 67,
+                "id": 45,
                 "title": "Docs with 0 Admissions",
                 "difficulty": "Medium",
                 "description": "Find doctors with no admissions (Doctors Left Join Admissions).",
@@ -429,7 +423,16 @@ QUESTION_SETS = {
                 "topic": "Right Join (Simulated)"
             },
             {
-                "id": 68,
+                "id": 46,
+                "title": "Admissions / Doctors (Right)",
+                "difficulty": "Medium",
+                "description": "List all doctors and their admissions (Simulate Right Join using Left Join starting with doctors).",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT d.last_name, a.admission_id FROM doctors d LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id;",
+                "topic": "Right Join (Simulated)"
+            },
+            {
+                "id": 47,
                 "title": "Province Patient Count",
                 "difficulty": "Hard",
                 "description": "Count patients per province (Simulate Right Join).",
@@ -438,7 +441,7 @@ QUESTION_SETS = {
                 "topic": "Right Join (Simulated)"
             },
             {
-                "id": 69,
+                "id": 48,
                 "title": "Avg Weight per Province",
                 "difficulty": "Hard",
                 "description": "Avg patient weight per province, including those with 0 patients (returns null).",
@@ -447,7 +450,7 @@ QUESTION_SETS = {
                 "topic": "Right Join (Simulated)"
             },
             {
-                "id": 70,
+                "id": 49,
                 "title": "Max Cost per Doc (All Docs)",
                 "difficulty": "Hard",
                 "description": "Max admission cost per doctor (include all doctors).",
@@ -457,7 +460,7 @@ QUESTION_SETS = {
             },
             # --- 6. Self Join ---
             {
-                "id": 71,
+                "id": 50,
                 "title": "Same Last Name",
                 "difficulty": "Easy",
                 "description": "Find pairs of patients with the same last name (but different counts). Show first_name of both.",
@@ -466,7 +469,7 @@ QUESTION_SETS = {
                 "topic": "Self Join"
             },
             {
-                "id": 72,
+                "id": 51,
                 "title": "Same Doctor Specialty",
                 "difficulty": "Easy",
                 "description": "Find pairs of doctors who have the same specialty.",
@@ -475,7 +478,7 @@ QUESTION_SETS = {
                 "topic": "Self Join"
             },
             {
-                "id": 73,
+                "id": 52,
                 "title": "Same Province (Simulated)",
                 "difficulty": "Easy",
                 "description": "Find pairs of patients living in 'ON'.",
@@ -484,7 +487,7 @@ QUESTION_SETS = {
                 "topic": "Self Join"
             },
             {
-                "id": 32,
+                "id": 53,
                 "title": "Same City Pair",
                 "difficulty": "Medium",
                 "description": "Find pairs of patients who live in the same city.",
@@ -493,7 +496,7 @@ QUESTION_SETS = {
                 "topic": "Self Join"
             },
             {
-                "id": 74,
+                "id": 54,
                 "title": "Doctors Same First Name",
                 "difficulty": "Medium",
                 "description": "Find pairs of doctors with same first name.",
@@ -502,7 +505,7 @@ QUESTION_SETS = {
                 "topic": "Self Join"
             },
              {
-                "id": 75,
+                "id": 55,
                 "title": "Admissions Same Day",
                 "difficulty": "Medium",
                 "description": "Find pairs of admissions that happened on the same day.",
@@ -511,7 +514,7 @@ QUESTION_SETS = {
                 "topic": "Self Join"
             },
             {
-                "id": 76,
+                "id": 56,
                 "title": "Same Diagnosis Pair",
                 "difficulty": "Hard",
                 "description": "Find admission pairs with same diagnosis but different doctors.",
@@ -520,7 +523,7 @@ QUESTION_SETS = {
                 "topic": "Self Join"
             },
             {
-                "id": 77,
+                "id": 57,
                 "title": "Chain of Doctors",
                 "difficulty": "Hard",
                 "description": "Find triples of doctors (A,B,C) where A and B have same specialty, B and C have same first_name (Theoretical).",
@@ -529,7 +532,7 @@ QUESTION_SETS = {
                 "topic": "Self Join"
             },
             {
-                "id": 78,
+                "id": 58,
                 "title": "Reciprocal Pairs",
                 "difficulty": "Hard",
                 "description": "Find pairs where Patient A has same height as Patient B, and A is heavier than B.",
@@ -540,7 +543,7 @@ QUESTION_SETS = {
 
             # --- 7. Cross Join ---
             {
-                "id": 79,
+                "id": 59,
                 "title": "Small Cross (2x2)",
                 "difficulty": "Easy",
                 "description": "Cross join province_names with itself (just for demo).",
@@ -549,7 +552,7 @@ QUESTION_SETS = {
                 "topic": "Cross Join"
             },
              {
-                "id": 80,
+                "id": 60,
                 "title": "Gender x Province",
                 "difficulty": "Easy",
                 "description": "Show all combinations of gender (from distinct patients) and province names.",
@@ -558,7 +561,7 @@ QUESTION_SETS = {
                 "topic": "Cross Join"
             },
             {
-                "id": 81,
+                "id": 61,
                 "title": "Specialty x City",
                 "difficulty": "Easy",
                 "description": "Show all combinations of doctor specialty and distinct patient city.",
@@ -567,7 +570,7 @@ QUESTION_SETS = {
                 "topic": "Cross Join"
             },
             {
-                "id": 33,
+                "id": 62,
                 "title": "Doctors and Provinces",
                 "difficulty": "Medium",
                 "description": "Show a Cartesian product of doctors and province_names.",
@@ -576,7 +579,7 @@ QUESTION_SETS = {
                 "topic": "Cross Join"
             },
             {
-                "id": 82,
+                "id": 63,
                 "title": "All Possible Admissions",
                 "difficulty": "Medium",
                 "description": "Generate all possible pairings of patients and doctors (theoretical schedule).",
@@ -585,7 +588,7 @@ QUESTION_SETS = {
                 "topic": "Cross Join"
             },
             {
-                "id": 83,
+                "id": 64,
                 "title": "Matrix: Height vs Weight",
                 "difficulty": "Medium",
                 "description": "Show combinations of all distinct heights and all distinct weights.",
@@ -594,7 +597,7 @@ QUESTION_SETS = {
                 "topic": "Cross Join"
             },
             {
-                "id": 84,
+                "id": 65,
                 "title": "Schedule Matrix",
                 "difficulty": "Hard",
                 "description": "Generate a schedule slot for every doctor for every day in a specific month (simulated with admissions dates).",
@@ -603,7 +606,7 @@ QUESTION_SETS = {
                 "topic": "Cross Join"
             },
             {
-                "id": 85,
+                "id": 66,
                 "title": "Full Diagnostic Matrix",
                 "difficulty": "Hard",
                 "description": "Every patient paired with every diagnosis ever recorded.",
@@ -612,7 +615,7 @@ QUESTION_SETS = {
                 "topic": "Cross Join"
             },
              {
-                "id": 86,
+                "id": 67,
                 "title": "Province-Specialty Grid",
                 "difficulty": "Hard",
                 "description": "Grid of all provinces and all doctor specialties.",
@@ -623,44 +626,7 @@ QUESTION_SETS = {
 
             # --- 8. Subqueries ---
             {
-                "id": 34,
-                "title": "Above Average Height",
-                "difficulty": "Medium",
-                "description": "Find patients taller than the average height of all patients.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM patients WHERE height > (SELECT AVG(height) FROM patients);",
-                "topic": "Subqueries & CTEs"
-            },
-            {
-                "id": 35,
-                "title": "Patients with Admissions (Exists)",
-                "difficulty": "Hard",
-                "description": "Find patients who have at least one admission using EXISTS.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM patients p WHERE EXISTS (SELECT 1 FROM admissions a WHERE a.patient_id = p.patient_id);",
-                "topic": "Subqueries & CTEs"
-            },
-            {
-                "id": 36,
-                "title": "Scalar Subquery Select",
-                "difficulty": "Hard",
-                "description": "Select patient first_name and the total count of their admissions as a column.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT first_name, (SELECT COUNT(*) FROM admissions a WHERE a.patient_id = p.patient_id) AS admission_count FROM patients p;",
-                "topic": "Subqueries & CTEs"
-            },
-            {
-                "id": 37,
-                "title": "Correlated Subquery: Highest Cost",
-                "difficulty": "Hard",
-                "description": "Find the admission with the highest cost for each patient.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM admissions a1 WHERE admission_cost = (SELECT MAX(admission_cost) FROM admissions a2 WHERE a2.patient_id = a1.patient_id);",
-                "topic": "Subqueries & CTEs"
-            },
-
-            {
-                "id": 48,
+                "id": 68,
                 "title": "Tallest Patient",
                 "difficulty": "Easy",
                 "description": "Show first_name and last_name of the patient(s) with the maximum height.",
@@ -669,7 +635,7 @@ QUESTION_SETS = {
                 "topic": "Subqueries & CTEs"
             },
             {
-                "id": 49,
+                "id": 69,
                 "title": "Doctors with Admissions",
                 "difficulty": "Easy",
                 "description": "Show all columns for doctors who have attended at least one admission (using IN).",
@@ -678,7 +644,7 @@ QUESTION_SETS = {
                 "topic": "Subqueries & CTEs"
             },
             {
-                "id": 50,
+                "id": 70,
                 "title": "Patients Never Admitted",
                 "difficulty": "Easy",
                 "description": "Show all columns for patients who have never been admitted (using NOT IN).",
@@ -687,7 +653,16 @@ QUESTION_SETS = {
                 "topic": "Subqueries & CTEs"
             },
             {
-                "id": 51,
+                "id": 71,
+                "title": "Above Average Height",
+                "difficulty": "Medium",
+                "description": "Find patients taller than the average height of all patients.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT * FROM patients WHERE height > (SELECT AVG(height) FROM patients);",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 72,
                 "title": "Average Weight Range",
                 "difficulty": "Medium",
                 "description": "Find patients whose weight is within +/- 10kg of the average weight.",
@@ -696,7 +671,7 @@ QUESTION_SETS = {
                 "topic": "Subqueries & CTEs"
             },
             {
-                "id": 52,
+                "id": 73,
                 "title": "Costly Admissions",
                 "difficulty": "Medium",
                 "description": "Find admissions where the cost is more than 1.5 times the average admission cost.",
@@ -704,73 +679,40 @@ QUESTION_SETS = {
                 "expected_sql": "SELECT * FROM admissions WHERE admission_cost > (SELECT AVG(admission_cost) FROM admissions) * 1.5;",
                 "topic": "Subqueries & CTEs"
             },
+            {
+                "id": 74,
+                "title": "Patients with Admissions (Exists)",
+                "difficulty": "Hard",
+                "description": "Find patients who have at least one admission using EXISTS.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT * FROM patients p WHERE EXISTS (SELECT 1 FROM admissions a WHERE a.patient_id = p.patient_id);",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 75,
+                "title": "Scalar Subquery Select",
+                "difficulty": "Hard",
+                "description": "Select patient first_name and the total count of their admissions as a column.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT first_name, (SELECT COUNT(*) FROM admissions a WHERE a.patient_id = p.patient_id) AS admission_count FROM patients p;",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 76,
+                "title": "Correlated Subquery: Highest Cost",
+                "difficulty": "Hard",
+                "description": "Find the admission with the highest cost for each patient.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT * FROM admissions a1 WHERE admission_cost = (SELECT MAX(admission_cost) FROM admissions a2 WHERE a2.patient_id = a1.patient_id);",
+                "topic": "Subqueries & CTEs"
+            },
+
+            
+            
 
             # --- 9. Window Functions ---
             {
-                "id": 38,
-                "title": "Row Number by Height",
-                "difficulty": "Medium",
-                "description": "Rank patients by height (tallest to shortest) using ROW_NUMBER().",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT first_name, height, ROW_NUMBER() OVER(ORDER BY height DESC) as rnk FROM patients;",
-                "topic": "Window Functions"
-            },
-            {
-                "id": 39,
-                "title": "Rank vs Dense Rank",
-                "difficulty": "Medium",
-                "description": "Rank patients by weight. Compare RANK() and DENSE_RANK().",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT first_name, weight, RANK() OVER(ORDER BY weight DESC) as rk, DENSE_RANK() OVER(ORDER BY weight DESC) as dr FROM patients;",
-                "topic": "Window Functions"
-            },
-            {
-                "id": 40,
-                "title": "Most Recent Admission (row_number)",
-                "difficulty": "Hard",
-                "description": "Find the most recent admission for each patient using Window Functions.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM (SELECT *, ROW_NUMBER() OVER(PARTITION BY patient_id ORDER BY admission_date DESC) as rn FROM admissions) WHERE rn = 1;",
-                "topic": "Window Functions"
-            },
-            {
-                "id": 41,
-                "title": "Running Total Cost",
-                "difficulty": "Hard",
-                "description": "Calculate the running total of admission costs ordered by admission_date.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT admission_date, admission_cost, SUM(admission_cost) OVER(ORDER BY admission_date) as running_total FROM admissions;",
-                "topic": "Window Functions"
-            },
-            {
-                "id": 42,
-                "title": "Next Admission Date (LEAD)",
-                "difficulty": "Hard",
-                "description": "For each admission, show the date of the *next* admission for the same patient.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT patient_id, admission_date, LEAD(admission_date) OVER(PARTITION BY patient_id ORDER BY admission_date) as next_admission FROM admissions;",
-                "topic": "Window Functions"
-            },
-            {
-                "id": 43,
-                "title": "Moving Average Cost",
-                "difficulty": "Hard",
-                "description": "Calculate a 3-period moving average of admission costs (current row and 2 preceding).",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT admission_date, admission_cost, AVG(admission_cost) OVER(ORDER BY admission_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) as moving_avg FROM admissions;",
-                "topic": "Window Functions"
-            },
-            {
-                "id": 53,
-                "title": "Rank by Height",
-                "difficulty": "Easy",
-                "description": "Show first_name, height, and rank (RANK()) of patients ordered by height.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT first_name, height, RANK() OVER(ORDER BY height) FROM patients;",
-                "topic": "Window Functions"
-            },
-            {
-                "id": 54,
+                "id": 77,
                 "title": "Row Number Costs",
                 "difficulty": "Easy",
                 "description": "Show admission_id and cost, with a row number ordered by cost descending.",
@@ -779,7 +721,7 @@ QUESTION_SETS = {
                 "topic": "Window Functions"
             },
             {
-                "id": 55,
+                "id": 78,
                 "title": "Total Count Window",
                 "difficulty": "Easy",
                 "description": "List all patients with a column showing the total count of patients in the table.",
@@ -788,14 +730,78 @@ QUESTION_SETS = {
                 "topic": "Window Functions"
             },
             {
-                "id": 56,
+                "id": 86,
+                "title": "Rank by Height",
+                "difficulty": "Easy",
+                "description": "Show first_name, height, and rank (RANK()) of patients ordered by height.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT first_name, height, RANK() OVER(ORDER BY height) FROM patients;",
+                "topic": "Window Functions"
+            },
+            {
+                "id": 79,
                 "title": "Weight Quartiles",
                 "difficulty": "Medium",
                 "description": "Divide patients into 4 groups (quartiles) based on weight using NTILE(4).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT patient_id, weight, NTILE(4) OVER(ORDER BY weight) FROM patients;",
                 "topic": "Window Functions"
+            },
+            {
+                "id": 80,
+                "title": "Row Number by Height",
+                "difficulty": "Medium",
+                "description": "Rank patients by height (tallest to shortest) using ROW_NUMBER().",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT first_name, height, ROW_NUMBER() OVER(ORDER BY height DESC) as rnk FROM patients;",
+                "topic": "Window Functions"
+            },
+            {
+                "id": 81,
+                "title": "Rank vs Dense Rank",
+                "difficulty": "Medium",
+                "description": "Rank patients by weight. Compare RANK() and DENSE_RANK().",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT first_name, weight, RANK() OVER(ORDER BY weight DESC) as rk, DENSE_RANK() OVER(ORDER BY weight DESC) as dr FROM patients;",
+                "topic": "Window Functions"
+            },
+            {
+                "id": 82,
+                "title": "Most Recent Admission (row_number)",
+                "difficulty": "Hard",
+                "description": "Find the most recent admission for each patient using Window Functions.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT * FROM (SELECT *, ROW_NUMBER() OVER(PARTITION BY patient_id ORDER BY admission_date DESC) as rn FROM admissions) WHERE rn = 1;",
+                "topic": "Window Functions"
+            },
+            {
+                "id": 83,
+                "title": "Running Total Cost",
+                "difficulty": "Hard",
+                "description": "Calculate the running total of admission costs ordered by admission_date.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT admission_date, admission_cost, SUM(admission_cost) OVER(ORDER BY admission_date) as running_total FROM admissions;",
+                "topic": "Window Functions"
+            },
+            {
+                "id": 84,
+                "title": "Next Admission Date (LEAD)",
+                "difficulty": "Hard",
+                "description": "For each admission, show the date of the *next* admission for the same patient.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT patient_id, admission_date, LEAD(admission_date) OVER(PARTITION BY patient_id ORDER BY admission_date) as next_admission FROM admissions;",
+                "topic": "Window Functions"
+            },
+            {
+                "id": 85,
+                "title": "Moving Average Cost",
+                "difficulty": "Hard",
+                "description": "Calculate a 3-period moving average of admission costs (current row and 2 preceding).",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT admission_date, admission_cost, AVG(admission_cost) OVER(ORDER BY admission_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) as moving_avg FROM admissions;",
+                "topic": "Window Functions"
             }
+            
         ]
     },
     "super-70": {
