@@ -1,0 +1,215 @@
+// static/app.js
+
+document.body.addEventListener('htmx:afterSwap', function (evt) {
+  if (evt.detail.target.id === 'result') {
+    const data = evt.detail.xhr.response;
+    try {
+      const json = JSON.parse(data);
+      renderResult(json);
+    } catch (e) {
+      // In case of non-JSON error (like 500 html page)
+      evt.detail.target.innerHTML = `
+        <div class="p-4 text-red-600 bg-red-50 border-l-4 border-red-500">
+            <h3 class="font-bold">Server Error</h3>
+            <pre class="text-sm mt-2 whitespace-pre-wrap">${data}</pre>
+        </div>`;
+    }
+  }
+});
+
+// Keep hidden SQL in sync continuously so requests always have the latest text
+function syncHiddenSql() {
+  const sqlInput = document.getElementById('user_sql_input');
+  if (sqlInput && window.editor) {
+    sqlInput.value = window.editor.getValue();
+  }
+}
+
+// Ensure SQL is current right before any HTMX request
+document.body.addEventListener('htmx:beforeRequest', syncHiddenSql);
+
+/**
+ * Handle Question Switching (Client-Side)
+ * Updates the 'Prompt' area and the hidden form input.
+ */
+window.currentStarterSql = window.currentStarterSql || null;
+
+window.selectQuestion = function (el) {
+  // Read details from dataset
+  const title = el.dataset.title;
+  const desc = el.dataset.description;
+  const diff = el.dataset.difficulty;
+  const qId = el.dataset.questionId;
+
+  // 1. Update Hidden Form Input
+  const qInput = document.getElementById('question_id');
+  if (qInput && qId) {
+    qInput.value = qId;
+  }
+
+  // 2. Update Header Text
+  document.getElementById('q-title').textContent = title;
+  document.getElementById('q-desc').textContent = desc;
+
+  // 3. Update Difficulty Badge
+  const badge = document.getElementById('q-diff');
+  badge.textContent = diff;
+  badge.className = `px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${diff === 'Easy' ? 'bg-green-100 text-green-700' :
+    (diff === 'Medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700')
+    }`;
+
+  // 4. Update Sidebar Active State
+  const allLinks = document.querySelectorAll('aside a');
+  allLinks.forEach(a => {
+    a.classList.remove('bg-white', 'border-primary-200', 'shadow-sm', 'ring-1', 'ring-primary-500/20');
+    a.classList.add('border-transparent', 'text-gray-600');
+
+    const titleSpan = a.querySelector('.q-title-span'); // Assuming you add this class or just fix the selector logic if needed
+    // Actually the previous code used logic to find title span. Let's stick to what worked or improve it.
+    // The previous code:
+    const ts = a.querySelector('span.font-medium'); // First span is title
+    if (ts) {
+      ts.classList.remove('text-primary-700');
+      ts.classList.add('text-gray-900');
+    }
+  });
+
+  // Activate clicked element
+  el.classList.remove('border-transparent', 'text-gray-600');
+  el.classList.add('bg-white', 'border-primary-200', 'shadow-sm', 'ring-1', 'ring-primary-500/20');
+
+  // Highlight title logic
+  const activeTitle = el.querySelector('span.font-medium');
+  if (activeTitle) {
+    activeTitle.classList.remove('text-gray-900');
+    activeTitle.classList.add('text-primary-700');
+  }
+
+  // 5. Reset editor to empty; store starter for manual reset
+  const starter = el.dataset.starter;
+  if (window.editor) {
+    window.currentStarterSql = starter || null;
+    window.editor.setValue('');
+    window.editor.setPosition({ lineNumber: 1, column: 1 });
+    window.editor.focus();
+  }
+
+  // 6. Clear Results to avoid confusion
+  document.getElementById('result').innerHTML = `
+        <div class="h-full flex flex-col items-center justify-center text-gray-400">
+             <i class="fas fa-terminal text-4xl mb-3 opacity-20"></i>
+             <p>Ready to run.</p>
+        </div>
+    `;
+
+  // Sync hidden input with new value after switching
+  syncHiddenSql();
+};
+
+// Reset button handler
+window.resetEditor = function () {
+  if (window.editor) {
+    const fallback = window.currentStarterSql || "-- Write your SQL here\nSELECT * FROM patients;";
+    window.editor.setValue(fallback);
+    window.editor.setPosition({ lineNumber: window.editor.getModel().getLineCount(), column: 1 });
+    window.editor.focus();
+    syncHiddenSql();
+  }
+};
+
+// After Monaco loads, keep the hidden input updated on each change
+window.afterMonacoReady = function () {
+  if (window.editor) {
+    syncHiddenSql();
+    window.editor.onDidChangeModelContent(syncHiddenSql);
+  }
+};
+
+function renderResult(resp) {
+  const container = document.getElementById('result');
+
+  // Logic 1: Handle Errors
+  if (!resp.result.success) {
+    container.innerHTML = `
+      <div class="p-4 bg-red-50 border-l-4 border-red-500 text-red-900">
+        <div class="flex items-center gap-2 mb-1">
+            <i class="fas fa-exclamation-circle text-red-600"></i>
+            <span class="font-bold">SQL Error</span>
+        </div>
+        <pre class="text-sm font-mono whitespace-pre-wrap ml-6 text-red-800">${resp.result.error || 'Unknown error'}</pre>
+      </div>`;
+    return;
+  }
+
+  // Logic 2: Render Table
+  const rows = resp.result.rows || [];
+  const columns = resp.result.columns || [];
+
+  let tableHTML = '';
+  if (rows.length > 0) {
+    tableHTML = `
+      <div class="relative overflow-x-auto shadow-sm sm:rounded-lg border border-gray-200">
+          <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b">
+              <tr>
+                ${columns.map(col => `<th scope="col" class="px-6 py-3 font-medium whitespace-nowrap">${col}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((row, idx) => `
+                <tr class="bg-white border-b hover:bg-gray-50 transition-colors">
+                  ${columns.map(col => `<td class="px-6 py-3 whitespace-nowrap text-gray-900">${row[col] ?? '<span class="text-gray-300">NULL</span>'}</td>`).join('')}
+                </tr>`).join('')}
+            </tbody>
+          </table>
+      </div>`;
+  } else {
+    tableHTML = `
+        <div class="flex flex-col items-center justify-center py-8 text-gray-500">
+            <i class="fas fa-check-circle text-green-500 text-3xl mb-2"></i>
+            <p>Query executed successfully.</p>
+            <span class="text-xs">(0 rows returned)</span>
+        </div>
+    `;
+  }
+
+  // Logic 3: Correctness Badge
+  const statusColor = resp.correct ? 'green' : 'amber'; // amber for warning
+  const statusIcon = resp.correct ? 'fa-check' : 'fa-info-circle';
+  const statusText = resp.correct ? 'Correct Answer' : 'Incorrect Result';
+
+  const header = `
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-gray-800">Query Results</h3>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-${statusColor}-100 text-${statusColor}-800">
+            <i class="fas ${statusIcon}"></i>
+            ${statusText}
+        </span>
+      </div>
+  `;
+
+  // Logic 4: Expected Query (on failure)
+  let expectedBlock = '';
+  if (!resp.correct) {
+    expectedBlock = `
+        <div class="mt-6 border-t pt-4">
+             <details class="group">
+                <summary class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-900 list-none">
+                    <i class="fas fa-chevron-right text-xs group-open:rotate-90 transition-transform"></i>
+                    See expected solution
+                </summary>
+                <div class="mt-2 pl-5">
+                    <pre class="p-3 bg-gray-800 text-gray-100 rounded-md overflow-x-auto text-sm font-mono border border-gray-700 shadow-inner">${resp.expected}</pre>
+                </div>
+             </details>
+        </div>
+      `;
+  }
+
+  container.innerHTML = `
+    <div class="p-2 space-y-2">
+      ${header}
+      ${tableHTML}
+      ${expectedBlock}
+    </div>`;
+}

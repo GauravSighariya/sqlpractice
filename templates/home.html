@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Practice - Home</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gray: { 850: '#1f2937', 900: '#111827', 950: '#030712' },
+                        primary: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-50 text-gray-900 min-h-screen font-sans">
+
+    <!-- Header -->
+    <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="h-9 w-9 rounded-lg bg-primary-600 text-white flex items-center justify-center shadow-sm">
+                <i class="fas fa-database text-lg"></i>
+            </div>
+            <h1 class="font-bold text-xl tracking-tight text-gray-800">SQL Practice Platform</h1>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-6 py-12">
+        <div class="mb-10 text-center">
+            <h2 class="text-3xl font-bold text-gray-900">Choose Your Challenge</h2>
+            <p class="text-gray-500 mt-2">Select a question set to start practicing your SQL skills.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for key, set in question_sets.items() %}
+            <a href="/?set={{ key }}"
+                class="group relative bg-white rounded-xl border border-gray-200 p-6 hover:border-primary-300 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                <div class="flex items-start justify-between mb-4">
+                    <div
+                        class="p-3 rounded-lg bg-primary-50 text-primary-600 group-hover:bg-primary-600 group-hover:text-white transition-colors duration-300">
+                        <i class="fas {{ set.get('icon', 'fa-database') }} text-xl"></i>
+                    </div>
+                    <span class="bg-gray-100 text-gray-600 text-xs font-semibold px-2.5 py-1 rounded-full">
+                        {{ set.questions|length }} Questions
+                    </span>
+                </div>
+
+                <h3 class="text-xl font-bold text-gray-900 group-hover:text-primary-600 transition-colors mb-2">
+                    {{ set.title }}
+                </h3>
+                <p class="text-gray-500 text-sm leading-relaxed mb-6">
+                    {{ set.description }}
+                </p>
+
+                <div
+                    class="flex items-center text-primary-600 text-sm font-medium font-mono group-hover:translate-x-1 transition-transform">
+                    Start Processing <i
+                        class="fas fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </main>
+
+</body>
+
+</html>

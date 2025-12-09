@@ -1,0 +1,22 @@
+{% for table, columns in db_schema.items() %}
+<details class="group mb-2" {% if loop.first %}open{% endif %}>
+    <summary
+        class="flex items-center justify-between gap-2 px-3 py-3 rounded-lg cursor-pointer bg-white hover:bg-gray-50 border border-gray-200 shadow-sm hover:shadow transition-all list-none group-open:bg-gray-50 group-open:border-primary-200 group-open:ring-1 group-open:ring-primary-500/10">
+        <div class="flex items-center gap-2">
+            <i class="fas fa-table text-gray-400 group-open:text-primary-500 transition-colors"></i>
+            <span class="text-sm font-bold text-gray-700 font-mono">{{ table }}</span>
+        </div>
+        <i
+            class="fas fa-chevron-down text-gray-400 text-[10px] transition-transform duration-200 group-open:rotate-180 group-open:text-primary-500"></i>
+    </summary>
+    <div class="pl-4 pr-2 py-2 space-y-1 bg-white mx-1 mt-1 rounded-b-lg border-x border-b border-gray-100/50">
+        {% for col in columns %}
+        <div class="flex justify-between text-xs font-mono group/col hover:bg-gray-50 p-1 rounded">
+            <span class="text-gray-600 font-medium group-hover/col:text-gray-900">{{ col.name }}</span>
+            <span class="text-[10px] text-gray-400 group-hover/col:text-gray-500">{{ col.type }} {% if col.pk %}<span
+                    class="text-primary-600 font-bold ml-1">PK</span>{% endif %}</span>
+        </div>
+        {% endfor %}
+    </div>
+</details>
+{% endfor %}
