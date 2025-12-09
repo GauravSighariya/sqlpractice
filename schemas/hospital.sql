@@ -5,10 +5,7 @@ DROP TABLE IF EXISTS patients;
 DROP TABLE IF EXISTS doctors;
 DROP TABLE IF EXISTS province_names;
 
-CREATE TABLE province_names (
-    province_id CHAR(2) PRIMARY KEY,
-    province_name VARCHAR(30)
-);
+
 
 CREATE TABLE patients (
     patient_id INTEGER PRIMARY KEY,
@@ -41,6 +38,11 @@ CREATE TABLE admissions (
     admission_cost DECIMAL(10,2),
     FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
     FOREIGN KEY (attending_doctor_id) REFERENCES doctors(doctor_id)
+);
+
+CREATE TABLE province_names (
+    province_id CHAR(2) PRIMARY KEY,
+    province_name VARCHAR(30)
 );
 
 

@@ -57,7 +57,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
   <!-- Scripts -->
-  <script src="/static/app.js?v=6" defer></script>
+  <script src="/static/app.js?v=7" defer></script>
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
   <style>
@@ -346,9 +346,9 @@
       // Height = Bottom of container - Mouse Y
       let newHeight = mainRect.bottom - e.clientY;
 
-      // Constraints (min 40px, max 80% of container)
+      // Constraints (min 40px, max: leave 200px for editor/header)
       const minHeight = 40;
-      const maxHeight = mainRect.height * 0.8;
+      const maxHeight = mainRect.height - 200;
 
       if (newHeight < minHeight) newHeight = minHeight;
       if (newHeight > maxHeight) newHeight = maxHeight;
@@ -380,8 +380,8 @@
         oldHeight = resultContainer.style.height;
         if (!oldHeight || oldHeight === 'auto') oldHeight = '33%';
 
-        // Maximize
-        resultContainer.style.height = '85%';
+        // Maximize (Limit to 70% to keep editor visible)
+        resultContainer.style.height = '70%';
         document.getElementById('max-btn-icon').className = 'fas fa-compress-alt';
         isMaximized = true;
       } else {

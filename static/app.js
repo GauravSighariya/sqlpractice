@@ -157,9 +157,9 @@ window.enterPlayground = function () {
 // Reset button handler
 window.resetEditor = function () {
   if (window.editor) {
-    const fallback = window.currentStarterSql || "-- Write your SQL here\nSELECT * FROM patients;";
-    window.editor.setValue(fallback);
-    window.editor.setPosition({ lineNumber: window.editor.getModel().getLineCount(), column: 1 });
+    // User requested to CLEAR the editor, not reset to starter
+    window.editor.setValue('');
+    window.editor.setPosition({ lineNumber: 1, column: 1 });
     window.editor.focus();
     syncHiddenSql();
   }
