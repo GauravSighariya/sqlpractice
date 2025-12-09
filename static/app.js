@@ -201,23 +201,32 @@ function renderResult(resp) {
   currentPage = 1;
 
   // Logic 3: Correctness Badge
-  const statusColor = resp.correct ? 'green' : 'amber'; // amber for warning
-  const statusIcon = resp.correct ? 'fa-check' : 'fa-info-circle';
-  const statusText = resp.correct ? 'Correct Answer' : 'Incorrect Result';
+  let badgeHtml = '';
+  if (resp.correct === true) {
+    badgeHtml = `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+            <i class="fas fa-check"></i>
+            Correct Answer
+        </span>`;
+  } else if (resp.correct === false) {
+    badgeHtml = `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800">
+            <i class="fas fa-info-circle"></i>
+            Incorrect Result
+        </span>`;
+  }
+  // If null (Playground), badgeHtml remains empty
 
   const header = `
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold text-gray-800">Query Results <span class="text-xs font-normal text-gray-500 ml-2">(${allRows.length} rows)</span></h3>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-${statusColor}-100 text-${statusColor}-800">
-            <i class="fas ${statusIcon}"></i>
-            ${statusText}
-        </span>
+        ${badgeHtml}
       </div>
   `;
 
-  // Logic 4: Expected Query (on failure)
+  // Logic 4: Expected Query (on failure ONLY)
   let expectedBlock = '';
-  if (!resp.correct) {
+  if (resp.correct === false && resp.expected) {
     expectedBlock = `
         <div class="mt-6 border-t pt-4">
              <details class="group">
