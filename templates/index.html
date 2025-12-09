@@ -45,7 +45,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
   <!-- Scripts -->
-  <script src="/static/app.js?v=2" defer></script>
+  <script src="/static/app.js?v=4" defer></script>
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
   <style>
@@ -107,7 +107,7 @@
 
       <div class="overflow-y-auto p-2 scrollbar-thin">
         {% for topic, topic_questions in grouped_questions.items() %}
-        <details class="group mb-2" {% if loop.first %}open{% endif %}>
+        <details class="group mb-2">
           <summary
             class="flex items-center justify-between gap-2 px-3 py-3 cursor-pointer bg-white hover:bg-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow transition-all list-none group-open:bg-gray-50 group-open:border-primary-200 group-open:ring-1 group-open:ring-primary-500/10">
             <h3 class="text-xs font-bold text-gray-600 uppercase tracking-widest">{{ topic if topic else 'Other' }}</h3>
@@ -182,7 +182,7 @@
             <!-- Run Button (Floating) -->
             <div class="absolute bottom-6 right-6 z-10">
               <button type="submit"
-                class="flex items-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded shadow-lg shadow-primary-500/30 font-medium transition-all transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                class="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded font-medium transition-all transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
                 <i class="fas fa-play text-xs"></i>
                 <span>Run Query</span>
               </button>

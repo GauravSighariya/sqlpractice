@@ -21,7 +21,14 @@ document.body.addEventListener('htmx:afterSwap', function (evt) {
 function syncHiddenSql() {
   const sqlInput = document.getElementById('user_sql_input');
   if (sqlInput && window.editor) {
-    sqlInput.value = window.editor.getValue();
+    const selection = window.editor.getSelection();
+    // If selection is not empty (start != end), use selected text
+    if (selection && !selection.isEmpty()) {
+      sqlInput.value = window.editor.getModel().getValueInRange(selection);
+    } else {
+      // Otherwise use full text
+      sqlInput.value = window.editor.getValue();
+    }
   }
 }
 
@@ -125,6 +132,12 @@ window.afterMonacoReady = function () {
   }
 };
 
+// Pagination State
+let allRows = [];
+let allColumns = [];
+let currentPage = 1;
+const pageSize = 10;
+
 function renderResult(resp) {
   const container = document.getElementById('result');
 
@@ -141,37 +154,10 @@ function renderResult(resp) {
     return;
   }
 
-  // Logic 2: Render Table
-  const rows = resp.result.rows || [];
-  const columns = resp.result.columns || [];
-
-  let tableHTML = '';
-  if (rows.length > 0) {
-    tableHTML = `
-      <div class="relative overflow-x-auto shadow-sm sm:rounded-lg border border-gray-200">
-          <table class="w-full text-sm text-left text-gray-500">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b">
-              <tr>
-                ${columns.map(col => `<th scope="col" class="px-6 py-3 font-medium whitespace-nowrap">${col}</th>`).join('')}
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map((row, idx) => `
-                <tr class="bg-white border-b hover:bg-gray-50 transition-colors">
-                  ${columns.map(col => `<td class="px-6 py-3 whitespace-nowrap text-gray-900">${row[col] ?? '<span class="text-gray-300">NULL</span>'}</td>`).join('')}
-                </tr>`).join('')}
-            </tbody>
-          </table>
-      </div>`;
-  } else {
-    tableHTML = `
-        <div class="flex flex-col items-center justify-center py-8 text-gray-500">
-            <i class="fas fa-check-circle text-green-500 text-3xl mb-2"></i>
-            <p>Query executed successfully.</p>
-            <span class="text-xs">(0 rows returned)</span>
-        </div>
-    `;
-  }
+  // Logic 2: Store Data & Reset Page
+  allRows = resp.result.rows || [];
+  allColumns = resp.result.columns || [];
+  currentPage = 1;
 
   // Logic 3: Correctness Badge
   const statusColor = resp.correct ? 'green' : 'amber'; // amber for warning
@@ -180,7 +166,7 @@ function renderResult(resp) {
 
   const header = `
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-gray-800">Query Results</h3>
+        <h3 class="text-lg font-bold text-gray-800">Query Results <span class="text-xs font-normal text-gray-500 ml-2">(${allRows.length} rows)</span></h3>
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-${statusColor}-100 text-${statusColor}-800">
             <i class="fas ${statusIcon}"></i>
             ${statusText}
@@ -206,10 +192,68 @@ function renderResult(resp) {
       `;
   }
 
+  // Setup Container Structure
   container.innerHTML = `
     <div class="p-2 space-y-2">
       ${header}
-      ${tableHTML}
+      <div id="table-wrapper"></div>
+      <div id="pagination-controls" class="flex items-center justify-center gap-2 pt-2"></div>
       ${expectedBlock}
     </div>`;
+
+  renderPage(1);
 }
+
+// Render specific page
+window.renderPage = function (page) {
+  if (!allRows.length) {
+    document.getElementById('table-wrapper').innerHTML = `
+            <div class="flex flex-col items-center justify-center py-8 text-gray-500">
+                <i class="fas fa-check-circle text-green-500 text-3xl mb-2"></i>
+                <p>Query executed successfully.</p>
+                <span class="text-xs">(0 rows returned)</span>
+            </div>
+        `;
+    document.getElementById('pagination-controls').innerHTML = '';
+    return;
+  }
+
+  const totalPages = Math.ceil(allRows.length / pageSize);
+  if (page < 1) page = 1;
+  if (page > totalPages) page = totalPages;
+  currentPage = page;
+
+  const start = (page - 1) * pageSize;
+  const end = start + pageSize;
+  const pageRows = allRows.slice(start, end);
+
+  const tableHTML = `
+      <div class="relative overflow-x-auto shadow-sm sm:rounded-lg border border-gray-200">
+          <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b">
+              <tr>
+                ${allColumns.map(col => `<th scope="col" class="px-6 py-3 font-medium whitespace-nowrap">${col}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${pageRows.map((row) => `
+                <tr class="bg-white border-b hover:bg-gray-50 transition-colors">
+                  ${allColumns.map(col => `<td class="px-6 py-3 whitespace-nowrap text-gray-900">${row[col] ?? '<span class="text-gray-300">NULL</span>'}</td>`).join('')}
+                </tr>`).join('')}
+            </tbody>
+          </table>
+      </div>`;
+
+  document.getElementById('table-wrapper').innerHTML = tableHTML;
+
+  // Pagination Controls
+  if (totalPages > 1) {
+    document.getElementById('pagination-controls').innerHTML = `
+            <button onclick="renderPage(${page - 1})" ${page === 1 ? 'disabled class="opacity-50 cursor-not-allowed px-3 py-1 text-xs border rounded"' : 'class="px-3 py-1 text-xs border rounded hover:bg-gray-100"'} >Prev</button>
+            <span class="text-xs font-medium text-gray-600">Page ${page} of ${totalPages}</span>
+            <button onclick="renderPage(${page + 1})" ${page === totalPages ? 'disabled class="opacity-50 cursor-not-allowed px-3 py-1 text-xs border rounded"' : 'class="px-3 py-1 text-xs border rounded hover:bg-gray-100"'} >Next</button>
+        `;
+  } else {
+    document.getElementById('pagination-controls').innerHTML = '';
+  }
+};

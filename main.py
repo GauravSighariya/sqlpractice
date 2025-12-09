@@ -54,6 +54,18 @@ def execute_user_sql(schema_name: str, schema_sql: str, user_sql: str):
     If schema_name is 'hospital.sql' AND USE_SUPABASE is True, runs against Supabase.
     Otherwise, runs against in-memory SQLite.
     """
+    
+    import re
+    # Strip comments to robustly check for SELECT
+    # 1. Block comments /* ... */
+    sql_clean = re.sub(r'/\*.*?\*/', '', user_sql, flags=re.DOTALL)
+    # 2. Line comments -- ...
+    sql_clean = re.sub(r'--.*', '', sql_clean)
+    
+    # 3. Restriction: Only allow SELECT
+    if not sql_clean.strip().lower().startswith("select"):
+        raise ValueError("Only SELECT queries are allowed.")
+
     if schema_name == "hospital.sql" and USE_SUPABASE:
         return execute_postgres_sql(user_sql)
     else:
