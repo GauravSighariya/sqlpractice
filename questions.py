@@ -706,8 +706,109 @@ QUESTION_SETS = {
                 "expected_sql": "SELECT * FROM admissions a1 WHERE admission_cost = (SELECT MAX(admission_cost) FROM admissions a2 WHERE a2.patient_id = a1.patient_id);",
                 "topic": "Subqueries & CTEs"
             },
-
             
+            # Additional Subqueries & CTE Questions
+            {
+                "id": 87,
+                "title": "Non-Correlated Subquery Count",
+                "difficulty": "Easy",
+                "company": "Deloitte",
+                "description": "Count the total number of admissions using a subquery in the SELECT clause.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT (SELECT COUNT(*) FROM admissions) as total_admissions;",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 88,
+                "title": "2nd Highest Salary",
+                "difficulty": "Medium",
+                "company": "Infosys",
+                "description": "Find the second highest salary from the employees table using a subquery.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 89,
+                "title": "Employees Above Overall Average",
+                "difficulty": "Medium",
+                "company": "TCS",
+                "description": "Find all employees whose salary is above the overall average salary.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 90,
+                "title": "EXISTS for Departments with Employees",
+                "difficulty": "Medium",
+                "company": "Infosys",
+                "description": "Find all departments that have at least one employee using EXISTS.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT * FROM departments d WHERE EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id);",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 91,
+                "title": "IN Subquery for Multiple Departments",
+                "difficulty": "Medium",
+                "company": "Deloitte",
+                "description": "Find all employees who work in departments located in 'New York' or 'Boston' using IN with a subquery.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT * FROM employees WHERE dept_id IN (SELECT id FROM departments WHERE location IN ('New York', 'Boston'));",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 92,
+                "title": "Derived Table (Subquery in FROM)",
+                "difficulty": "Medium",
+                "company": "TCS",
+                "description": "Use a derived table to find the average salary per department, then filter for departments with avg salary > 50000.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT dept_id, avg_salary FROM (SELECT dept_id, AVG(salary) as avg_salary FROM employees GROUP BY dept_id) AS dept_avg WHERE avg_salary > 50000;",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 93,
+                "title": "Correlated Subquery for Department Max",
+                "difficulty": "Hard",
+                "company": "Deloitte",
+                "description": "Find all employees whose salary equals the maximum salary in their department using a correlated subquery.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT * FROM employees e WHERE salary = (SELECT MAX(salary) FROM employees WHERE department = e.department);",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 94,
+                "title": "ALL/ANY for Salary Comparison",
+                "difficulty": "Hard",
+                "company": "Infosys",
+                "description": "Find employees whose salary is greater than ALL salaries in the 'Sales' department.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT * FROM employees WHERE salary > ALL (SELECT salary FROM employees WHERE department = 'Sales');",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 95,
+                "title": "Simple CTE for Recursive Hierarchy",
+                "difficulty": "Hard",
+                "company": "TCS",
+                "description": "Use a recursive CTE to display the employee hierarchy starting from top-level managers (where manager_id IS NULL).",
+                "schema_file": "hospital.sql",
+                "expected_sql": "WITH RECURSIVE hierarchy AS (SELECT id, name, manager_id FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id, e.name, e.manager_id FROM employees e JOIN hierarchy h ON e.manager_id = h.id) SELECT * FROM hierarchy;",
+                "topic": "Subqueries & CTEs"
+            },
+            {
+                "id": 96,
+                "title": "CTE for Median Salary",
+                "difficulty": "Hard",
+                "company": "Infosys",
+                "description": "Use a CTE with window functions to calculate the median salary across all employees.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "WITH ranked_salaries AS (SELECT salary, ROW_NUMBER() OVER (ORDER BY salary) as rn, COUNT(*) OVER() as total_count FROM employees) SELECT AVG(salary) as median_salary FROM ranked_salaries WHERE rn IN ((total_count + 1) / 2, (total_count + 2) / 2);",
+                "topic": "Subqueries & CTEs"
+            },
+
             
 
             # --- 9. Window Functions ---
@@ -813,7 +914,7 @@ QUESTION_SETS = {
                 "id": 201,
                 "title": "Critical Care Readmission Analysis",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: The hospital wants to identify high-risk patients who were readmitted within 30 days.
+                "description": """The hospital wants to identify high-risk patients who were readmitted within 30 days.
 
 Find patients who had multiple admissions where the time between discharge and next admission was 30 days or less. Show:
 - Patient first and last name
@@ -836,7 +937,7 @@ ORDER BY total_cost DESC;""",
                 "id": 202,
                 "title": "Doctor Workload Distribution",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: Hospital administration needs to balance doctor workloads.
+                "description": """Hospital administration needs to balance doctor workloads.
 
 Identify doctors whose patient load is more than 20% above their specialty's average. Show:
 - Doctor name and specialty
@@ -870,7 +971,7 @@ ORDER BY percent_above_avg DESC;""",
                 "id": 203,
                 "title": "Province Healthcare Cost Inequality",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: Analyze healthcare cost disparities across provinces.
+                "description": """Analyze healthcare cost disparities across provinces.
 
 Find provinces where the average admission cost for patients WITH allergies is at least 15% higher than for patients WITHOUT allergies. Show:
 - Province name
@@ -894,7 +995,7 @@ ORDER BY cost_diff_percent DESC;""",
                 "id": 204,
                 "title": "Same-Day Readmission Risk",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: Identify patients readmitted within 7 days with the same diagnosis.
+                "description": """Identify patients readmitted within 7 days with the same diagnosis.
 
 Find patients who were readmitted within 7 days of discharge with the same diagnosis. Show:
 - Patient name
@@ -918,7 +1019,7 @@ ORDER BY days_between;""",
                 "id": 205,
                 "title": "Specialist Referral Network",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: Identify doctors who frequently collaborate on patient care.
+                "description": """Identify doctors who frequently collaborate on patient care.
 
 Find pairs of doctors from DIFFERENT specialties who have treated at least 3 of the same patients. Show:
 - First doctor name and specialty
@@ -944,7 +1045,7 @@ ORDER BY shared_patients DESC;""",
                 "id": 206,
                 "title": "High-Cost Patient Cohort",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: Identify the top 10% most expensive patients for targeted care management.
+                "description": """Identify the top 10% most expensive patients for targeted care management.
 
 Find patients whose total admission costs are in the top 10 percentile. Show:
 - Patient name and birth date
@@ -972,7 +1073,7 @@ ORDER BY total_cost DESC;""",
                 "id": 207,
                 "title": "Gender-Based Specialty Distribution",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: Analyze if certain specialties treat more of one gender.
+                "description": """Analyze if certain specialties treat more of one gender.
 
 For each specialty, calculate the percentage of male vs female patients. Show only specialties where one gender represents more than 60% of patients. Display:
 - Specialty name
@@ -997,7 +1098,7 @@ ORDER BY total_patients DESC;""",
                 "id": 208,
                 "title": "Age Group Healthcare Utilization",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: Understand healthcare usage patterns across age groups.
+                "description": """Understand healthcare usage patterns across age groups.
 
 Create age groups (0-18, 19-35, 36-50, 51-65, 66+) and for each group show:
 - Age group
@@ -1026,7 +1127,7 @@ ORDER BY CASE ag.age_group WHEN '0-18' THEN 1 WHEN '19-35' THEN 2 WHEN '36-50' T
                 "id": 209,
                 "title": "Cost Efficiency by Specialty",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: Identify which medical specialties provide the most cost-efficient care.
+                "description": """Identify which medical specialties provide the most cost-efficient care.
 
 Calculate cost per patient per day of admission for each specialty. Show:
 - Specialty name
@@ -1052,7 +1153,7 @@ ORDER BY avg_cost_per_day;""",
                 "id": 210,
                 "title": "Comprehensive Patient Journey",
                 "difficulty": "Hard",
-                "description": """**Business Scenario**: Create a detailed patient care timeline for patients with complex medical histories.
+                "description": """Create a detailed patient care timeline for patients with complex medical histories.
 
 For patients with 3 or more admissions, create a comprehensive view showing:
 - Patient name and age
@@ -1077,6 +1178,329 @@ SELECT patient_name, age, total_admissions, admission_dates, doctors_seen, diagn
 FROM patient_admissions
 ORDER BY total_admissions DESC;""",
                 "topic": "Patient Journey"
+            }
+        ]
+    },
+    
+    "super-70-pack": {
+        "title": "Super 70 Pack",
+        "description": "TCS, Infosys, Deloitte, Amazon SQL Interview Questions 2025",
+        "icon": "fa-fire",
+        "questions": [
+            # --- 1. Basics & Filtering (10 Questions) - TCS/Infosys Entry Rounds ---
+            {
+                "id": 301,
+                "title": "Select All Columns",
+                "difficulty": "Easy",
+                "company": "Infosys",
+                "description": "Write a query to select all columns from the employees table.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees;",
+                "topic": "Basics & Filtering"
+            },
+            {
+                "id": 302,
+                "title": "Filter by Salary",
+                "difficulty": "Easy",
+                "company": "Deloitte",
+                "description": "Filter employees with salary greater than 50000.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees WHERE salary > 50000;",
+                "topic": "Basics & Filtering"
+            },
+            {
+                "id": 303,
+                "title": "Pattern Matching with LIKE",
+                "difficulty": "Easy",
+                "company": "TCS",
+                "description": "Use LIKE to find employee names starting with 'A'.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees WHERE name LIKE 'A%';",
+                "topic": "Basics & Filtering"
+            },
+            {
+                "id": 304,
+                "title": "Order By Salary",
+                "difficulty": "Easy",
+                "company": "Infosys",
+                "description": "Explain ORDER BY with ASC/DESC. Sort employees by salary in descending order.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees ORDER BY salary DESC;",
+                "topic": "Basics & Filtering"
+            },
+            {
+                "id": 305,
+                "title": "Distinct Departments",
+                "difficulty": "Easy",
+                "company": "Deloitte",
+                "description": "Returns unique department IDs only from the employees table.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT DISTINCT dept_id FROM employees;",
+                "topic": "Basics & Filtering"
+            },
+            {
+                "id": 306,
+                "title": "Top 5 Salaries",
+                "difficulty": "Easy",
+                "company": "TCS",
+                "description": "Use LIMIT to get the top 5 highest salaries.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees ORDER BY salary DESC LIMIT 5;",
+                "topic": "Basics & Filtering"
+            },
+            {
+                "id": 307,
+                "title": "Date Range with BETWEEN",
+                "difficulty": "Easy",
+                "company": "TCS",
+                "description": "Use BETWEEN to find orders placed in the year 2025.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31';",
+                "topic": "Basics & Filtering"
+            },
+            
+            # --- 2. Aggregation (10 Questions) - TCS BFSI Heavy ---
+            {
+                "id": 308,
+                "title": "Count Total Employees",
+                "difficulty": "Easy",
+                "company": "TCS",
+                "description": "Count the total number of employees in the employees table.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT COUNT(*) FROM employees;",
+                "topic": "Aggregation"
+            },
+            {
+                "id": 309,
+                "title": "Average Salary per Department",
+                "difficulty": "Medium",
+                "company": "Infosys",
+                "description": "Calculate the average salary for each department.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT dept_id, AVG(salary) FROM employees GROUP BY dept_id;",
+                "topic": "Aggregation"
+            },
+            {
+                "id": 310,
+                "title": "Max Salary Overall",
+                "difficulty": "Easy",
+                "company": "Deloitte",
+                "description": "Find the maximum salary across all employees.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT MAX(salary) FROM employees;",
+                "topic": "Aggregation"
+            },
+            {
+                "id": 311,
+                "title": "Employees with Salary > Dept Average",
+                "difficulty": "Medium",
+                "company": "TCS",
+                "description": "Find employees whose salary is greater than their department's average salary.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees e WHERE salary > (SELECT AVG(salary) FROM employees WHERE dept_id = e.dept_id);",
+                "topic": "Aggregation"
+            },
+            {
+                "id": 312,
+                "title": "Departments with >2 Employees",
+                "difficulty": "Medium",
+                "company": "Infosys",
+                "description": "Use HAVING clause to find departments with more than 2 employees.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING COUNT(*) > 2;",
+                "topic": "Aggregation"
+            },
+            {
+                "id": 313,
+                "title": "Sum of Sales by Year",
+                "difficulty": "Medium",
+                "company": "Deloitte",
+                "description": "Calculate the total sales amount grouped by year from the orders table.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT strftime('%Y', order_date) AS year, SUM(amount) FROM orders GROUP BY strftime('%Y', order_date);",
+                "topic": "Aggregation"
+            },
+            {
+                "id": 314,
+                "title": "Min and Max in One Query",
+                "difficulty": "Easy",
+                "company": "TCS",
+                "description": "Find both the minimum and maximum salary in a single query.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT MIN(salary), MAX(salary) FROM employees;",
+                "topic": "Aggregation"
+            },
+            {
+                "id": 315,
+                "title": "Count Distinct Departments",
+                "difficulty": "Easy",
+                "company": "Infosys",
+                "description": "Count the number of distinct departments that have employees.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT COUNT(DISTINCT dept_id) FROM employees;",
+                "topic": "Aggregation"
+            },
+            {
+                "id": 316,
+                "title": "Total Salary by Department (Sorted)",
+                "difficulty": "Medium",
+                "company": "Deloitte",
+                "description": "Calculate total salary by department and sort by total salary in descending order.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT dept_id, SUM(salary) FROM employees GROUP BY dept_id ORDER BY SUM(salary) DESC;",
+                "topic": "Aggregation"
+            },
+            {
+                "id": 317,
+                "title": "Aggregates with ROLLUP (Subtotals)",
+                "difficulty": "Hard",
+                "company": "TCS",
+                "description": "Use GROUP BY with ROLLUP to get department-wise salary totals plus a grand total. Note: SQLite doesn't support ROLLUP natively, so we use UNION ALL for similar effect.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT dept_id, SUM(salary) FROM employees GROUP BY dept_id UNION ALL SELECT NULL, SUM(salary) FROM employees;",
+                "topic": "Aggregation"
+            },
+            
+            # --- 3. Joins (14 Questions) - Infosys SP Favorites ---
+            {
+                "id": 318,
+                "title": "INNER JOIN Employees and Departments",
+                "difficulty": "Medium",
+                "company": "Infosys",
+                "description": "Use INNER JOIN to combine employees and departments tables.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT e.name, d.dept_name FROM employees e INNER JOIN departments d ON e.dept_id = d.id;",
+                "topic": "Joins"
+            },
+            {
+                "id": 319,
+                "title": "LEFT JOIN to Include All Employees",
+                "difficulty": "Medium",
+                "company": "TCS",
+                "description": "Use LEFT JOIN to include all employees, even those without a department.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT e.name, d.dept_name FROM employees e LEFT JOIN departments d ON e.dept_id = d.id;",
+                "topic": "Joins"
+            },
+            {
+                "id": 320,
+                "title": "RIGHT JOIN (Simulate with LEFT)",
+                "difficulty": "Medium",
+                "company": "Deloitte",
+                "description": "Simulate RIGHT JOIN using LEFT JOIN to show all departments.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT d.dept_name, e.name FROM departments d LEFT JOIN employees e ON d.id = e.dept_id;",
+                "topic": "Joins"
+            },
+            {
+                "id": 321,
+                "title": "FULL OUTER JOIN (Simulate)",
+                "difficulty": "Hard",
+                "company": "Infosys",
+                "description": "Simulate FULL OUTER JOIN to include all employees and all departments.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT e.name, d.dept_name FROM employees e FULL OUTER JOIN departments d ON e.dept_id = d.id;",
+                "topic": "Joins"
+            },
+            {
+                "id": 322,
+                "title": "Self JOIN for Employee-Manager Hierarchy",
+                "difficulty": "Medium",
+                "company": "TCS",
+                "description": "Use self JOIN to show employee-manager relationships.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT e.name AS employee, m.name AS manager FROM employees e LEFT JOIN employees m ON e.manager_id = m.id;",
+                "topic": "Joins"
+            },
+            {
+                "id": 323,
+                "title": "Multiple JOINs (3 Tables)",
+                "difficulty": "Medium",
+                "company": "Deloitte",
+                "description": "Join three tables: employees, departments, and locations.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT e.name, d.dept_name, l.city FROM employees e JOIN departments d ON e.dept_id = d.id JOIN locations l ON d.loc_id = l.id;",
+                "topic": "Joins"
+            },
+            {
+                "id": 324,
+                "title": "CROSS JOIN for Cartesian Product",
+                "difficulty": "Easy",
+                "company": "Infosys",
+                "description": "Use CROSS JOIN to create a Cartesian product of two tables.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT e.name, d.dept_name FROM employees e CROSS JOIN departments d;",
+                "topic": "Joins"
+            },
+            {
+                "id": 325,
+                "title": "Employees Earning More Than Manager",
+                "difficulty": "Medium",
+                "company": "TCS",
+                "description": "Use self JOIN to find employees earning more than their manager.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT e.name FROM employees e JOIN employees m ON e.manager_id = m.id WHERE e.salary > m.salary;",
+                "topic": "Joins"
+            },
+            {
+                "id": 326,
+                "title": "Find Departments Without Employees",
+                "difficulty": "Medium",
+                "company": "Deloitte",
+                "description": "Use RIGHT JOIN to find departments with no employees.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT d.dept_name FROM departments d LEFT JOIN employees e ON d.id = e.dept_id WHERE e.id IS NULL;",
+                "topic": "Joins"
+            },
+            {
+                "id": 327,
+                "title": "UNION vs UNION ALL",
+                "difficulty": "Easy",
+                "company": "Infosys",
+                "description": "Combine results from two queries using UNION.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT name FROM employees UNION SELECT name FROM contractors;",
+                "topic": "Joins"
+            },
+            {
+                "id": 328,
+                "title": "INTERSECT Common Employees",
+                "difficulty": "Medium",
+                "company": "TCS",
+                "description": "Find employees common to two departments using INTERSECT.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT name FROM employees WHERE dept_id = 1 INTERSECT SELECT name FROM employees WHERE dept_id = 2;",
+                "topic": "Joins"
+            },
+            {
+                "id": 329,
+                "title": "3-Way JOIN with Aggregate",
+                "difficulty": "Medium",
+                "company": "Deloitte",
+                "description": "Join departments and employees, then count employees per department.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT d.dept_name, COUNT(e.id) FROM departments d LEFT JOIN employees e ON d.id = e.dept_id GROUP BY d.dept_name;",
+                "topic": "Joins"
+            },
+            {
+                "id": 330,
+                "title": "Self JOIN for Duplicates",
+                "difficulty": "Hard",
+                "company": "TCS",
+                "description": "Use self JOIN to find duplicate employee names.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT DISTINCT e1.name FROM employees e1 JOIN employees e2 ON e1.name = e2.name AND e1.id != e2.id;",
+                "topic": "Joins"
+            },
+            {
+                "id": 331,
+                "title": "JOIN with Subquery",
+                "difficulty": "Hard",
+                "company": "Deloitte",
+                "description": "Join employees with a subquery to find those earning above department average.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees e JOIN (SELECT dept_id, AVG(salary) avg_sal FROM employees GROUP BY dept_id) d ON e.dept_id = d.dept_id WHERE e.salary > d.avg_sal;",
+                "topic": "Joins"
             }
         ]
     }

@@ -35,12 +35,95 @@ document.body.addEventListener('htmx:beforeRequest', syncHiddenSql);
  */
 window.currentStarterSql = window.currentStarterSql || null;
 
+/**
+ * Format question description with proper HTML structure
+ * Handles business scenarios, bullet points, and hints
+ */
+window.formatQuestionDescription = function (desc) {
+  if (!desc) return '';
+
+  let html = '';
+  const lines = desc.split('\n').map(line => line.trim()).filter(line => line);
+
+  let inList = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    // Check for Business Scenario header
+    if (line.match(/^\*\*Business Scenario\*\*/i)) {
+      if (inList) {
+        html += '</ul>';
+        inList = false;
+      }
+      const scenarioText = line.replace(/^\*\*Business Scenario\*\*:?\s*/i, '');
+      html += `<div class="mb-3 p-3 bg-blue-50 border-l-4 border-blue-500 rounded">
+                 <div class="flex items-center gap-2 mb-1">
+                   <i class="fas fa-briefcase text-blue-600"></i>
+                   <span class="font-semibold text-blue-900 text-sm">Business Scenario</span>
+                 </div>
+                 <p class="text-gray-700 text-sm">${scenarioText}</p>
+               </div>`;
+      continue;
+    }
+
+    // Check for Hint
+    if (line.match(/^Hint:/i)) {
+      if (inList) {
+        html += '</ul>';
+        inList = false;
+      }
+      const hintText = line.replace(/^Hint:\s*/i, '');
+      html += `<div class="mt-3 p-2.5 bg-amber-50 border-l-4 border-amber-400 rounded">
+                 <div class="flex items-start gap-2">
+                   <i class="fas fa-lightbulb text-amber-600 mt-0.5"></i>
+                   <div>
+                     <span class="font-semibold text-amber-900 text-xs">Hint:</span>
+                     <span class="text-gray-700 text-sm ml-1">${hintText}</span>
+                   </div>
+                 </div>
+               </div>`;
+      continue;
+    }
+
+    // Check for bullet points (lines starting with -)
+    if (line.startsWith('-')) {
+      if (!inList) {
+        html += '<ul class="space-y-1.5 my-2 ml-4">';
+        inList = true;
+      }
+      const bulletText = line.substring(1).trim();
+      html += `<li class="flex items-start gap-2 text-gray-700 text-sm">
+                 <i class="fas fa-circle text-[6px] text-blue-500 mt-1.5"></i>
+                 <span>${bulletText}</span>
+               </li>`;
+      continue;
+    }
+
+    // Regular paragraph
+    if (inList) {
+      html += '</ul>';
+      inList = false;
+    }
+    html += `<p class="text-gray-700 text-sm mb-2">${line}</p>`;
+  }
+
+  // Close any open list
+  if (inList) {
+    html += '</ul>';
+  }
+
+  return html;
+};
+
+
 window.selectQuestion = function (el) {
   // Read details from dataset
   const title = el.dataset.title;
   const desc = el.dataset.description;
   const diff = el.dataset.difficulty;
   const qId = el.dataset.questionId;
+  const company = el.dataset.company;
 
   // 1. Update Hidden Form Input
   const qInput = document.getElementById('question_id');
@@ -50,7 +133,8 @@ window.selectQuestion = function (el) {
 
   // 2. Update Header Text
   document.getElementById('q-title').textContent = title;
-  document.getElementById('q-desc').textContent = desc;
+  document.getElementById('q-desc').innerHTML = formatQuestionDescription(desc);
+
 
   // 3. Update Difficulty Badge
   const badge = document.getElementById('q-diff');
@@ -58,6 +142,16 @@ window.selectQuestion = function (el) {
   badge.className = `px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${diff === 'Easy' ? 'bg-green-100 text-green-700' :
     (diff === 'Medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700')
     }`;
+
+  // 3b. Update Company Badge
+  const companyBadge = document.getElementById('q-company');
+  if (company && company.trim() !== '') {
+    companyBadge.textContent = company;
+    companyBadge.classList.remove('hidden');
+  } else {
+    companyBadge.textContent = '';
+    companyBadge.classList.add('hidden');
+  }
 
   // 4. Update Sidebar Active State
   const allLinks = document.querySelectorAll('aside a');
@@ -114,12 +208,17 @@ window.enterPlayground = function () {
 
   // 2. Update Header
   document.getElementById('q-title').textContent = "SQL Playground";
-  document.getElementById('q-desc').textContent = "Experiment freely with the database. No validation checks.";
+  document.getElementById('q-desc').innerHTML = '<p class="text-gray-700 text-sm">Experiment freely with the database. No validation checks.</p>';
 
   // 3. Hide Difficulty Badge
   const badge = document.getElementById('q-diff');
   badge.textContent = "Sandbox";
   badge.className = "px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap bg-indigo-100 text-indigo-700";
+
+  // 3b. Hide Company Badge
+  const companyBadge = document.getElementById('q-company');
+  companyBadge.textContent = '';
+  companyBadge.classList.add('hidden');
 
   // 4. Deselect all sidebar items
   const allLinks = document.querySelectorAll('aside a');
