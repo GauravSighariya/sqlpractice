@@ -804,73 +804,279 @@ QUESTION_SETS = {
             
         ]
     },
-    "super-70": {
-        "title": "Super 70 SQL",
-        "description": "70 Essential SQL questions to master hospital data.",
-        "icon": "fa-bolt",
+    "super-hard-10": {
+        "title": "Super Hard 10",
+        "description": "10 extremely challenging case study SQL questions combining advanced concepts.",
+        "icon": "fa-brain",
         "questions": [
             {
-                "id": 101,
-                "title": "Male patients with allergies",
-                "difficulty": "Easy",
-                "description": "Find patients who are male AND have allergies (not null).",
+                "id": 201,
+                "title": "Critical Care Readmission Analysis",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: The hospital wants to identify high-risk patients who were readmitted within 30 days.
+
+Find patients who had multiple admissions where the time between discharge and next admission was 30 days or less. Show:
+- Patient first and last name
+- Number of readmissions
+- Total admission cost across all visits
+- Most frequent diagnosis
+
+Order by total cost descending.
+Hint: Use self-joins on admissions table with date calculations.""",
                 "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM patients WHERE gender = 'M' AND allergies IS NOT NULL;",
-                "topic": "Filtering"
+                "expected_sql": """SELECT p.first_name, p.last_name, COUNT(DISTINCT a1.admission_id) AS readmission_count, SUM(a1.admission_cost) AS total_cost, a1.diagnosis AS most_frequent_diagnosis
+FROM patients p
+JOIN admissions a1 ON p.patient_id = a1.patient_id
+JOIN admissions a2 ON p.patient_id = a2.patient_id AND a1.admission_id < a2.admission_id AND JULIANDAY(a2.admission_date) - JULIANDAY(a1.discharge_date) <= 30
+GROUP BY p.patient_id, p.first_name, p.last_name, a1.diagnosis
+ORDER BY total_cost DESC;""",
+                "topic": "Advanced Analytics"
             },
             {
-                "id": 102,
-                "title": "Doctors with 'logist' in specialty",
-                "difficulty": "Easy",
-                "description": "Find doctors whose specialty ends with 'logist'.",
+                "id": 202,
+                "title": "Doctor Workload Distribution",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: Hospital administration needs to balance doctor workloads.
+
+Identify doctors whose patient load is more than 20% above their specialty's average. Show:
+- Doctor name and specialty
+- Their patient count
+- Specialty average patient count
+- Percentage above average
+
+Only include doctors with at least 5 patients.
+Hint: Use subqueries or CTEs to calculate specialty averages.""",
                 "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM doctors WHERE specialty LIKE '%logist';",
-                "topic": "Pattern Matching"
+                "expected_sql": """WITH specialty_avg AS (
+    SELECT d.specialty, AVG(patient_count) AS avg_patients
+    FROM (
+        SELECT d.doctor_id, d.specialty, COUNT(DISTINCT a.patient_id) AS patient_count
+        FROM doctors d
+        LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id
+        GROUP BY d.doctor_id, d.specialty
+    ) AS doc_counts
+    GROUP BY specialty
+)
+SELECT d.first_name || ' ' || d.last_name AS doctor_name, d.specialty, COUNT(DISTINCT a.patient_id) AS patient_count, sa.avg_patients AS specialty_avg, ROUND(((COUNT(DISTINCT a.patient_id) - sa.avg_patients) / sa.avg_patients) * 100, 2) AS percent_above_avg
+FROM doctors d
+JOIN admissions a ON d.doctor_id = a.attending_doctor_id
+JOIN specialty_avg sa ON d.specialty = sa.specialty
+GROUP BY d.doctor_id, d.first_name, d.last_name, d.specialty, sa.avg_patients
+HAVING COUNT(DISTINCT a.patient_id) >= 5 AND COUNT(DISTINCT a.patient_id) > sa.avg_patients * 1.2
+ORDER BY percent_above_avg DESC;""",
+                "topic": "Workload Analysis"
             },
             {
-                "id": 103,
-                "title": "Patients born in the 80s",
-                "difficulty": "Medium",
-                "description": "Find patients born between 1980-01-01 and 1989-12-31.",
+                "id": 203,
+                "title": "Province Healthcare Cost Inequality",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: Analyze healthcare cost disparities across provinces.
+
+Find provinces where the average admission cost for patients WITH allergies is at least 15% higher than for patients WITHOUT allergies. Show:
+- Province name
+- Average cost for patients with allergies
+- Average cost for patients without allergies
+- Cost difference percentage
+
+Order by cost difference percentage descending.
+Hint: Use CASE statements and GROUP BY with HAVING.""",
                 "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM patients WHERE birth_date BETWEEN '1980-01-01' AND '1989-12-31';",
-                "topic": "Date Filtering"
+                "expected_sql": """SELECT pn.province_name, AVG(CASE WHEN p.allergies IS NOT NULL THEN a.admission_cost END) AS avg_cost_with_allergies, AVG(CASE WHEN p.allergies IS NULL THEN a.admission_cost END) AS avg_cost_without_allergies, ROUND(((AVG(CASE WHEN p.allergies IS NOT NULL THEN a.admission_cost END) - AVG(CASE WHEN p.allergies IS NULL THEN a.admission_cost END)) / AVG(CASE WHEN p.allergies IS NULL THEN a.admission_cost END)) * 100, 2) AS cost_diff_percent
+FROM patients p
+JOIN admissions a ON p.patient_id = a.patient_id
+JOIN province_names pn ON p.province_id = pn.province_id
+GROUP BY pn.province_name
+HAVING AVG(CASE WHEN p.allergies IS NOT NULL THEN a.admission_cost END) > AVG(CASE WHEN p.allergies IS NULL THEN a.admission_cost END) * 1.15
+ORDER BY cost_diff_percent DESC;""",
+                "topic": "Cost Analysis"
             },
             {
-                "id": 110,
-                "title": "Admissions with doctor name",
-                "difficulty": "Medium",
-                "description": "Show admission diagnosis and the attending doctor's last name.",
+                "id": 204,
+                "title": "Same-Day Readmission Risk",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: Identify patients readmitted within 7 days with the same diagnosis.
+
+Find patients who were readmitted within 7 days of discharge with the same diagnosis. Show:
+- Patient name
+- Diagnosis
+- First admission date
+- Second admission date
+- Days between admissions
+- Total cost for both admissions
+
+Order by days between admissions.
+Hint: Self-join admissions table with date and diagnosis matching.""",
                 "schema_file": "hospital.sql",
-                "expected_sql": "SELECT a.diagnosis, d.last_name FROM admissions a JOIN doctors d ON a.attending_doctor_id = d.doctor_id;",
-                "topic": "Joins"
+                "expected_sql": """SELECT p.first_name || ' ' || p.last_name AS patient_name, a1.diagnosis, a1.admission_date AS first_admission, a2.admission_date AS second_admission, JULIANDAY(a2.admission_date) - JULIANDAY(a1.discharge_date) AS days_between, a1.admission_cost + a2.admission_cost AS total_cost
+FROM patients p
+JOIN admissions a1 ON p.patient_id = a1.patient_id
+JOIN admissions a2 ON p.patient_id = a2.patient_id AND a1.diagnosis = a2.diagnosis AND a1.admission_id < a2.admission_id AND JULIANDAY(a2.admission_date) - JULIANDAY(a1.discharge_date) <= 7
+ORDER BY days_between;""",
+                "topic": "Readmission Analysis"
             },
             {
-                "id": 111,
-                "title": "Patient and doctor names",
-                "difficulty": "Easy",
-                "description": "Show patient first name and doctor last name for all combinations.",
+                "id": 205,
+                "title": "Specialist Referral Network",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: Identify doctors who frequently collaborate on patient care.
+
+Find pairs of doctors from DIFFERENT specialties who have treated at least 3 of the same patients. Show:
+- First doctor name and specialty
+- Second doctor name and specialty
+- Number of shared patients
+- Average combined cost per shared patient
+
+Order by shared patient count descending.
+Hint: Self-join doctors through admissions, ensuring different specialties.""",
                 "schema_file": "hospital.sql",
-                "expected_sql": "SELECT p.first_name AS patient_name, d.last_name AS doctor_name FROM patients p CROSS JOIN doctors d;",
-                "topic": "Joins"
+                "expected_sql": """SELECT d1.first_name || ' ' || d1.last_name AS doctor1_name, d1.specialty AS doctor1_specialty, d2.first_name || ' ' || d2.last_name AS doctor2_name, d2.specialty AS doctor2_specialty, COUNT(DISTINCT a1.patient_id) AS shared_patients, AVG(a1.admission_cost + a2.admission_cost) AS avg_combined_cost
+FROM doctors d1
+JOIN admissions a1 ON d1.doctor_id = a1.attending_doctor_id
+JOIN admissions a2 ON a1.patient_id = a2.patient_id AND a1.admission_id != a2.admission_id
+JOIN doctors d2 ON a2.attending_doctor_id = d2.doctor_id
+WHERE d1.doctor_id < d2.doctor_id AND d1.specialty != d2.specialty
+GROUP BY d1.doctor_id, d1.first_name, d1.last_name, d1.specialty, d2.doctor_id, d2.first_name, d2.last_name, d2.specialty
+HAVING COUNT(DISTINCT a1.patient_id) >= 3
+ORDER BY shared_patients DESC;""",
+                "topic": "Collaboration Analysis"
             },
             {
-                "id": 120,
-                "title": "Average height by province",
-                "difficulty": "Medium",
-                "description": "Find the average height of patients for each province name.",
+                "id": 206,
+                "title": "High-Cost Patient Cohort",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: Identify the top 10% most expensive patients for targeted care management.
+
+Find patients whose total admission costs are in the top 10 percentile. Show:
+- Patient name and birth date
+- Total number of admissions
+- Total admission cost
+- Average cost per admission
+- Most recent admission date
+
+Order by total cost descending, limit to top 10% of patients.
+Hint: Use subquery to calculate the 90th percentile threshold.""",
                 "schema_file": "hospital.sql",
-                "expected_sql": "SELECT pn.province_name, AVG(p.height) AS avg_height FROM patients p JOIN province_names pn ON p.province_id = pn.province_id GROUP BY pn.province_name;",
-                "topic": "Joins & Aggregation"
+                "expected_sql": """WITH patient_costs AS (
+    SELECT p.patient_id, p.first_name, p.last_name, p.birth_date, COUNT(a.admission_id) AS admission_count, SUM(a.admission_cost) AS total_cost, AVG(a.admission_cost) AS avg_cost, MAX(a.admission_date) AS last_admission
+    FROM patients p
+    JOIN admissions a ON p.patient_id = a.patient_id
+    GROUP BY p.patient_id, p.first_name, p.last_name, p.birth_date
+)
+SELECT first_name || ' ' || last_name AS patient_name, birth_date, admission_count, total_cost, avg_cost, last_admission
+FROM patient_costs
+WHERE total_cost >= (SELECT total_cost FROM patient_costs ORDER BY total_cost DESC LIMIT 1 OFFSET (SELECT COUNT(*) FROM patient_costs) / 10)
+ORDER BY total_cost DESC;""",
+                "topic": "Cost Management"
             },
             {
-                "id": 121,
-                "title": "Total admissions per doctor",
-                "difficulty": "Medium",
-                "description": "Count the total number of admissions for each doctor.",
+                "id": 207,
+                "title": "Gender-Based Specialty Distribution",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: Analyze if certain specialties treat more of one gender.
+
+For each specialty, calculate the percentage of male vs female patients. Show only specialties where one gender represents more than 60% of patients. Display:
+- Specialty name
+- Total patients treated
+- Male patient count and percentage
+- Female patient count and percentage
+- Dominant gender
+
+Order by total patients descending.
+Hint: Use CASE statements for gender counting and percentage calculations.""",
                 "schema_file": "hospital.sql",
-                "expected_sql": "SELECT d.last_name, COUNT(a.admission_id) AS total_admissions FROM doctors d LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id GROUP BY d.last_name;",
-                "topic": "Aggregates & Joins"
+                "expected_sql": """SELECT d.specialty, COUNT(DISTINCT a.patient_id) AS total_patients, SUM(CASE WHEN p.gender = 'M' THEN 1 ELSE 0 END) AS male_count, ROUND(SUM(CASE WHEN p.gender = 'M' THEN 1 ELSE 0 END) * 100.0 / COUNT(DISTINCT a.patient_id), 2) AS male_percentage, SUM(CASE WHEN p.gender = 'F' THEN 1 ELSE 0 END) AS female_count, ROUND(SUM(CASE WHEN p.gender = 'F' THEN 1 ELSE 0 END) * 100.0 / COUNT(DISTINCT a.patient_id), 2) AS female_percentage, CASE WHEN SUM(CASE WHEN p.gender = 'M' THEN 1 ELSE 0 END) > SUM(CASE WHEN p.gender = 'F' THEN 1 ELSE 0 END) THEN 'Male' ELSE 'Female' END AS dominant_gender
+FROM doctors d
+JOIN admissions a ON d.doctor_id = a.attending_doctor_id
+JOIN patients p ON a.patient_id = p.patient_id
+GROUP BY d.specialty
+HAVING MAX(male_percentage, female_percentage) > 60
+ORDER BY total_patients DESC;""",
+                "topic": "Demographics"
+            },
+            {
+                "id": 208,
+                "title": "Age Group Healthcare Utilization",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: Understand healthcare usage patterns across age groups.
+
+Create age groups (0-18, 19-35, 36-50, 51-65, 66+) and for each group show:
+- Age group
+- Total patients in group
+- Average number of admissions per patient
+- Average total cost per patient
+- Most common diagnosis
+
+Order by age group.
+Hint: Use CASE for age grouping and multiple aggregations.""",
+                "schema_file": "hospital.sql",
+                "expected_sql": """WITH age_groups AS (
+    SELECT p.patient_id, CASE WHEN (JULIANDAY('now') - JULIANDAY(p.birth_date)) / 365 < 19 THEN '0-18' WHEN (JULIANDAY('now') - JULIANDAY(p.birth_date)) / 365 < 36 THEN '19-35' WHEN (JULIANDAY('now') - JULIANDAY(p.birth_date)) / 365 < 51 THEN '36-50' WHEN (JULIANDAY('now') - JULIANDAY(p.birth_date)) / 365 < 66 THEN '51-65' ELSE '66+' END AS age_group
+    FROM patients p
+)
+SELECT ag.age_group, COUNT(DISTINCT ag.patient_id) AS total_patients, ROUND(AVG(admission_counts.admission_count), 2) AS avg_admissions_per_patient, ROUND(AVG(admission_costs.total_cost), 2) AS avg_cost_per_patient, diagnosis_counts.diagnosis AS most_common_diagnosis
+FROM age_groups ag
+LEFT JOIN (SELECT patient_id, COUNT(*) AS admission_count FROM admissions GROUP BY patient_id) admission_counts ON ag.patient_id = admission_counts.patient_id
+LEFT JOIN (SELECT patient_id, SUM(admission_cost) AS total_cost FROM admissions GROUP BY patient_id) admission_costs ON ag.patient_id = admission_costs.patient_id
+LEFT JOIN (SELECT a.patient_id, a.diagnosis, COUNT(*) AS diag_count FROM admissions a GROUP BY a.patient_id, a.diagnosis) diagnosis_counts ON ag.patient_id = diagnosis_counts.patient_id
+GROUP BY ag.age_group
+ORDER BY CASE ag.age_group WHEN '0-18' THEN 1 WHEN '19-35' THEN 2 WHEN '36-50' THEN 3 WHEN '51-65' THEN 4 ELSE 5 END;""",
+                "topic": "Age Demographics"
+            },
+            {
+                "id": 209,
+                "title": "Cost Efficiency by Specialty",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: Identify which medical specialties provide the most cost-efficient care.
+
+Calculate cost per patient per day of admission for each specialty. Show:
+- Specialty name
+- Total patients treated
+- Average length of stay (admission to discharge)
+- Average cost per day
+- Efficiency rank (1 = most efficient)
+
+Only include specialties with at least 10 patients.
+Order by cost per day ascending.
+Hint: Calculate days between admission and discharge, then divide cost by days.""",
+                "schema_file": "hospital.sql",
+                "expected_sql": """SELECT d.specialty, COUNT(DISTINCT a.patient_id) AS total_patients, ROUND(AVG(JULIANDAY(a.discharge_date) - JULIANDAY(a.admission_date)), 2) AS avg_length_of_stay, ROUND(AVG(a.admission_cost / NULLIF(JULIANDAY(a.discharge_date) - JULIANDAY(a.admission_date), 0)), 2) AS avg_cost_per_day, RANK() OVER (ORDER BY AVG(a.admission_cost / NULLIF(JULIANDAY(a.discharge_date) - JULIANDAY(a.admission_date), 0))) AS efficiency_rank
+FROM doctors d
+JOIN admissions a ON d.doctor_id = a.attending_doctor_id
+WHERE a.discharge_date IS NOT NULL
+GROUP BY d.specialty
+HAVING COUNT(DISTINCT a.patient_id) >= 10
+ORDER BY avg_cost_per_day;""",
+                "topic": "Efficiency Analysis"
+            },
+            {
+                "id": 210,
+                "title": "Comprehensive Patient Journey",
+                "difficulty": "Hard",
+                "description": """**Business Scenario**: Create a detailed patient care timeline for patients with complex medical histories.
+
+For patients with 3 or more admissions, create a comprehensive view showing:
+- Patient name and age
+- Total number of admissions
+- All admission dates (chronological)
+- All doctors seen (unique list)
+- All diagnoses (unique list)
+- Cumulative total cost
+
+Order by total admissions descending.
+Hint: Use GROUP_CONCAT or string aggregation for lists, multiple joins.""",
+                "schema_file": "hospital.sql",
+                "expected_sql": """WITH patient_admissions AS (
+    SELECT p.patient_id, p.first_name || ' ' || p.last_name AS patient_name, ROUND((JULIANDAY('now') - JULIANDAY(p.birth_date)) / 365) AS age, COUNT(a.admission_id) AS total_admissions, GROUP_CONCAT(DISTINCT a.admission_date ORDER BY a.admission_date) AS admission_dates, GROUP_CONCAT(DISTINCT d.last_name) AS doctors_seen, GROUP_CONCAT(DISTINCT a.diagnosis) AS diagnoses, SUM(a.admission_cost) AS cumulative_cost
+    FROM patients p
+    JOIN admissions a ON p.patient_id = a.patient_id
+    JOIN doctors d ON a.attending_doctor_id = d.doctor_id
+    GROUP BY p.patient_id, p.first_name, p.last_name, p.birth_date
+    HAVING COUNT(a.admission_id) >= 3
+)
+SELECT patient_name, age, total_admissions, admission_dates, doctors_seen, diagnoses, cumulative_cost
+FROM patient_admissions
+ORDER BY total_admissions DESC;""",
+                "topic": "Patient Journey"
             }
         ]
     }

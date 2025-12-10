@@ -71,6 +71,22 @@ def execute_user_sql(schema_name: str, schema_sql: str, user_sql: str):
     else:
         return execute_sqlite_sql(schema_sql, user_sql)
 
+def deduplicate_column_names(columns):
+    """
+    Handle duplicate column names by appending _1, _2, etc. suffixes.
+    Example: ['name', 'age', 'name', 'name'] -> ['name', 'age', 'name_1', 'name_2']
+    """
+    seen = {}
+    result = []
+    for col in columns:
+        if col not in seen:
+            seen[col] = 0
+            result.append(col)
+        else:
+            seen[col] += 1
+            result.append(f"{col}_{seen[col]}")
+    return result
+
 def execute_sqlite_sql(schema_sql: str, user_sql: str):
     conn = sqlite3.connect(":memory:", check_same_thread=False)
     conn.row_factory = sqlite3.Row
@@ -78,27 +94,42 @@ def execute_sqlite_sql(schema_sql: str, user_sql: str):
         conn.executescript(schema_sql)
         cursor = conn.execute(user_sql)
         rows = cursor.fetchall()
-        columns = [d[0] for d in cursor.description] if cursor.description else []
-        return rows, columns
+        original_columns = [d[0] for d in cursor.description] if cursor.description else []
+        
+        # Deduplicate column names to handle cases like "SELECT d1.id, d2.id"
+        columns = deduplicate_column_names(original_columns)
+        
+        # Convert rows to dictionaries with deduplicated column names
+        deduped_rows = []
+        for row in rows:
+            row_dict = {}
+            for i, col_name in enumerate(columns):
+                row_dict[col_name] = row[i]
+            deduped_rows.append(row_dict)
+        
+        return deduped_rows, columns
     finally:
         conn.close()
 
 def execute_postgres_sql(user_sql: str):
     conn = get_postgres_connection()
     try:
-        # Use RealDictCursor to get dictionary-like rows, but we need strictly matching behavior
-        # cursor.description is needed for columns
-        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cursor:
-            # We strictly need to run in a transaction and rollback to prevent changes
-            # However, for SELECTs rollback doesn't matter much, but good practice.
-            # If user tries INSERT/UPDATE, it will be rolled back.
+        with conn.cursor() as cursor:
             conn.autocommit = False 
-            
             cursor.execute(user_sql)
             
             if cursor.description:
-                columns = [desc[0] for desc in cursor.description]
-                rows = cursor.fetchall()
+                original_columns = [desc[0] for desc in cursor.description]
+                columns = deduplicate_column_names(original_columns)
+                raw_rows = cursor.fetchall()
+                
+                # Convert to dictionaries with deduplicated column names
+                rows = []
+                for row in raw_rows:
+                    row_dict = {}
+                    for i, col_name in enumerate(columns):
+                        row_dict[col_name] = row[i]
+                    rows.append(row_dict)
             else:
                 columns = []
                 rows = []

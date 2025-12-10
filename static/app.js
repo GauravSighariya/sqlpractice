@@ -21,14 +21,8 @@ document.body.addEventListener('htmx:afterSwap', function (evt) {
 function syncHiddenSql() {
   const sqlInput = document.getElementById('user_sql_input');
   if (sqlInput && window.editor) {
-    const selection = window.editor.getSelection();
-    // If selection is not empty (start != end), use selected text
-    if (selection && !selection.isEmpty()) {
-      sqlInput.value = window.editor.getModel().getValueInRange(selection);
-    } else {
-      // Otherwise use full text
-      sqlInput.value = window.editor.getValue();
-    }
+    // Always use the full editor content, not just the selection
+    sqlInput.value = window.editor.getValue();
   }
 }
 
