@@ -153,38 +153,47 @@ window.selectQuestion = function (el) {
     companyBadge.classList.add('hidden');
   }
 
-  // 4. Update Sidebar Active State
+  // 4. Update Sidebar Active State (Only if clicked element is in sidebar list)
+  // We check if 'el' is a standard list item. If not (e.g. QOD card), we just deselect all.
   const allLinks = document.querySelectorAll('aside a');
   allLinks.forEach(a => {
     a.classList.remove('bg-white', 'border-primary-200', 'shadow-sm', 'ring-1', 'ring-primary-500/20');
     a.classList.add('border-transparent', 'text-gray-600');
 
-    const titleSpan = a.querySelector('.q-title-span'); // Assuming you add this class or just fix the selector logic if needed
-    // Actually the previous code used logic to find title span. Let's stick to what worked or improve it.
-    // The previous code:
-    const ts = a.querySelector('span.font-medium'); // First span is title
-    if (ts) {
-      ts.classList.remove('text-primary-700');
-      ts.classList.add('text-gray-900');
+    const activeTitle = a.querySelector('span.font-medium');
+    if (activeTitle) {
+      activeTitle.classList.remove('text-primary-700');
+      activeTitle.classList.add('text-gray-900');
     }
   });
 
-  // Activate clicked element
-  el.classList.remove('border-transparent', 'text-gray-600');
-  el.classList.add('bg-white', 'border-primary-200', 'shadow-sm', 'ring-1', 'ring-primary-500/20');
+  // If the clicked element is a sidebar item (has the right classes or structure), highlight it.
+  // The QOD card is special, so we might want to highlight IT if it was in the list, but it's separate.
+  // For now, if it's the QOD card, we leave the list blank or find the matching ID in the list.
 
-  // Highlight title logic
-  const activeTitle = el.querySelector('span.font-medium');
-  if (activeTitle) {
-    activeTitle.classList.remove('text-gray-900');
-    activeTitle.classList.add('text-primary-700');
+  // Try to find the matching question in the list to highlight IT, so user sees context
+  const matchingSidebarItem = document.querySelector(`aside a[data-question-id="${qId}"]`);
+  if (matchingSidebarItem) {
+    matchingSidebarItem.classList.remove('border-transparent', 'text-gray-600');
+    matchingSidebarItem.classList.add('bg-white', 'border-primary-200', 'shadow-sm', 'ring-1', 'ring-primary-500/20');
+
+    const activeTitle = matchingSidebarItem.querySelector('span.font-medium');
+    if (activeTitle) {
+      activeTitle.classList.remove('text-gray-900');
+      activeTitle.classList.add('text-primary-700');
+    }
+
+    // Auto-scroll to it
+    matchingSidebarItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  // 5. Reset editor to empty; store starter for manual reset
+
+  // 5. Reset editor to empty or starter
   const starter = el.dataset.starter;
   if (window.editor) {
-    window.currentStarterSql = starter || null;
-    window.editor.setValue('');
+    // If starter is missing or empty, default to empty string
+    window.currentStarterSql = starter ? starter : '';
+    window.editor.setValue(window.currentStarterSql);
     window.editor.setPosition({ lineNumber: 1, column: 1 });
     window.editor.focus();
   }
@@ -199,6 +208,19 @@ window.selectQuestion = function (el) {
 
   // Sync hidden input with new value after switching
   syncHiddenSql();
+};
+
+window.updateSchemaImage = function (schemaName) {
+  const img = document.getElementById('schema-diagram-img');
+  if (!img) return;
+
+  // Simple mapping based on filename
+  if (schemaName === 'employees.sql') {
+    img.src = '/static/employees_schema.png';
+  } else {
+    // Default to hospital
+    img.src = '/static/hospital_schema.png';
+  }
 };
 
 window.enterPlayground = function () {
@@ -259,10 +281,22 @@ window.resetEditor = function () {
 };
 
 // After Monaco loads, keep the hidden input updated on each change
+// After Monaco loads, keep the hidden input updated on each change
 window.afterMonacoReady = function () {
   if (window.editor) {
     syncHiddenSql();
     window.editor.onDidChangeModelContent(syncHiddenSql);
+
+    // Auto-select question from URL param 'q'
+    const urlParams = new URLSearchParams(window.location.search);
+    const qId = urlParams.get('q');
+    if (qId) {
+      // Look for the question link in the sidebar or QOD section
+      const targetEl = document.querySelector(`a[data-question-id="${qId}"]`);
+      if (targetEl) {
+        selectQuestion(targetEl);
+      }
+    }
   }
 };
 
@@ -335,6 +369,26 @@ function renderResult(resp) {
       `;
   }
 
+  // Logic 5: Share Button (Growth)
+  let shareBlock = '';
+  if (resp.correct === true) {
+    // Update Streak
+    updateStreakOnSuccess();
+
+    shareBlock = `
+        <div class="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between bg-green-50/50 p-4 rounded-lg">
+            <div class="flex flex-col">
+                <span class="text-sm font-bold text-green-800">🎉 Great job!</span>
+                <span class="text-xs text-green-600">You've mastered this concept. Challenge a friend!</span>
+            </div>
+            <button onclick="copyShareText(this)" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded shadow-sm transition-colors flex items-center">
+                <i class="fas fa-share-alt mr-2"></i>
+                Share Solution
+            </button>
+        </div>
+    `;
+  }
+
   // Setup Container Structure
   container.innerHTML = `
     <div class="p-2 space-y-2">
@@ -342,6 +396,7 @@ function renderResult(resp) {
       <div id="table-wrapper"></div>
       <div id="pagination-controls" class="flex items-center justify-center gap-2 pt-2"></div>
       ${expectedBlock}
+      ${shareBlock}
     </div>`;
 
   renderPage(1);
@@ -400,3 +455,108 @@ window.renderPage = function (page) {
     document.getElementById('pagination-controls').innerHTML = '';
   }
 };
+
+// ==========================================
+// Growth Engineering: Gamification & Virality
+// ==========================================
+
+// 1. Daily Streak Logic
+function initStreak() {
+  const badge = document.getElementById('streak-badge');
+  const countEl = document.getElementById('streak-count');
+  if (!badge || !countEl) return;
+
+  const today = new Date().toISOString().split('T')[0];
+  const lastVisit = localStorage.getItem('sql_last_visit');
+  let streak = parseInt(localStorage.getItem('sql_streak') || '0');
+
+  // If new user or returning, show streak
+  // Logic: 
+  // - If last visit was yesterday, streak continues (we wait for a solve to increment? Or just visiting? Usually solving is better).
+  // - Let's just show the current streak visually.
+
+  // Check if streak is broken (last visit < yesterday)
+  if (lastVisit) {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+    // If last visit was not today and not yesterday, reset to 0
+    if (lastVisit !== today && lastVisit !== yesterdayStr) {
+      streak = 0;
+      localStorage.setItem('sql_streak', '0');
+    }
+  }
+
+  countEl.textContent = streak;
+  badge.classList.remove('hidden');
+}
+
+function updateStreakOnSuccess() {
+  const today = new Date().toISOString().split('T')[0];
+  const lastSolve = localStorage.getItem('sql_last_solve_date');
+
+  // Only increment once per day
+  if (lastSolve === today) return;
+
+  let streak = parseInt(localStorage.getItem('sql_streak') || '0');
+  const lastVisit = localStorage.getItem('sql_last_visit');
+
+  // If we reset previously because of a gap, we start at 1 now.
+  // Actually initStreak handles the reset on load. 
+  // So if we are here, 'streak' is either 0 (reset) or N (continued).
+
+  streak++;
+  localStorage.setItem('sql_streak', streak);
+  localStorage.setItem('sql_last_solve_date', today);
+  localStorage.setItem('sql_last_visit', today);
+
+  // Update UI
+  const streakEl = document.getElementById('streak-count');
+  if (streakEl) {
+    streakEl.textContent = streak;
+    // Animate
+    streakEl.parentElement.classList.add('scale-125');
+    setTimeout(() => streakEl.parentElement.classList.remove('scale-125'), 200);
+  }
+}
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', function () {
+  initStreak();
+
+  // Init Schema Image based on current selection
+  const schemaSelect = document.getElementById('schema_selector');
+  if (schemaSelect && window.updateSchemaImage) {
+    updateSchemaImage(schemaSelect.value);
+  }
+});
+
+
+// 2. Social Sharing Logic
+function getShareText(title) {
+  return `I just solved the '${title}' challenge on SQL Practice! 🚀\n\nCan you beat my solution? Try it here:\n${window.location.href}`;
+}
+
+async function copyShareText(btn) {
+  const title = document.getElementById('q-title').textContent;
+  const text = getShareText(title);
+
+  try {
+    await navigator.clipboard.writeText(text);
+
+    // Feedback
+    const originalContent = btn.innerHTML;
+    btn.innerHTML = `<i class="fas fa-check mr-2"></i>Copied!`;
+    btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+    btn.classList.add('bg-green-600', 'hover:bg-green-700');
+
+    setTimeout(() => {
+      btn.innerHTML = originalContent;
+      btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+      btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+    }, 2000);
+  } catch (err) {
+    console.error('Failed to copy', err);
+  }
+}

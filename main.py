@@ -23,6 +23,17 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
+from datetime import datetime
+
+def sum_string_chars(s):
+    return sum(ord(c) for c in s)
+
+templates.env.globals.update({
+    "now": datetime.now,
+    "start_import": lambda x: None, # Dummy if needed
+})
+templates.env.filters["sum_string_chars"] = sum_string_chars
+
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     print(f"Validation Error: {exc.errors()}")
@@ -56,20 +67,39 @@ def execute_user_sql(schema_name: str, schema_sql: str, user_sql: str):
     """
     
     import re
-    # Strip comments to robustly check for SELECT
-    # 1. Block comments /* ... */
-    sql_clean = re.sub(r'/\*.*?\*/', '', user_sql, flags=re.DOTALL)
-    # 2. Line comments -- ...
-    sql_clean = re.sub(r'--.*', '', sql_clean)
     
-    # 3. Restriction: Only allow SELECT
-    if not sql_clean.strip().lower().startswith("select"):
+    def strip_sql_comments(sql: str) -> str:
+        """
+        Strips SQL comments (both -- and /* */) while preserving string literals.
+        """
+        pattern = r"('(''|[^'])*')|(/\*[\s\S]*?\*/)|(--[^\r\n]*)"
+        regex = re.compile(pattern)
+
+        def _replacer(match):
+            # Group 1: String literal - keep as is
+            if match.group(1):
+                return match.group(1)
+            # Group 2/3: Comment - replace with space
+            else:
+                return " "
+                
+        return regex.sub(_replacer, sql)
+
+    cleaned_sql = strip_sql_comments(user_sql).strip()
+    
+    # Check for empty query
+    if not cleaned_sql:
+        raise ValueError("Query is empty.")
+
+    # 3. Restriction: Only allow SELECT or WITH (for CTEs)
+    cleaned_lower = cleaned_sql.lower()
+    if not (cleaned_lower.startswith("select") or cleaned_lower.startswith("with")):
         raise ValueError("Only SELECT queries are allowed.")
 
     if schema_name == "hospital.sql" and USE_SUPABASE:
-        return execute_postgres_sql(user_sql)
+        return execute_postgres_sql(cleaned_sql)
     else:
-        return execute_sqlite_sql(schema_sql, user_sql)
+        return execute_sqlite_sql(schema_sql, cleaned_sql)
 
 def deduplicate_column_names(columns):
     """
@@ -154,6 +184,50 @@ async def home_page(request: Request):
         "request": request,
         "question_sets": QUESTION_SETS
     })
+
+@app.get("/sitemap.xml", response_class=HTMLResponse)
+def sitemap():
+    base_url = "https://sql-practice.com" # Replace with actual domain in prod
+    urls = []
+    
+    # Home
+    urls.append(f"""
+    <url>
+        <loc>{base_url}/</loc>
+        <changefreq>daily</changefreq>
+        <priority>1.0</priority>
+    </url>
+    """)
+    
+    # Question Sets
+    for set_id in QUESTION_SETS.keys():
+        urls.append(f"""
+        <url>
+            <loc>{base_url}/?set={set_id}</loc>
+            <changefreq>weekly</changefreq>
+            <priority>0.8</priority>
+        </url>
+        """)
+        
+        # Individual Questions
+        # Note: In a real SPA/query-param app, Google might not index every param variation 
+        # unless distinct content is served. We serve the same page but JS updates it. 
+        # ideally we'd have /question/123 routes. But this is a start.
+        for q in QUESTION_SETS[set_id]['questions']:
+            urls.append(f"""
+            <url>
+                <loc>{base_url}/?set={set_id}&amp;q={q['id']}</loc>
+                <changefreq>monthly</changefreq>
+                <priority>0.6</priority>
+            </url>
+            """)
+
+    sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        {''.join(urls)}
+    </urlset>
+    """
+    return HTMLResponse(content=sitemap_xml, media_type="application/xml")
 
 def group_questions_by_topic(questions):
     """Group questions by topic for display."""
@@ -282,7 +356,8 @@ async def editor(request: Request, set: str = "practice"):
         "current_set": set_info,
         "db_schema": db_schema,
         "current_schema": default_schema,
-        "available_schemas": available_schemas
+        "available_schemas": available_schemas,
+        "question_sets": QUESTION_SETS
     })
 
 @app.post("/run")

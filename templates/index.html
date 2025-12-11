@@ -18,6 +18,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SQL Practice</title>
 
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SQL Practice Playground">
+  <meta property="og:description"
+    content="Solve SQL problems, run queries, and verify your results instantly in this interactive editor.">
+  <meta property="og:image" content="/static/social_preview.png">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="SQL Practice Playground">
+  <meta property="twitter:description"
+    content="Solve SQL problems, run queries, and verify your results instantly in this interactive editor.">
+  <meta property="twitter:image" content="/static/social_preview.png">
+
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -57,7 +71,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
   <!-- Scripts -->
-  <script src="/static/app.js?v=8" defer></script>
+  <script src="/static/app.js?v=13" defer></script>
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
   <style>
@@ -90,7 +104,15 @@
       </div>
       <div class="flex flex-col">
         <h1 class="font-bold text-lg tracking-tight text-gray-800 leading-none">{{ current_set.title }}</h1>
-        <span class="text-[10px] text-gray-500 font-medium">SQL Practice</span>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] text-gray-500 font-medium">SQL Practice</span>
+          <span id="streak-badge"
+            class="hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200"
+            title="Daily Streak">
+            <i class="fas fa-fire text-orange-500"></i>
+            <span id="streak-count">0</span>
+          </span>
+        </div>
       </div>
     </div>
     <div class="flex items-center gap-4">
@@ -99,7 +121,7 @@
         <select name="name" id="schema_selector"
           class="bg-transparent border-none focus:ring-0 p-0 text-xs font-medium text-gray-700 cursor-pointer"
           hx-get="/schema_view" hx-trigger="change" hx-target="#schema-container"
-          onchange="document.getElementById('schema_name_input').value = this.value;">
+          onchange="document.getElementById('schema_name_input').value = this.value; updateSchemaImage(this.value);">
           {% for schema in available_schemas %}
           <option value="{{ schema }}" {% if schema==current_schema %}selected{% endif %}>{{ schema }}</option>
           {% endfor %}
@@ -116,7 +138,38 @@
       <!-- Challenges List -->
       <div class="flex-1 overflow-hidden flex flex-col">
         <!-- Playground Button -->
-        <div class="p-2 border-b border-gray-100">
+        <div class="p-2 border-b border-gray-100 space-y-2">
+          <!-- Question of the Day -->
+          {% set all_questions = [] %}
+          {% for qs in question_sets.values() %}
+          {% for q in qs.questions %}
+          {% if q.topic != "Other" %}
+          {% set _ = all_questions.append(q) %}
+          {% endif %}
+          {% endfor %}
+          {% endfor %}
+
+          {% if all_questions %}
+          {% set import_datetime = start_import('datetime') %}
+          {% set today_str = now().strftime('%Y-%m-%d') %}
+          {% set seed = today_str | sum_string_chars %}
+          {% set qod_index = seed % all_questions|length %}
+          {% set qod = all_questions[qod_index] %}
+
+          <a href="#"
+            class="w-full flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 hover:from-amber-100 hover:to-orange-100 rounded-lg text-sm font-medium transition-colors group border border-amber-200"
+            data-question-id="{{ qod.id }}"
+            data-starter="{{ qod.starter_sql|default('-- Write your solution here')|e }}"
+            data-title="Question of the Day: {{ qod.title|e }}" data-description="{{ qod.description|e }}"
+            data-difficulty="{{ qod.difficulty|e }}" data-company="{{ qod.company|e if qod.company else '' }}"
+            onclick="selectQuestion(this); return false;">
+            <div class="p-1.5 bg-white rounded-md shadow-sm text-amber-500 group-hover:scale-110 transition-transform">
+              <i class="fas fa-star text-xs"></i>
+            </div>
+            <span>Question of the Day</span>
+          </a>
+          {% endif %}
+
           <button onclick="enterPlayground()"
             class="w-full flex items-center gap-2 px-3 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-sm font-medium transition-colors group">
             <div class="p-1.5 bg-white rounded-md shadow-sm text-indigo-600 group-hover:scale-110 transition-transform">
@@ -146,10 +199,10 @@
               <a href="#"
                 class="block p-3 rounded-lg border text-left transition-all group/card
                {{ 'bg-white border-primary-200 shadow-sm ring-1 ring-primary-500/20' if q.id == default_question.id else 'border-transparent hover:bg-white hover:shadow-sm text-gray-600' }}"
-                data-question-id="{{ q.id }}" data-starter="{{ q.expected_sql|e }}" data-title="{{ q.title|e }}"
+                data-question-id="{{ q.id }}"
+                data-starter="{{ q.starter_sql|default('-- Write your solution here')|e }}" data-title="{{ q.title|e }}"
                 data-description="{{ q.description|e }}" data-difficulty="{{ q.difficulty|e }}"
-                data-company="{{ q.company|e if q.company else '' }}"
-                onclick="selectQuestion(this); return false;">
+                data-company="{{ q.company|e if q.company else '' }}" onclick="selectQuestion(this); return false;">
 
                 <div class="flex items-center justify-between mb-1">
                   <span
@@ -165,7 +218,8 @@
                 <div class="flex items-center gap-2">
                   <p class="text-xs text-gray-500 line-clamp-2 flex-1">{{ q.description }}</p>
                   {% if q.company %}
-                  <span class="text-[10px] px-1.5 py-0.5 rounded font-medium bg-blue-100 text-blue-700 whitespace-nowrap">
+                  <span
+                    class="text-[10px] px-1.5 py-0.5 rounded font-medium bg-blue-100 text-blue-700 whitespace-nowrap">
                     {{ q.company }}
                   </span>
                   {% endif %}
@@ -195,7 +249,8 @@
             <span class="px-2.5 py-1 rounded-md bg-blue-100 text-blue-700 text-xs font-semibold whitespace-nowrap"
               id="q-company">{{ default_question.company }}</span>
             {% else %}
-            <span class="px-2.5 py-1 rounded-md bg-blue-100 text-blue-700 text-xs font-semibold whitespace-nowrap hidden"
+            <span
+              class="px-2.5 py-1 rounded-md bg-blue-100 text-blue-700 text-xs font-semibold whitespace-nowrap hidden"
               id="q-company"></span>
             {% endif %}
           </div>
@@ -294,7 +349,7 @@
         </form>
       </div>
       <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-gray-100/50">
-        <img src="/static/hospital_schema.png" alt="Database Schema Diagram"
+        <img id="schema-diagram-img" src="/static/hospital_schema.png" alt="Database Schema Diagram"
           class="max-w-full h-auto shadow-lg rounded border border-gray-200">
       </div>
     </div>

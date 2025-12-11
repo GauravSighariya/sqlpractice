@@ -1501,6 +1501,394 @@ ORDER BY total_admissions DESC;""",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT * FROM employees e JOIN (SELECT dept_id, AVG(salary) avg_sal FROM employees GROUP BY dept_id) d ON e.dept_id = d.dept_id WHERE e.salary > d.avg_sal;",
                 "topic": "Joins"
+            },
+        {
+            "id": 332,
+            "title": "2nd Highest Salary",
+            "difficulty": "Medium",
+            "company": "Infosys",
+            "description": "Find the second highest salary from the employees table using a subquery.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 333,
+            "title": "Employees Above Overall Average",
+            "difficulty": "Medium",
+            "company": "TCS",
+            "description": "Select all employees whose salary is above the overall average salary.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 334,
+            "title": "Correlated Subquery for Dept Max",
+            "difficulty": "Hard",
+            "company": "Deloitte",
+            "description": "Find all employees whose salary equals the maximum salary in their department using a correlated subquery.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT * FROM employees e WHERE salary = (SELECT MAX(salary) FROM employees WHERE dept_id = e.dept_id);",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 335,
+            "title": "EXISTS for Departments with Employees",
+            "difficulty": "Medium",
+            "company": "Infosys",
+            "description": "Find all departments that have at least one employee using EXISTS.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT * FROM departments d WHERE EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.dept_id);",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 336,
+            "title": "Simple CTE for Recursive Hierarchy",
+            "difficulty": "Hard",
+            "company": "TCS",
+            "description": "Use a recursive CTE to display the employee hierarchy starting from top-level managers (where manager_id IS NULL).",
+            "schema_file": "employees.sql",
+            "expected_sql": "WITH RECURSIVE hierarchy AS (SELECT emp_id, name, manager_id FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.emp_id, e.name, e.manager_id FROM employees e JOIN hierarchy h ON e.manager_id = h.emp_id) SELECT * FROM hierarchy;",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 337,
+            "title": "IN Subquery for Multiple Departments",
+            "difficulty": "Medium",
+            "company": "Deloitte",
+            "description": "Find all employees who work in departments located in 'New York' or 'Boston' using IN with a subquery.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT * FROM employees WHERE dept_id IN (SELECT dept_id FROM departments WHERE location IN ('New York', 'Boston'));",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 338,
+            "title": "ALL/ANY Salary Comparison",
+            "difficulty": "Hard",
+            "company": "Infosys",
+            "description": "Find employees whose salary is greater than ALL salaries in the 'Sales' department.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT * FROM employees WHERE salary > ALL (SELECT salary FROM employees WHERE dept_id = (SELECT dept_id FROM departments WHERE dept_name = 'Sales'));",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 339,
+            "title": "Derived Table (Subquery in FROM)",
+            "difficulty": "Medium",
+            "company": "TCS",
+            "description": "Use a derived table to find the average salary per department, then filter for departments with avg salary > 50000.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT dept_id, avg_salary FROM (SELECT dept_id, AVG(salary) AS avg_salary FROM employees GROUP BY dept_id) AS dept_avg WHERE avg_salary > 50000;",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 340,
+            "title": "Non-Correlated Subquery Count",
+            "difficulty": "Easy",
+            "company": "Deloitte",
+            "description": "Count the total number of employees using a subquery in the SELECT clause.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT (SELECT COUNT(*) FROM employees) AS total_employees;",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 341,
+            "title": "CTE for Median Salary",
+            "difficulty": "Hard",
+            "company": "Infosys",
+            "description": "Use a CTE with window functions to calculate the median salary across all employees.",
+            "schema_file": "employees.sql",
+            "expected_sql": "WITH ranked_salaries AS (SELECT salary, ROW_NUMBER() OVER (ORDER BY salary) AS rn, COUNT(*) OVER() AS total_count FROM employees) SELECT AVG(salary) AS median_salary FROM ranked_salaries WHERE rn IN ((total_count + 1) / 2, (total_count + 2) / 2);",
+            "topic": "Subqueries & CTEs"
+        },
+        {
+            "id": 342,
+            "title": "ROW_NUMBER() Ranking Employees",
+            "difficulty": "Medium",
+            "company": "TCS",
+            "description": "Rank employees by salary descending using ROW_NUMBER().",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT name, salary, ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 343,
+            "title": "RANK vs DENSE_RANK for Ties",
+            "difficulty": "Medium",
+            "company": "Infosys",
+            "description": "Show rank and dense rank of employees by salary to illustrate tie handling.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT name, salary, RANK() OVER (ORDER BY salary DESC) AS rnk, DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 344,
+            "title": "Running Total of Salaries by Dept",
+            "difficulty": "Medium",
+            "company": "Deloitte",
+            "description": "Calculate a running total of salaries within each department ordered by employee id.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT emp_id, name, salary, SUM(salary) OVER (PARTITION BY dept_id ORDER BY emp_id) AS running_total FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 345,
+            "title": "LAG() Previous Salary",
+            "difficulty": "Hard",
+            "company": "TCS",
+            "description": "Show each employee's previous salary using LAG().",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT emp_id, name, salary, LAG(salary) OVER (ORDER BY emp_id) AS prev_salary FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 346,
+            "title": "NTILE Quartiles",
+            "difficulty": "Hard",
+            "company": "Deloitte",
+            "description": "Divide employees into four salary quartiles using NTILE(4).",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT emp_id, name, salary, NTILE(4) OVER (ORDER BY salary) AS quartile FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 347,
+            "title": "FIRST_VALUE() Department Head",
+            "difficulty": "Hard",
+            "company": "Deloitte",
+            "description": "Show the highest-paid employee name per department using FIRST_VALUE().",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT dept_id, FIRST_VALUE(name) OVER (PARTITION BY dept_id ORDER BY salary DESC) AS top_earner FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 348,
+            "title": "Percentile Rank of Salaries",
+            "difficulty": "Hard",
+            "company": "TCS",
+            "description": "Calculate the percentile rank of each employee's salary.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT emp_id, name, salary, PERCENT_RANK() OVER (ORDER BY salary) AS pct FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 349,
+            "title": "Moving Average Salary (Window Frame)",
+            "difficulty": "Hard",
+            "company": "Infosys",
+            "description": "Calculate a 3-row moving average of salary (current row and two preceding rows).",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT emp_id, name, salary, AVG(salary) OVER (ORDER BY emp_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 350,
+            "title": "LEAD() Next Year's Salary",
+            "difficulty": "Medium",
+            "company": "Deloitte",
+            "description": "Show each employee's next salary (if any) using LEAD().",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT emp_id, name, salary, LEAD(salary) OVER (ORDER BY emp_id) AS next_salary FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 351,
+            "title": "CUME_DIST() Cumulative Distribution",
+            "difficulty": "Hard",
+            "company": "TCS",
+            "description": "Calculate the cumulative distribution of salaries.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT emp_id, name, salary, CUME_DIST() OVER (ORDER BY salary) AS cum_dist FROM employees;",
+            "topic": "Window Functions"
+        },
+        {
+            "id": 352,
+            "title": "PIVOT Salaries by Department",
+            "difficulty": "Hard",
+            "company": "Deloitte",
+            "description": "Pivot employee salaries to show each department as a column (using CASE aggregation as SQLite lacks PIVOT).",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT dept_id,\n   MAX(CASE WHEN dept_id = 10 THEN salary END) AS Engineering,\n   MAX(CASE WHEN dept_id = 20 THEN salary END) AS HR,\n   MAX(CASE WHEN dept_id = 30 THEN salary END) AS Sales\nFROM employees GROUP BY dept_id;",
+            "topic": "Advanced & Tricky"
+        },
+        {
+            "id": 353,
+            "title": "Find Gaps in Employee IDs",
+            "difficulty": "Hard",
+            "company": "Infosys",
+            "description": "Identify missing employee IDs in the sequence.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT (SELECT MIN(emp_id) FROM employees e2 WHERE e2.emp_id > e1.emp_id + 1) AS gap FROM employees e1 WHERE EXISTS (SELECT 1 FROM employees e2 WHERE e2.emp_id > e1.emp_id + 1);",
+            "topic": "Advanced & Tricky"
+        },
+        {
+            "id": 354,
+            "title": "JSON Extract in Query",
+            "difficulty": "Hard",
+            "company": "Infosys",
+            "description": "Extract a JSON field from a JSON column named data.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT json_extract(data, '$.name') FROM employees;",
+            "topic": "Advanced & Tricky"
+        },
+        {
+            "id": 355,
+            "title": "String Split and Aggregate",
+            "difficulty": "Medium",
+            "company": "Deloitte",
+            "description": "Split email addresses on '@' and aggregate domain names.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT name, SUBSTR(email, INSTR(email, '@') + 1) AS domain FROM employees;",
+            "topic": "Advanced & Tricky"
+        },
+        {
+            "id": 356,
+            "title": "Find Islands (Consecutive Dates)",
+            "difficulty": "Hard",
+            "company": "Infosys",
+            "description": "Identify consecutive date ranges (islands) in an admissions table.",
+            "schema_file": "employees.sql",
+            "expected_sql": "WITH gaps AS (SELECT *, LAG(admission_date) OVER (ORDER BY admission_date) AS prev FROM admissions) SELECT * FROM gaps WHERE admission_date > DATE(prev, '+1 day');",
+            "topic": "Advanced & Tricky"
+        },
+        {
+            "id": 357,
+            "title": "Find Missing Dates in Sales",
+            "difficulty": "Hard",
+            "company": "TCS",
+            "description": "Generate a list of dates for January 2025 and find dates with no sales records.",
+            "schema_file": "employees.sql",
+            "expected_sql": "WITH all_dates AS (SELECT date FROM generate_series('2025-01-01'::date, '2025-01-31', '1 day') AS date) SELECT d.date FROM all_dates d LEFT JOIN sales s ON d.date = s.date WHERE s.date IS NULL;",
+            "topic": "Real-World Scenarios"
+        },
+        {
+            "id": 358,
+            "title": "Consecutive Login Streaks",
+            "difficulty": "Hard",
+            "company": "Deloitte",
+            "description": "Calculate the longest consecutive login streak per user.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT user_id, MAX(streak) FROM (SELECT user_id, login_date - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp, COUNT(*) AS streak FROM logins GROUP BY user_id, grp) t GROUP BY user_id;",
+            "topic": "Real-World Scenarios"
+        },
+        {
+            "id": 359,
+            "title": "Top 3 Products per Category",
+            "difficulty": "Medium",
+            "company": "Infosys",
+            "description": "Show the top three products by sales within each category.",
+            "schema_file": "employees.sql",
+            "expected_sql": "SELECT product, category, sales FROM (SELECT product, category, sales, ROW_NUMBER() OVER (PARTITION BY category ORDER BY sales DESC) AS rn FROM products) sub WHERE rn <= 3;",
+            "topic": "Real-World Scenarios"
+        }
+        ]
+
+    },
+    "data-analyst-toolkit": {
+        "title": "Data Analyst Toolkit",
+        "description": "Master 10 KPIs & Metrics: Growth, Retention, Cohort Analysis & More.",
+        "icon": "fa-chart-line",
+        "questions": [
+             {
+                "id": 401,
+                "title": "Monthly Sales Growth (MoM)",
+                "difficulty": "Medium",
+                "company": "Startup",
+                "description": "Calculate the total sales for each month and the percentage growth compared to the previous month.",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH monthly_sales AS (SELECT strftime('%Y-%m', order_date) AS month, SUM(amount) AS total_sales FROM orders GROUP BY month) SELECT month, total_sales, (total_sales - LAG(total_sales) OVER (ORDER BY month)) * 100.0 / LAG(total_sales) OVER (ORDER BY month) AS mom_growth FROM monthly_sales;",
+                "topic": "Growth Metrics"
+            },
+            {
+                "id": 402,
+                "title": "7-Day Moving Average of Sales",
+                "difficulty": "Hard",
+                "company": "FinTech",
+                "description": "Calculate the 7-day moving average of daily sales to smooth out volatility.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT order_date, SUM(amount) AS daily_sales, AVG(SUM(amount)) OVER (ORDER BY order_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS moving_avg_7d FROM orders GROUP BY order_date;",
+                "topic": "Time Series Analysis"
+            },
+            {
+                "id": 403,
+                "title": "Customer Retention (Repeat Buyers)",
+                "difficulty": "Medium",
+                "company": "E-Commerce",
+                "description": "Identify customers who have placed more than one order.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT customer_name, COUNT(order_id) AS total_orders FROM orders GROUP BY customer_name HAVING COUNT(order_id) > 1 ORDER BY total_orders DESC;",
+                "topic": "Retention & Churn"
+            },
+            {
+                "id": 404,
+                "title": "Top 3 Product Categories by Revenue",
+                "difficulty": "Easy",
+                "company": "Retail",
+                "description": "Find the top 3 product categories generating the most revenue.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT product_category, SUM(amount) AS total_revenue FROM orders GROUP BY product_category ORDER BY total_revenue DESC LIMIT 3;",
+                "topic": "Business Intelligence"
+            },
+            {
+                "id": 405,
+                "title": "Pareto Principle (80/20 Rule)",
+                "difficulty": "Hard",
+                "company": "Consulting",
+                "description": "Calculate the cumulative percentage of revenue contributed by product categories to see which top categories drive 80% of sales.",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH cat_sales AS (SELECT product_category, SUM(amount) AS revenue FROM orders GROUP BY product_category), total_sales AS (SELECT SUM(revenue) as global_total FROM cat_sales) SELECT product_category, revenue, SUM(revenue) OVER (ORDER BY revenue DESC) * 100.0 / (SELECT global_total FROM total_sales) AS cumulative_pct FROM cat_sales;",
+                "topic": "Advanced Analytics"
+            },
+            {
+                "id": 406,
+                "title": "Orders by Day of Week",
+                "difficulty": "Easy",
+                "company": "Logistics",
+                "description": "Analyze which day of the week gets the most orders (0=Sunday, 6=Saturday in SQLite strftime %w).",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT strftime('%w', order_date) AS day_of_week, COUNT(*) AS order_count FROM orders GROUP BY day_of_week ORDER BY order_count DESC;",
+                "topic": "Business Intelligence"
+            },
+             {
+                "id": 407,
+                "title": "High-Value Customers (Top 10%)",
+                "difficulty": "Hard",
+                "company": "Marketing",
+                "description": "Identify customers whose average order value is in the top 10% of all average order values.",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH cust_avg AS (SELECT customer_name, AVG(amount) as avg_spend FROM orders GROUP BY customer_name) SELECT customer_name, avg_spend FROM (SELECT customer_name, avg_spend, NTILE(10) OVER (ORDER BY avg_spend DESC) as decile FROM cust_avg) WHERE decile = 1;",
+                "topic": "Customer Segmentation"
+            },
+            {
+                "id": 408,
+                "title": "Year-Over-Year (YoY) Growth",
+                "difficulty": "Medium",
+                "company": "Finance",
+                "description": "Compare total sales of the current year vs the previous year.",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH yearly_sales AS (SELECT strftime('%Y', order_date) AS year, SUM(amount) AS total FROM orders GROUP BY year) SELECT year, total, LAG(total) OVER (ORDER BY year) AS prev_year_total, (total - LAG(total) OVER (ORDER BY year)) * 100.0 / LAG(total) OVER (ORDER BY year) AS yoy_growth FROM yearly_sales;",
+                "topic": "Growth Metrics"
+            },
+            {
+                "id": 409,
+                "title": "Employee Sales Contribution",
+                "difficulty": "Medium",
+                "company": "HR Analytics",
+                "description": "Calculate the total sales processed by each employee and their percentage contribution to overall sales.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT e.name, SUM(o.amount) AS emp_sales, SUM(o.amount) * 100.0 / (SELECT SUM(amount) FROM orders) AS pct_contribution FROM employees e JOIN orders o ON e.emp_id = o.emp_id GROUP BY e.name ORDER BY emp_sales DESC;",
+                "topic": "Performance Analysis"
+            },
+            {
+                "id": 410,
+                "title": "Churn Risk (No Orders > 6 Months)",
+                "difficulty": "Hard",
+                "company": "SaaS",
+                "description": "Find customers who ordered previously but have NOT placed an order in the last 6 months (assuming 'today' is 2025-12-11).",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT customer_name, MAX(order_date) as last_order FROM orders GROUP BY customer_name HAVING last_order < date('2025-12-11', '-6 months');",
+                "topic": "Retention & Churn"
             }
         ]
     }
