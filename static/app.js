@@ -117,7 +117,114 @@ window.formatQuestionDescription = function (desc) {
 };
 
 
+
+// ==========================================
+// Question Timer Logic
+// ==========================================
+let timerInterval;
+let pendingQuestionEl = null;
+
+// The public entry point triggered by UI clicks
 window.selectQuestion = function (el) {
+  pendingQuestionEl = el;
+  // Show Modal
+  const modal = document.getElementById('timer-modal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    // Reset custom input
+    const custom = document.getElementById('custom-timer');
+    if (custom) custom.value = '';
+  } else {
+    // Fallback if modal missing
+    _loadQuestionContent(el);
+  }
+};
+
+window.setTimerDuration = function (mins) {
+  const custom = document.getElementById('custom-timer');
+  if (custom) custom.value = mins;
+  confirmTimer();
+};
+
+window.confirmTimer = function () {
+  let mins = 0;
+  const custom = document.getElementById('custom-timer');
+  if (custom && custom.value) {
+    mins = parseInt(custom.value, 10);
+  }
+
+  // Default to 15 if empty or invalid, but if 0 was entered, maybe they meant 0? 
+  // Let's assume input means set it. If empty, check buttons.
+  // Actually buttons call setTimerDuration which calls confirmTimer.
+  // If manual input is empty and "Set Timer" clicked, maybe default 15.
+  if (!mins || mins <= 0) mins = 15;
+
+  startTimer(mins * 60);
+
+  // Hide Modal & Load
+  document.getElementById('timer-modal').classList.add('hidden');
+  if (pendingQuestionEl) _loadQuestionContent(pendingQuestionEl);
+};
+
+window.skipTimer = function () {
+  stopTimer(); // Clear any existing timer
+  document.getElementById('timer-modal').classList.add('hidden');
+  if (pendingQuestionEl) _loadQuestionContent(pendingQuestionEl);
+};
+
+window.stopTimer = function () {
+  if (timerInterval) clearInterval(timerInterval);
+  const badge = document.getElementById('timer-badge');
+  if (badge) badge.classList.add('hidden');
+};
+
+window.startTimer = function (durationSeconds) {
+  stopTimer(); // Reset previous
+
+  const badge = document.getElementById('timer-badge');
+  const display = document.getElementById('timer-countdown');
+  if (!badge || !display) return;
+
+  badge.classList.remove('hidden');
+  badge.classList.remove('bg-red-600', 'text-white', 'animate-pulse');
+  badge.classList.add('bg-red-50', 'text-red-700');
+
+  let timer = durationSeconds;
+  updateDisplay(timer);
+
+  timerInterval = setInterval(function () {
+    timer--;
+    updateDisplay(timer);
+
+    if (timer < 0) {
+      clearInterval(timerInterval);
+      badge.classList.remove('animate-pulse');
+      alert("Time's Up! You can continue solving, but the pressure is off.");
+    }
+  }, 1000);
+
+  function updateDisplay(t) {
+    if (t < 0) t = 0;
+
+    let m = parseInt(t / 60, 10);
+    let s = parseInt(t % 60, 10);
+
+    m = m < 10 ? "0" + m : m;
+    s = s < 10 ? "0" + s : s;
+
+    display.textContent = m + ":" + s;
+
+    // Critical Time Warning (< 1 min)
+    if (t < 60 && t > 0) {
+      badge.classList.remove('bg-red-50', 'text-red-700');
+      badge.classList.add('bg-red-600', 'text-white', 'animate-pulse');
+    }
+  }
+};
+
+
+// Internal function to actually load the question (Renamed from SelectQuestion)
+window._loadQuestionContent = function (el) {
   // Read details from dataset
   const title = el.dataset.title;
   const desc = el.dataset.description;

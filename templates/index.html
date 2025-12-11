@@ -71,7 +71,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
   <!-- Scripts -->
-  <script src="/static/app.js?v=13" defer></script>
+  <script src="/static/app.js?v=14" defer></script>
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
   <style>
@@ -113,6 +113,12 @@
             <span id="streak-count">0</span>
           </span>
         </div>
+      </div>
+      <!-- Timer Badge -->
+      <div id="timer-badge"
+        class="hidden flex items-center gap-2 px-3 py-1 bg-red-50 text-red-700 rounded text-xs font-bold border border-red-200 ml-4">
+        <i class="fas fa-stopwatch animate-pulse"></i>
+        <span id="timer-countdown">00:00</span>
       </div>
     </div>
     <div class="flex items-center gap-4">
@@ -474,6 +480,44 @@
       }
     });
   </script>
+
+  <!-- Timer Modal -->
+  <div id="timer-modal"
+    class="hidden fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
+    <div class="bg-white rounded-xl shadow-2xl p-6 w-96 transform transition-all scale-100">
+      <div class="text-center mb-6">
+        <div class="h-16 w-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-hourglass-start text-indigo-600 text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900">Challenge Timer</h3>
+        <p class="text-gray-500 text-sm mt-2">Set a time limit to simulate a real interview environment.</p>
+      </div>
+
+      <div class="space-y-3 mb-6">
+        <button onclick="setTimerDuration(15)"
+          class="w-full py-2 border border-gray-200 rounded-lg hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition font-medium text-sm">15
+          Minutes (Easy)</button>
+        <button onclick="setTimerDuration(30)"
+          class="w-full py-2 border border-gray-200 rounded-lg hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition font-medium text-sm">30
+          Minutes (Medium)</button>
+        <button onclick="setTimerDuration(45)"
+          class="w-full py-2 border border-gray-200 rounded-lg hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition font-medium text-sm">45
+          Minutes (Hard)</button>
+        <div class="relative">
+          <input type="number" id="custom-timer" placeholder="Custom minutes"
+            class="w-full py-2 px-3 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none">
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="confirmTimer()"
+          class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-sm shadow-md transition-transform active:scale-95">Set
+          Timer</button>
+        <button onclick="skipTimer()"
+          class="flex-1 py-2.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg font-semibold text-sm transition-transform active:scale-95">Skip</button>
+      </div>
+    </div>
+  </div>
 </body>
 
 </html>
