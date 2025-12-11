@@ -27,6 +27,10 @@ templates = Jinja2Templates(directory="templates")
 async def favicon():
     return FileResponse("static/favicon.png")
 
+@app.get("/ads.txt", include_in_schema=False)
+async def ads_txt():
+    return FileResponse("static/ads.txt")
+
 from datetime import datetime
 
 def sum_string_chars(s):
