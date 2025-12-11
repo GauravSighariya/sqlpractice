@@ -1,6 +1,6 @@
 # main.py
 from fastapi import FastAPI, Request, Form
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.concurrency import run_in_threadpool
@@ -22,6 +22,10 @@ USE_SUPABASE = os.getenv("USE_SUPABASE", "False").lower() == "true"
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return FileResponse("static/favicon.png")
 
 from datetime import datetime
 
@@ -187,7 +191,7 @@ async def home_page(request: Request):
 
 @app.get("/sitemap.xml", response_class=HTMLResponse)
 def sitemap():
-    base_url = "https://sql-practice.com" # Replace with actual domain in prod
+    base_url = "https://sqlpractice.in" # Replace with actual domain in prod
     urls = []
     
     # Home
