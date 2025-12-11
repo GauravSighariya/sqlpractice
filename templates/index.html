@@ -11,6 +11,12 @@
 
     gtag('config', 'G-FCVPR942GF');
   </script>
+  <!-- Performance Optimizations -->
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1183460907302600"
     crossorigin="anonymous"></script>
@@ -284,7 +290,28 @@
 
           <div class="flex-1 relative group">
             <!-- Monaco Root -->
-            <div id="editor" class="absolute inset-0"></div>
+            <div id="editor-skeleton"
+              class="absolute inset-0 bg-gray-50 z-20 p-4 font-mono text-sm select-none pointer-events-none">
+              <div class="flex gap-4 h-full opacity-50">
+                <!-- Line Numbers -->
+                <div class="w-8 flex flex-col gap-4 items-end pt-1">
+                  <div class="h-3 bg-gray-300 rounded w-3 animate-pulse"></div>
+                  <div class="h-3 bg-gray-300 rounded w-4 animate-pulse"></div>
+                  <div class="h-3 bg-gray-300 rounded w-3 animate-pulse"></div>
+                  <div class="h-3 bg-gray-300 rounded w-4 animate-pulse"></div>
+                  <div class="h-3 bg-gray-300 rounded w-3 animate-pulse"></div>
+                </div>
+                <!-- Code Area -->
+                <div class="flex-1 flex flex-col gap-4 pt-1">
+                  <div class="h-3 bg-gray-300 rounded w-48 animate-pulse"></div>
+                  <div class="h-3 bg-gray-300 rounded w-32 animate-pulse delay-75"></div>
+                  <div class="h-3 bg-gray-300 rounded w-64 animate-pulse delay-150"></div>
+                  <div class="h-3 bg-gray-300 rounded w-40 animate-pulse delay-100"></div>
+                  <div class="h-3 bg-gray-300 rounded w-56 animate-pulse delay-200"></div>
+                </div>
+              </div>
+            </div>
+            <div id="editor" class="absolute inset-0 z-10"></div>
 
             <!-- Run Button (Floating) -->
             <div class="absolute bottom-6 right-6 z-10">
@@ -383,6 +410,14 @@
         automaticLayout: true,
         padding: { top: 16, bottom: 16 }
       });
+
+      // Hide Skeleton
+      const skeleton = document.getElementById('editor-skeleton');
+      if (skeleton) {
+        skeleton.style.transition = 'opacity 0.3s ease-out';
+        skeleton.style.opacity = '0';
+        setTimeout(() => skeleton.remove(), 300);
+      }
 
       if (window.afterMonacoReady) {
         window.afterMonacoReady();
