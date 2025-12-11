@@ -225,6 +225,14 @@ window.startTimer = function (durationSeconds) {
 
 // Internal function to actually load the question (Renamed from SelectQuestion)
 window._loadQuestionContent = function (el) {
+  // Mobile: Close menu if open
+  if (window.innerWidth < 768) {
+    const sidebar = document.getElementById('left-sidebar');
+    if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+      toggleMobileMenu();
+    }
+  }
+
   // Read details from dataset
   const title = el.dataset.title;
   const desc = el.dataset.description;
@@ -667,3 +675,32 @@ async function copyShareText(btn) {
     console.error('Failed to copy', err);
   }
 }
+
+// ==========================================
+// Mobile Menu Logic
+// ==========================================
+window.toggleMobileMenu = function () {
+  const sidebar = document.getElementById('left-sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+
+  if (!sidebar || !overlay) return;
+
+  const isClosed = sidebar.classList.contains('-translate-x-full');
+
+  if (isClosed) {
+    // Open
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('hidden', 'pointer-events-none');
+    // small delay for opacity transition
+    requestAnimationFrame(() => {
+      overlay.classList.remove('opacity-0');
+    });
+  } else {
+    // Close
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('opacity-0');
+    setTimeout(() => {
+      overlay.classList.add('hidden', 'pointer-events-none');
+    }, 300);
+  }
+};
