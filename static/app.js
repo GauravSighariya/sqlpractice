@@ -421,6 +421,28 @@ let allColumns = [];
 let currentPage = 1;
 const pageSize = 10;
 
+function findNextQuestion() {
+  // Get current ID
+  const currentId = document.getElementById('question_id').value;
+  // Get all sidebar links with a question id
+  const allLinks = Array.from(document.querySelectorAll('aside a[data-question-id]'));
+
+  const currentIndex = allLinks.findIndex(el => el.dataset.questionId === currentId);
+
+  // If found and not the last one, return the next link
+  if (currentIndex !== -1 && currentIndex < allLinks.length - 1) {
+    return allLinks[currentIndex + 1];
+  }
+  return null;
+}
+
+window.triggerNextQuestion = function (nextId) {
+  const nextLink = document.querySelector(`aside a[data-question-id="${nextId}"]`);
+  if (nextLink) {
+    selectQuestion(nextLink);
+  }
+};
+
 function renderResult(resp) {
   const container = document.getElementById('result');
 
@@ -459,9 +481,29 @@ function renderResult(resp) {
   }
   // If null (Playground), badgeHtml remains empty
 
+
+  // Logic 5: Next Question Button (Calculated early for Header)
+  let nextBtnHtml = '';
+  if (resp.correct === true) {
+    const nextQ = findNextQuestion();
+    if (nextQ) {
+      const nextId = nextQ.dataset.questionId;
+      nextBtnHtml = `
+            <button onclick="triggerNextQuestion('${nextId}')" 
+                class="ml-4 px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold rounded shadow-sm hover:shadow transition-all flex items-center gap-2 group animate-pulse hover:animate-none">
+                <span>Next Question</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </button>
+        `;
+    }
+  }
+
   const header = `
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-gray-800">Query Results <span class="text-xs font-normal text-gray-500 ml-2">(${allRows.length} rows)</span></h3>
+        <div class="flex items-center">
+            <h3 class="text-lg font-bold text-gray-800">Query Results <span class="text-xs font-normal text-gray-500 ml-2">(${allRows.length} rows)</span></h3>
+            ${nextBtnHtml}
+        </div>
         ${badgeHtml}
       </div>
   `;
@@ -491,15 +533,21 @@ function renderResult(resp) {
     updateStreakOnSuccess();
 
     shareBlock = `
-        <div class="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between bg-green-50/50 p-4 rounded-lg">
-            <div class="flex flex-col">
-                <span class="text-sm font-bold text-green-800">🎉 Great job!</span>
-                <span class="text-xs text-green-600">You've mastered this concept. Challenge a friend!</span>
+        <div class="mt-4 pt-4 border-t border-gray-200">
+            <div class="bg-green-50/50 p-4 rounded-lg">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex flex-col">
+                        <span class="text-sm font-bold text-green-800">🎉 Great job!</span>
+                        <span class="text-xs text-green-600">You've mastered this concept.</span>
+                    </div>
+                </div>
+                 <div class="flex justify-end mt-3">
+                     <button onclick="copyShareText(this)" class="px-3 py-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 text-xs font-bold rounded shadow-sm transition-colors flex items-center">
+                        <i class="fas fa-share-alt mr-2"></i>
+                        Share Solution
+                    </button>
+                </div>
             </div>
-            <button onclick="copyShareText(this)" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded shadow-sm transition-colors flex items-center">
-                <i class="fas fa-share-alt mr-2"></i>
-                Share Solution
-            </button>
         </div>
     `;
   }
