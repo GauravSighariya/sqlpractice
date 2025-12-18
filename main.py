@@ -1,6 +1,5 @@
-# main.py
-from fastapi import FastAPI, Request, Form
-from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
+from fastapi import FastAPI, Request, Form, Response, Cookie, Depends, HTTPException, status, UploadFile, File
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.concurrency import run_in_threadpool
@@ -12,16 +11,30 @@ from functools import lru_cache
 from pathlib import Path
 from questions import QUESTION_SETS, get_questions, get_question_set_info
 import os
+import shutil
+import uuid
+from pathlib import Path
+from PIL import Image
+import io
 from dotenv import load_dotenv
+import blog_db
 
 # Load environment variables from .env
 load_dotenv()
 
 USE_SUPABASE = os.getenv("USE_SUPABASE", "False").lower() == "true"
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
+
+# Initialize Blog DB
+blog_db.init_db()
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
+
+# Ensure static/uploads exists
+UPLOAD_DIR = Path("static/uploads")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
@@ -456,3 +469,286 @@ async def run_sql(question_id: int = Form(), user_sql: str = Form(default=""), s
         "correct": correct,
         "expected": question["expected_sql"],
     }
+
+# --- Blog & Admin Routes ---
+
+def get_current_user(request: Request):
+    """Cookie-based auth dependency that returns the user object."""
+    username = request.cookies.get("admin_user")
+    if not username:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+    
+    user = blog_db.get_user_by_username(username)
+    if not user:
+        # Invalid cookie or user deleted
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+        
+    return user
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    if exc.status_code == status.HTTP_401_UNAUTHORIZED:
+         # If unauthorized for admin routes, redirect to login
+         if request.url.path.startswith("/admin"):
+             return RedirectResponse(url="/admin/login", status_code=status.HTTP_303_SEE_OTHER)
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+
+@app.get("/admin/login", response_class=HTMLResponse)
+async def admin_login_page(request: Request):
+    return templates.TemplateResponse("admin/login.html", {"request": request})
+
+@app.post("/admin/login", response_class=HTMLResponse)
+async def admin_login(request: Request, username: str = Form(...), password: str = Form(...)):
+    user = blog_db.get_user_by_username(username)
+    if not user or not blog_db.verify_password(password, user['password_hash']):
+        return templates.TemplateResponse("admin/login.html", {"request": request, "error": "Invalid username or password"})
+    
+    response = RedirectResponse(url="/admin/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    # Simple insecurity: Storing username in cookie. In prod, use signed sessions or JWT.
+    # For this task, it's acceptable as per plan.
+    response.set_cookie(key="admin_user", value=username, httponly=True)
+    return response
+
+@app.get("/admin/logout")
+async def admin_logout():
+    response = RedirectResponse(url="/admin/login", status_code=status.HTTP_303_SEE_OTHER)
+    response.delete_cookie("admin_user")
+    response.delete_cookie("admin_user")
+    return response
+
+@app.get("/admin/profile", response_class=HTMLResponse)
+async def admin_profile(request: Request):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+        
+    return templates.TemplateResponse("admin/profile.html", {"request": request, "user": user})
+
+@app.post("/admin/profile")
+async def update_profile(
+    request: Request, 
+    full_name: str = Form(""), 
+    job_title: str = Form(""), 
+    linkedin_url: str = Form(""), 
+    website_url: str = Form("")
+):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+        
+    success = blog_db.update_user_profile(user['id'], full_name, job_title, linkedin_url, website_url)
+    
+    # Reload user to get updated fields
+    updated_user = blog_db.get_user_by_username(user['username'])
+    
+    return templates.TemplateResponse("admin/profile.html", {
+        "request": request, 
+        "user": updated_user, 
+        "success": "Profile updated successfully" if success else None,
+        "error": "Failed to update profile" if not success else None
+    })
+
+@app.get("/admin/dashboard", response_class=HTMLResponse)
+async def admin_dashboard(request: Request):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+        
+    posts = blog_db.get_all_posts(published_only=False)
+    return templates.TemplateResponse("admin/dashboard.html", {"request": request, "posts": posts, "user": user})
+
+@app.get("/admin/users", response_class=HTMLResponse)
+async def admin_users(request: Request):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    
+    users = blog_db.get_all_users()
+    return templates.TemplateResponse("admin/users.html", {
+        "request": request, 
+        "users": users, 
+        "current_user": user,
+        "is_admin": user['is_admin']
+    })
+
+@app.post("/admin/users/new")
+async def create_new_user(request: Request, username: str = Form(...), password: str = Form(...), is_admin: bool = Form(False)):
+    try:
+        current_user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    
+    # Only admins can create users? Let's say yes.
+    if not current_user['is_admin']:
+         return HTMLResponse("Unauthorized", status_code=403)
+
+    success = blog_db.create_user(username, password, is_admin)
+    if success:
+        return RedirectResponse(url="/admin/users", status_code=status.HTTP_303_SEE_OTHER)
+    else:
+        # Error (likely duplicate)
+        users = blog_db.get_all_users()
+        return templates.TemplateResponse("admin/users.html", {
+            "request": request, 
+            "users": users, 
+            "current_user": current_user, 
+            "is_admin": current_user['is_admin'],
+            "error": "Username already exists"
+        })
+
+@app.get("/admin/post/new", response_class=HTMLResponse)
+async def new_post_page(request: Request):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    return templates.TemplateResponse("admin/edit_post.html", {"request": request, "post": None, "user": user})
+
+@app.post("/admin/post/new")
+async def create_post(request: Request, title: str = Form(...), slug: str = Form(...), content: str = Form(...), published: bool = Form(False)):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    
+    success = blog_db.create_post(title, slug, content, published, author_id=user['id'])
+    if success:
+        return RedirectResponse(url="/admin/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    else:
+        return templates.TemplateResponse("admin/edit_post.html", {
+            "request": request, 
+            "post": {"title": title, "slug": slug, "content": content, "published": published},
+            "user": user,
+            "error": "Error creating post. Slug might be duplicate."
+        })
+
+@app.get("/admin/post/{post_id}/edit", response_class=HTMLResponse)
+async def edit_post_page(request: Request, post_id: int):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    
+    post = blog_db.get_post(post_id)
+    if not post:
+        return HTMLResponse("Post not found", status_code=404)
+        
+    return templates.TemplateResponse("admin/edit_post.html", {"request": request, "post": post, "user": user})
+
+@app.post("/admin/post/{post_id}/edit")
+async def update_post(request: Request, post_id: int, title: str = Form(...), slug: str = Form(...), content: str = Form(...), published: bool = Form(False)):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+
+    success = blog_db.update_post(post_id, title, slug, content, published)
+    if success:
+        return RedirectResponse(url="/admin/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    else:
+        return templates.TemplateResponse("admin/edit_post.html", {
+            "request": request, 
+            "post": {"id": post_id, "title": title, "slug": slug, "content": content, "published": published},
+            "user": user,
+            "error": "Error updating post."
+        })
+
+@app.post("/admin/post/{post_id}/delete")
+async def delete_post(request: Request, post_id: int):
+    try:
+        # Actually lets use get_current_user logic
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+        
+    blog_db.delete_post(post_id)
+    return RedirectResponse(url="/admin/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+
+@app.post("/admin/upload/image")
+async def upload_image(request: Request, file: UploadFile = File(...)):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return JSONResponse(status_code=403, content={"location": ""})
+
+    # Validate image (basic extension check)
+    if not file.content_type.startswith('image/'):
+        raise HTTPException(status_code=400, detail="File must be an image")
+
+    # Check file size (Read into memory first to check size and process)
+    # 5MB limit = 5 * 1024 * 1024 bytes
+    MAX_FILE_SIZE = 5 * 1024 * 1024
+    
+    contents = await file.read()
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=400, detail="File too large. Maximum size is 5MB.")
+
+    # Generate unique filename
+    # We will convert everything to jpg or png for consistency or just keep original ext?
+    # Let's keep original extension but maybe normalize to lowercase
+    file_ext = os.path.splitext(file.filename)[1].lower()
+    if file_ext not in ['.jpg', '.jpeg', '.png', '.webp', '.gif']:
+         # Default to jpg if weird extension
+         file_ext = '.jpg'
+         
+    filename = f"{uuid.uuid4()}{file_ext}"
+    file_path = UPLOAD_DIR / filename
+    
+    # Process Image with Pillow
+    try:
+        image = Image.open(io.BytesIO(contents))
+        
+        # Resize if too large (max 1200px width/height)
+        max_dimension = 1200
+        if image.width > max_dimension or image.height > max_dimension:
+            image.thumbnail((max_dimension, max_dimension))
+            
+        # For JPEG/WEBP, we can specify quality
+        # Convert RGBA to RGB if saving as JPEG
+        if file_ext in ['.jpg', '.jpeg']:
+            if image.mode in ("RGBA", "P"):
+                image = image.convert("RGB")
+            image.save(file_path, quality=85, optimize=True)
+        elif file_ext == '.webp':
+            image.save(file_path, quality=85, optimize=True)
+        elif file_ext == '.png':
+            image.save(file_path, optimize=True)
+        else:
+             # GIF or others, just save
+             image.save(file_path)
+             
+    except Exception as e:
+        print(f"Image processing failed: {e}")
+        # Fallback to raw write if PIL fails (unlikely for valid images)
+        with open(file_path, "wb") as buffer:
+            buffer.write(contents)
+        
+    return {"location": f"/static/uploads/{filename}"}
+
+# --- Public Blog Routes ---
+
+@app.get("/blog", response_class=HTMLResponse)
+async def blog_list(request: Request):
+    posts = blog_db.get_all_posts(published_only=True)
+    return templates.TemplateResponse("blog_list.html", {"request": request, "posts": posts})
+
+@app.get("/blog/{slug}", response_class=HTMLResponse)
+async def blog_post(request: Request, slug: str):
+    post = blog_db.get_post_by_slug(slug)
+    if not post:
+        return HTMLResponse("Post not found", status_code=404)
+    
+    # Check if published or admin
+    if not post['published']:
+        # if not published, only allow if login
+        try:
+             get_current_user(request)
+        except HTTPException:
+             return HTMLResponse("Post not found", status_code=404)
+
+    return templates.TemplateResponse("blog_post.html", {"request": request, "post": post})
