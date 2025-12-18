@@ -11,4 +11,8 @@ dependencies = [
   "python-multipart",
   "pydantic",
   "faker",
+  "passlib",
+  "Pillow",
+  "aiofiles",
+  "gunicorn",
 ]

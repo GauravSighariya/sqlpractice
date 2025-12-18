@@ -8,3 +8,5 @@ pydantic
 faker
 passlib
 Pillow
+aiofiles
+gunicorn
