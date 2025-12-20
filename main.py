@@ -209,6 +209,11 @@ def execute_postgres_sql(user_sql: str):
     finally:
         conn.close()
 
+@app.get("/Home", include_in_schema=False)
+@app.get("/home", include_in_schema=False)
+async def old_home_redirect():
+    return RedirectResponse(url="/practice", status_code=status.HTTP_301_MOVED_PERMANENTLY)
+
 def normalize_sql(sql: str) -> str:
     """Looser comparison: lowercase, strip trailing semicolons, collapse whitespace."""
     stripped = sql.replace(";", " ;")

@@ -89,7 +89,7 @@
             font-size: 0.875em;
             background-color: #f3f4f6;
             padding: 0.2rem 0.4rem;
-            rounded: 0.25rem;
+            border-radius: 0.25rem;
         }
 
         .prose pre code {
@@ -153,12 +153,6 @@
                     <span class="bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full font-medium">Article</span>
                     <span>&bull;</span>
                     <time datetime="{{ post.created_at }}">{{ post.created_at | format_date }}</time>
-                    {% if post.author_name %}
-                    <span>&bull;</span>
-                    <span class="flex items-center gap-1 font-medium text-gray-700">
-                        <i class="far fa-user-circle"></i> {{ post.author_name }}
-                    </span>
-                    {% endif %}
                 </div>
                 <h1
                     class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight mb-6">
