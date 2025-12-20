@@ -209,6 +209,12 @@ async def home_page(request: Request):
         "question_sets": QUESTION_SETS
     })
 
+@app.get("/about", response_class=HTMLResponse)
+async def about_page(request: Request):
+    return templates.TemplateResponse("about.html", {
+        "request": request
+    })
+
 @app.get("/sitemap.xml", response_class=HTMLResponse)
 async def sitemap():
     base_url = "https://www.sqlpractice.in"
