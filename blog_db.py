@@ -8,26 +8,49 @@ from passlib.context import CryptContext
 DB_FILE = "blogs.db"
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
+# --- SUPABASE HARDCODED CONFIG (Fallback) ---
+# Replace these with your actual Supabase details if env vars are not working on Vercel.
+# WARNING: Hardcoding credentials is not recommended for public repos.
+HC_HOST = ""
+HC_USER = ""
+HC_PASSWORD = ""
+HC_PORT = "5432"
+HC_DBNAME = "postgres"
+# ---------------------------------------------
+
 # Helper to check if we are using Postgres (dynamic check)
 def use_postgres():
     # Force Postgres if USE_SUPABASE is set to True, or if host/user are present (likely production)
     use_sb = os.getenv("USE_SUPABASE", "False").lower() == "true"
-    has_env = bool(os.getenv("host") and os.getenv("user"))
-    return use_sb or has_env
+    has_env = bool(os.getenv("host") or os.getenv("DB_HOST") or os.getenv("POSTGRES_HOST"))
+    has_hc = bool(HC_HOST and HC_USER)
+    return use_sb or has_env or has_hc
 
 def get_db_connection():
     if use_postgres():
+        # Try different environment variable names (some platforms use prefixes)
+        host = os.getenv("host") or os.getenv("DB_HOST") or os.getenv("POSTGRES_HOST") or HC_HOST
+        user = os.getenv("user") or os.getenv("DB_USER") or os.getenv("POSTGRES_USER") or HC_USER
+        password = os.getenv("password") or os.getenv("DB_PASSWORD") or os.getenv("POSTGRES_PASSWORD") or HC_PASSWORD
+        port = os.getenv("port") or os.getenv("DB_PORT") or os.getenv("POSTGRES_PORT") or HC_PORT
+        dbname = os.getenv("dbname") or os.getenv("DB_NAME") or os.getenv("POSTGRES_DB") or HC_DBNAME
+
+        if not all([host, user, password, dbname]):
+            error_msg = f"Missing Postgres configuration (host={host}, user={user}, password={'***' if password else None}, dbname={dbname})"
+            print(error_msg)
+            raise Exception(error_msg)
+
         try:
             conn = psycopg2.connect(
-                user=os.getenv("user"),
-                password=os.getenv("password"),
-                host=os.getenv("host"),
-                port=os.getenv("port"),
-                dbname=os.getenv("dbname")
+                user=user,
+                password=password,
+                host=host,
+                port=port,
+                dbname=dbname
             )
             return conn
         except Exception as e:
-            print(f"Failed to connect to Postgres: {e}")
+            print(f"Failed to connect to Postgres at {host}: {e}")
             raise e
     else:
         # For local development without Supabase, fallback to SQLite is okay 

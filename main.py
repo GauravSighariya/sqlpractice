@@ -26,7 +26,11 @@ USE_SUPABASE = os.getenv("USE_SUPABASE", "False").lower() == "true"
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
 
 # Initialize Blog DB
-blog_db.init_db()
+try:
+    blog_db.init_db()
+except Exception as e:
+    print(f"ERROR: Failed to initialize blog database: {e}")
+    # We continue to allow the main app to start even if the blog is down
 
 from fastapi.middleware.gzip import GZipMiddleware
 
