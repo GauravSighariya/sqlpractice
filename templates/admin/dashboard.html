@@ -67,7 +67,7 @@
                                         {% endif %}
                                     </span>
                                     <span>
-                                        <i class="far fa-calendar-alt mr-1"></i> {{ post.created_at[:10] }}
+                                        <i class="far fa-calendar-alt mr-1"></i> {{ post.created_at | format_date }}
                                     </span>
                                 </div>
                             </div>

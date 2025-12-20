@@ -40,7 +40,7 @@
                 <div class="p-8">
                     <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
                         <span class="flex items-center gap-1">
-                            <i class="far fa-calendar-alt"></i> {{ post.created_at[:10] }}
+                            <i class="far fa-calendar-alt"></i> {{ post.created_at | format_date }}
                         </span>
                         <!-- <span class="flex items-center gap-1">
                             <i class="far fa-user"></i> Admin

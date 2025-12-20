@@ -152,7 +152,7 @@
                 <div class="flex items-center justify-center gap-2 text-sm text-gray-500 mb-4">
                     <span class="bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full font-medium">Article</span>
                     <span>&bull;</span>
-                    <time datetime="{{ post.created_at }}">{{ post.created_at[:10] }}</time>
+                    <time datetime="{{ post.created_at }}">{{ post.created_at | format_date }}</time>
                     {% if post.author_name %}
                     <span>&bull;</span>
                     <span class="flex items-center gap-1 font-medium text-gray-700">

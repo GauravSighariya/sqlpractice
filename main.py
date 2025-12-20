@@ -49,14 +49,23 @@ async def ads_txt():
 
 from datetime import datetime
 
-def sum_string_chars(s):
-    return sum(ord(c) for c in s)
+def format_date(value):
+    if not value:
+        return ""
+    if isinstance(value, datetime):
+        return value.strftime('%Y-%m-%d')
+    return str(value)[:10]
 
 templates.env.globals.update({
     "now": datetime.now,
     "start_import": lambda x: None, # Dummy if needed
 })
+def sum_string_chars(s: str) -> int:
+    """Sum the ASCII values of all characters in a string."""
+    return sum(ord(c) for c in s)
+
 templates.env.filters["sum_string_chars"] = sum_string_chars
+templates.env.filters["format_date"] = format_date
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):

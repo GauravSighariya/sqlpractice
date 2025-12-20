@@ -1,18 +1,108 @@
 import sqlite3
+import psycopg2
+import psycopg2.extras
+import os
 from datetime import datetime
-from pathlib import Path
 from passlib.context import CryptContext
 
 DB_FILE = "blogs.db"
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
+# Helper to check if we are using Postgres (dynamic check)
+def use_postgres():
+    return bool((os.getenv("host") and os.getenv("user")) or os.getenv("USE_SUPABASE") == "True")
+
 def get_db_connection():
-    conn = sqlite3.connect(DB_FILE, timeout=30.0)
-    conn.row_factory = sqlite3.Row
-    return conn
+    if use_postgres():
+        conn = psycopg2.connect(
+            user=os.getenv("user"),
+            password=os.getenv("password"),
+            host=os.getenv("host"),
+            port=os.getenv("port"),
+            dbname=os.getenv("dbname")
+        )
+        return conn
+    else:
+        conn = sqlite3.connect(DB_FILE, timeout=30.0)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+def query_db(query, args=(), one=False, commit=False):
+    """
+    Unified helper to execute queries on either SQLite or Postgres.
+    Handles placeholder differences (? vs %s) and cursor types.
+    """
+    conn = get_db_connection()
+    # Initialize default result
+    res = [] if not commit and not one else None
+    success = True
+    
+    is_pg = use_postgres()
+    
+    try:
+        if is_pg:
+            # Postgres: Abstract the placeholders
+            # Simple replacement of ? -> %s (safe for these specific parameterized queries)
+            query = query.replace('?', '%s')
+            
+            # Use RealDictCursor to access columns by name (similar to sqlite3.Row)
+            cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+            cur.execute(query, args)
+            
+            if commit:
+                conn.commit()
+                res = True
+            else:
+                if one:
+                    res = cur.fetchone()
+                else:
+                    res = cur.fetchall()
+            cur.close()
+            
+        else:
+            # SQLite
+            cur = conn.execute(query, args)
+            if commit:
+                conn.commit()
+                res = True
+            else:
+                if one:
+                    res = cur.fetchone()
+                else:
+                    res = cur.fetchall()
+                    
+    except Exception as e:
+        print(f"Database Error ({'Postgres' if is_pg else 'SQLite'}): {e}")
+        if commit:
+            # Rollback if possible
+            try:
+                conn.rollback()
+            except:
+                pass
+            res = False # Return False on commit error
+        else:
+            # For read queries, re-raise or return None? 
+            # Re-raising is safer for debugging but might crash. 
+            # For read queries, return empty result to avoid crashes
+            if commit:
+                res = False
+            else:
+                res = [] if not one else None
+            
+    finally:
+        conn.close()
+        
+    return res
 
 def init_db():
-    conn = get_db_connection()
+    if use_postgres():
+        init_db_postgres()
+    else:
+        init_db_sqlite()
+
+def init_db_sqlite():
+    conn = sqlite3.connect(DB_FILE, timeout=30.0)
+    conn.row_factory = sqlite3.Row
     
     # Create Users Table
     conn.execute('''
@@ -30,11 +120,9 @@ def init_db():
     ''')
 
     # Migration for new profile fields
-    # Check if full_name column exists
     try:
         conn.execute('SELECT full_name FROM users LIMIT 1')
     except sqlite3.OperationalError:
-         # Add columns if missing
         try:
              conn.execute('ALTER TABLE users ADD COLUMN full_name TEXT')
              conn.execute('ALTER TABLE users ADD COLUMN job_title TEXT')
@@ -43,13 +131,10 @@ def init_db():
         except sqlite3.OperationalError:
              pass
 
-    # Create Posts Table (with author_id if new)
-    # Check if author_id exists in posts table, if not, migrate
+    # Create Posts Table
     try:
         conn.execute('SELECT author_id FROM posts LIMIT 1')
     except sqlite3.OperationalError:
-        # Table exists but column might not, or table doesn't exist.
-        # Let's create table if not exists first.
         conn.execute('''
             CREATE TABLE IF NOT EXISTS posts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -63,12 +148,9 @@ def init_db():
                 FOREIGN KEY(author_id) REFERENCES users(id)
             )
         ''')
-        
-        # If table existed but no author_id, add it
         try:
              conn.execute('ALTER TABLE posts ADD COLUMN author_id INTEGER REFERENCES users(id)')
         except sqlite3.OperationalError:
-             # Column likely exists or table was just created
              pass
 
     # Create Default Admin if no users
@@ -82,6 +164,90 @@ def init_db():
     conn.commit()
     conn.close()
 
+def init_db_postgres():
+    # Postgres DDL
+    conn = get_db_connection()
+    cur = conn.cursor()
+    
+    try:
+        # Users Table
+        # Note: Postgres uses SERIAL for auto-increment
+        cur.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                is_admin BOOLEAN DEFAULT FALSE,
+                full_name TEXT,
+                job_title TEXT,
+                linkedin_url TEXT,
+                website_url TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        conn.commit() # Commit table creation immediately
+        
+        # Check and Add Columns for Profile (Migration)
+        # Postgres 'ALTER TABLE IF EXISTS' or check column
+        # To keep it simple, we catch duplicate column errors or use DO block
+        for col in ['full_name', 'job_title', 'linkedin_url', 'website_url']:
+            try:
+                cur.execute(f'ALTER TABLE users ADD COLUMN {col} TEXT')
+                conn.commit()
+            except psycopg2.errors.DuplicateColumn:
+                conn.rollback()
+            except Exception as e:
+                # If we rolled back, valid connection is needed for next steps?
+                # Actually rollback cleans the state.
+                conn.rollback()
+                # Only print error if it's NOT "column already exists" which psycopg2 catches above hopefully.
+                # DuplicateColumn is specific. generic Exception might be "relation does not exist" if previous rollback got us.
+                print(f"PG Migrations Error ({col}): {e}")
+
+        # Posts Table
+        cur.execute('''
+            CREATE TABLE IF NOT EXISTS posts (
+                id SERIAL PRIMARY KEY,
+                title TEXT NOT NULL,
+                slug TEXT UNIQUE NOT NULL,
+                content TEXT NOT NULL,
+                published BOOLEAN DEFAULT FALSE,
+                author_id INTEGER,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY(author_id) REFERENCES users(id)
+            )
+        ''')
+        conn.commit() # Commit table creation
+        
+        # Migration for author_id
+        try:
+            cur.execute('ALTER TABLE posts ADD COLUMN author_id INTEGER REFERENCES users(id)')
+            conn.commit()
+        except psycopg2.errors.DuplicateColumn:
+            conn.rollback()
+        except Exception:
+            conn.rollback()
+
+        # Create Default Admin
+        cur.execute('SELECT * FROM users LIMIT 1')
+        user = cur.fetchone()
+        if not user:
+            hashed = pwd_context.hash("admin123")
+            cur.execute('INSERT INTO users (username, password_hash, is_admin) VALUES (%s, %s, %s)', 
+                         ("admin", hashed, True))
+            conn.commit()
+            
+        conn.commit()
+        
+    except Exception as e:
+        print(f"Postgres Init Error: {e}")
+        conn.rollback()
+    finally:
+        cur.close()
+        conn.close()
+
+
 # --- User Operations ---
 
 def verify_password(plain_password, hashed_password):
@@ -91,147 +257,80 @@ def get_password_hash(password):
     return pwd_context.hash(password)
 
 def create_user(username, password, is_admin=False):
-    conn = get_db_connection()
-    try:
-        hashed = get_password_hash(password)
-        conn.execute('INSERT INTO users (username, password_hash, is_admin) VALUES (?, ?, ?)',
-                     (username, hashed, is_admin))
-        conn.commit()
-        return True
-    except sqlite3.IntegrityError:
-        return False
-    except Exception as e:
-        print(f"Error creating user: {e}")
-        return False
-    finally:
-        conn.close()
+    hashed = get_password_hash(password)
+    sql = 'INSERT INTO users (username, password_hash, is_admin) VALUES (?, ?, ?)'
+    return query_db(sql, (username, hashed, is_admin), commit=True)
 
 def update_user_profile(user_id, full_name, job_title, linkedin_url, website_url):
-    conn = get_db_connection()
-    try:
-        conn.execute('''
-            UPDATE users 
-            SET full_name = ?, job_title = ?, linkedin_url = ?, website_url = ?
-            WHERE id = ?
-        ''', (full_name, job_title, linkedin_url, website_url, user_id))
-        conn.commit()
-        return True
-    except Exception as e:
-        print(f"Error updating profile: {e}")
-        return False
-    finally:
-        conn.close()
+    sql = '''
+        UPDATE users 
+        SET full_name = ?, job_title = ?, linkedin_url = ?, website_url = ?
+        WHERE id = ?
+    '''
+    return query_db(sql, (full_name, job_title, linkedin_url, website_url, user_id), commit=True)
 
 def get_user_by_username(username):
-    conn = get_db_connection()
-    try:
-        user = conn.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
-        return user
-    finally:
-        conn.close()
+    sql = 'SELECT * FROM users WHERE username = ?'
+    return query_db(sql, (username,), one=True)
 
 def get_all_users():
-    conn = get_db_connection()
-    try:
-        users = conn.execute('SELECT * FROM users ORDER BY created_at DESC').fetchall()
-        return users
-    finally:
-        conn.close()
+    sql = 'SELECT * FROM users ORDER BY created_at DESC'
+    return query_db(sql)
 
 # --- Post Operations ---
 
 def get_all_posts(published_only=True):
-    conn = get_db_connection()
-    try:
-        if published_only:
-            sql = '''
-                SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
-                FROM posts p 
-                LEFT JOIN users u ON p.author_id = u.id 
-                WHERE p.published = 1 
-                ORDER BY p.created_at DESC
-            '''
-        else:
-            sql = '''
-                SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
-                FROM posts p 
-                LEFT JOIN users u ON p.author_id = u.id 
-                ORDER BY p.created_at DESC
-            '''
-        posts = conn.execute(sql).fetchall()
-        return posts
-    finally:
-        conn.close()
+    if published_only:
+        sql = '''
+            SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
+            FROM posts p 
+            LEFT JOIN users u ON p.author_id = u.id 
+            WHERE p.published = TRUE 
+            ORDER BY p.created_at DESC
+        '''
+    else:
+        sql = '''
+            SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
+            FROM posts p 
+            LEFT JOIN users u ON p.author_id = u.id 
+            ORDER BY p.created_at DESC
+        '''
+    # SQLite returns implicit boolean as 1/0, Postgres as True/False.
+    # Jinja handles both fine.
+    return query_db(sql)
 
 def get_post(post_id):
-    conn = get_db_connection()
-    try:
-        post = conn.execute('''
-            SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
-            FROM posts p 
-            LEFT JOIN users u ON p.author_id = u.id 
-            WHERE p.id = ?
-        ''', (post_id,)).fetchone()
-        return post
-    finally:
-        conn.close()
+    sql = '''
+        SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
+        FROM posts p 
+        LEFT JOIN users u ON p.author_id = u.id 
+        WHERE p.id = ?
+    '''
+    return query_db(sql, (post_id,), one=True)
 
 def get_post_by_slug(slug):
-    conn = get_db_connection()
-    try:
-        post = conn.execute('''
-            SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
-            FROM posts p 
-            LEFT JOIN users u ON p.author_id = u.id 
-            WHERE p.slug = ?
-        ''', (slug,)).fetchone()
-        return post
-    finally:
-        conn.close()
+    sql = '''
+        SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
+        FROM posts p 
+        LEFT JOIN users u ON p.author_id = u.id 
+        WHERE p.slug = ?
+    '''
+    return query_db(sql, (slug,), one=True)
 
 def create_post(title, slug, content, published=False, author_id=None):
-    conn = get_db_connection()
-    try:
-        conn.execute('INSERT INTO posts (title, slug, content, published, author_id) VALUES (?, ?, ?, ?, ?)',
-                     (title, slug, content, published, author_id))
-        conn.commit()
-        return True
-    except sqlite3.IntegrityError:
-        # Duplicate slug
-        return False
-    except Exception as e:
-        print(f"Error creating post: {e}")
-        return False
-    finally:
-        conn.close()
+    # Boolean handling: Postgres expects True/False, SQLite 1/0. 
+    # Python boolean maps correctly to both via adapters.
+    sql = 'INSERT INTO posts (title, slug, content, published, author_id) VALUES (?, ?, ?, ?, ?)'
+    return query_db(sql, (title, slug, content, published, author_id), commit=True)
 
 def update_post(post_id, title, slug, content, published):
-    conn = get_db_connection()
-    try:
-        conn.execute('''
-            UPDATE posts 
-            SET title = ?, slug = ?, content = ?, published = ?, updated_at = CURRENT_TIMESTAMP
-            WHERE id = ?
-        ''', (title, slug, content, published, post_id))
-        conn.commit()
-        return True
-    except sqlite3.IntegrityError:
-        # Duplicate slug
-        return False
-    except Exception as e:
-        print(f"Error updating post: {e}")
-        return False
-    finally:
-        conn.close()
+    sql = '''
+        UPDATE posts 
+        SET title = ?, slug = ?, content = ?, published = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+    '''
+    return query_db(sql, (title, slug, content, published, post_id), commit=True)
 
 def delete_post(post_id):
-    conn = get_db_connection()
-    try:
-        conn.execute('DELETE FROM posts WHERE id = ?', (post_id,))
-        conn.commit()
-        return True
-    except Exception as e:
-        print(f"Error deleting post: {e}")
-        return False
-    finally:
-        conn.close()
+    sql = 'DELETE FROM posts WHERE id = ?'
+    return query_db(sql, (post_id,), commit=True)

@@ -82,7 +82,7 @@
                                     {{ user.username }}
                                 </div>
                                 <div class="text-sm text-gray-500">
-                                    Joined {{ user.created_at[:10] }}
+                                    Joined {{ user.created_at | format_date }}
                                 </div>
                             </div>
                         </div>
