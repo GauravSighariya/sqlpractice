@@ -199,7 +199,7 @@ def normalize_sql(sql: str) -> str:
     collapsed = " ".join(stripped.split())
     return collapsed.strip(" ;").lower()
 
-@app.get("/Home", response_class=HTMLResponse)
+@app.get("/practice", response_class=HTMLResponse)
 async def home_page(request: Request):
     return templates.TemplateResponse("home.html", {
         "request": request,

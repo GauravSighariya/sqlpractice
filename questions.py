@@ -3,7 +3,7 @@ from pathlib import Path
 
 QUESTION_SETS = {
     "practice": {
-        "title": "General Practice",
+        "title": "SQL Practice",
         "description": "Standard SQL questions for beginners.",
         "icon": "fa-layer-group",
         "questions": [
