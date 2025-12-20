@@ -207,18 +207,36 @@ async def home_page(request: Request):
     })
 
 @app.get("/sitemap.xml", response_class=HTMLResponse)
-def sitemap():
-    base_url = "https://sqlpractice.in" # Replace with actual domain in prod
+async def sitemap():
+    base_url = "https://www.sqlpractice.in"
     urls = []
     
-    # Home
-    urls.append(f"""
-    <url>
-        <loc>{base_url}/</loc>
-        <changefreq>daily</changefreq>
-        <priority>1.0</priority>
-    </url>
-    """)
+    # Static Pages
+    static_pages = [
+        "/",
+        "/practice",
+        "/blog"
+    ]
+    
+    for page in static_pages:
+        urls.append(f"""
+        <url>
+            <loc>{base_url}{page}</loc>
+            <changefreq>daily</changefreq>
+            <priority>1.0</priority>
+        </url>
+        """)
+    
+    # Blog Posts
+    posts = await run_in_threadpool(blog_db.get_all_posts)
+    for post in posts:
+        urls.append(f"""
+        <url>
+            <loc>{base_url}/blog/{post['slug']}</loc>
+            <changefreq>weekly</changefreq>
+            <priority>0.9</priority>
+        </url>
+        """)
     
     # Question Sets
     for set_id in QUESTION_SETS.keys():
@@ -231,13 +249,12 @@ def sitemap():
         """)
         
         # Individual Questions
-        # Note: In a real SPA/query-param app, Google might not index every param variation 
-        # unless distinct content is served. We serve the same page but JS updates it. 
-        # ideally we'd have /question/123 routes. But this is a start.
         for q in QUESTION_SETS[set_id]['questions']:
+            # Encode ampersands for XML validity
+            safe_loc = f"{base_url}/?set={set_id}&amp;q={q['id']}"
             urls.append(f"""
             <url>
-                <loc>{base_url}/?set={set_id}&amp;q={q['id']}</loc>
+                <loc>{safe_loc}</loc>
                 <changefreq>monthly</changefreq>
                 <priority>0.6</priority>
             </url>
