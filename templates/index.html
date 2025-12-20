@@ -63,33 +63,7 @@
   </script>
 
   <!-- Tailwind CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            gray: {
-              850: '#1f2937',
-              900: '#111827',
-              950: '#030712'
-            },
-            primary: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['Fira Code', 'Monaco', 'Consolas', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
+  <link href="/static/css/styles.css" rel="stylesheet">
 
   <!-- Custom CSS -->
   <link rel="stylesheet" href="/static/tailwind.css">
@@ -415,7 +389,7 @@
 
   <!-- Schema Modal -->
   <dialog id="schema-modal"
-    class="backdrop:bg-gray-900/60 backdrop:backdrop-blur-md bg-white rounded-xl shadow-2xl p-0 w-[90vw] max-w-2xl max-h-[90vh] overflow-hidden focus:outline-none ring-1 ring-gray-200">
+    class="backdrop:bg-gray-900/60 backdrop:backdrop-blur-sm fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-2xl p-0 w-[90vw] max-w-3xl max-h-[90vh] overflow-hidden focus:outline-none ring-1 ring-gray-200 m-0">
     <div class="flex flex-col h-full max-h-[85vh]">
       <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50">
         <h3 class="font-bold text-gray-700">Entity Relationship Diagram</h3>

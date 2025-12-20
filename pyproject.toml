@@ -15,4 +15,5 @@ dependencies = [
   "Pillow",
   "aiofiles",
   "gunicorn",
+  "bcrypt",
 ]
