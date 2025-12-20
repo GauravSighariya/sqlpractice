@@ -410,46 +410,49 @@
   </dialog>
 
   <!-- Monaco Editor -->
-  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js" defer onload="initMonaco()"></script>
   <script>
-    require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
-    require(['vs/editor/editor.main'], function () {
-      // Initialize editor with improved theme
-      window.editor = monaco.editor.create(document.getElementById('editor'), {
-        value: `-- Write your SQL here\nSELECT * FROM patients;`,
-        language: 'sql',
-        theme: 'vs', // Light theme matches the UI better
-        fontFamily: "'Fira Code', 'Monaco', 'Consolas', monospace",
-        fontSize: 14,
-        minimap: { enabled: false },
-        lineNumbers: 'on',
-        roundedSelection: false,
-        readOnly: false,
-        automaticLayout: true,
-        padding: { top: 16, bottom: 16 }
-      });
+    function initMonaco() {
+      require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
+      require(['vs/editor/editor.main'], function () {
+        // Initialize editor with improved theme
+        window.editor = monaco.editor.create(document.getElementById('editor'), {
+          value: `-- Write your SQL here\nSELECT * FROM patients;`,
+          language: 'sql',
+          theme: 'vs', // Light theme matches the UI better
+          fontFamily: "'Fira Code', 'Monaco', 'Consolas', monospace",
+          fontSize: 14,
+          minimap: { enabled: false },
+          lineNumbers: 'on',
+          roundedSelection: false,
+          readOnly: false,
+          automaticLayout: true,
+          padding: { top: 16, bottom: 16 }
+        });
 
-      // Hide Skeleton
-      const skeleton = document.getElementById('editor-skeleton');
-      if (skeleton) {
-        skeleton.style.transition = 'opacity 0.3s ease-out';
-        skeleton.style.opacity = '0';
-        setTimeout(() => skeleton.remove(), 300);
-      }
-
-      if (window.afterMonacoReady) {
-        window.afterMonacoReady();
-      }
-
-      // Close modal when clicking outside
-      document.getElementById('schema-modal').addEventListener('click', (e) => {
-        const rect = e.target.getBoundingClientRect();
-        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
-          e.target.close();
+        // Hide Skeleton
+        const skeleton = document.getElementById('editor-skeleton');
+        if (skeleton) {
+          skeleton.style.transition = 'opacity 0.3s ease-out';
+          skeleton.style.opacity = '0';
+          setTimeout(() => skeleton.remove(), 300);
         }
-      });
-    });
 
+        if (window.afterMonacoReady) {
+          window.afterMonacoReady();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('schema-modal').addEventListener('click', (e) => {
+          const rect = e.target.getBoundingClientRect();
+          if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+            e.target.close();
+          }
+        });
+      });
+    }
+
+    // Resize Logic
     // Resize Logic
     const resizer = document.getElementById('resizer');
     const resultContainer = document.getElementById('result-container');
