@@ -11,9 +11,9 @@ pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 # --- SUPABASE HARDCODED CONFIG (Fallback) ---
 # Replace these with your actual Supabase details if env vars are not working on Vercel.
 # WARNING: Hardcoding credentials is not recommended for public repos.
-HC_HOST = ""
-HC_USER = ""
-HC_PASSWORD = ""
+HC_HOST = "aws-1-ap-northeast-2.pooler.supabase.com"
+HC_USER = "postgres.zmnuteaoylcyjfzxwodp"
+HC_PASSWORD = "wOqNbbPZXjCa97OV"
 HC_PORT = "5432"
 HC_DBNAME = "postgres"
 # ---------------------------------------------
