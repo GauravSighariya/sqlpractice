@@ -10,19 +10,32 @@ pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
 # Helper to check if we are using Postgres (dynamic check)
 def use_postgres():
-    return bool((os.getenv("host") and os.getenv("user")) or os.getenv("USE_SUPABASE") == "True")
+    # Force Postgres if USE_SUPABASE is set to True, or if host/user are present (likely production)
+    use_sb = os.getenv("USE_SUPABASE", "False").lower() == "true"
+    has_env = bool(os.getenv("host") and os.getenv("user"))
+    return use_sb or has_env
 
 def get_db_connection():
     if use_postgres():
-        conn = psycopg2.connect(
-            user=os.getenv("user"),
-            password=os.getenv("password"),
-            host=os.getenv("host"),
-            port=os.getenv("port"),
-            dbname=os.getenv("dbname")
-        )
-        return conn
+        try:
+            conn = psycopg2.connect(
+                user=os.getenv("user"),
+                password=os.getenv("password"),
+                host=os.getenv("host"),
+                port=os.getenv("port"),
+                dbname=os.getenv("dbname")
+            )
+            return conn
+        except Exception as e:
+            print(f"Failed to connect to Postgres: {e}")
+            raise e
     else:
+        # For local development without Supabase, fallback to SQLite is okay 
+        # BUT the user wants it compulsory for "blog". 
+        # If we are in production (Vercel), we MUST use Postgres.
+        if os.getenv("VERCEL") == "1":
+             raise Exception("Postgres/Supabase configuration missing on Vercel!")
+             
         conn = sqlite3.connect(DB_FILE, timeout=30.0)
         conn.row_factory = sqlite3.Row
         return conn
