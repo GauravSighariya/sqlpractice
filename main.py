@@ -697,7 +697,9 @@ async def delete_post(request: Request, post_id: int):
     except HTTPException:
         return RedirectResponse(url="/admin/login")
         
-    blog_db.delete_post(post_id)
+    success = blog_db.delete_post(post_id)
+    # If success is False, error is logged in blog_db.
+    # For now we still redirect to dashboard.
     return RedirectResponse(url="/admin/dashboard", status_code=status.HTTP_303_SEE_OTHER)
 
 @app.post("/admin/upload/image")

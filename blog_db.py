@@ -7,7 +7,7 @@ DB_FILE = "blogs.db"
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
 def get_db_connection():
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE, timeout=30.0)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -100,6 +100,9 @@ def create_user(username, password, is_admin=False):
         return True
     except sqlite3.IntegrityError:
         return False
+    except Exception as e:
+        print(f"Error creating user: {e}")
+        return False
     finally:
         conn.close()
 
@@ -121,60 +124,70 @@ def update_user_profile(user_id, full_name, job_title, linkedin_url, website_url
 
 def get_user_by_username(username):
     conn = get_db_connection()
-    user = conn.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
-    conn.close()
-    return user
+    try:
+        user = conn.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
+        return user
+    finally:
+        conn.close()
 
 def get_all_users():
     conn = get_db_connection()
-    users = conn.execute('SELECT * FROM users ORDER BY created_at DESC').fetchall()
-    conn.close()
-    return users
+    try:
+        users = conn.execute('SELECT * FROM users ORDER BY created_at DESC').fetchall()
+        return users
+    finally:
+        conn.close()
 
 # --- Post Operations ---
 
 def get_all_posts(published_only=True):
     conn = get_db_connection()
-    if published_only:
-        sql = '''
-            SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
-            FROM posts p 
-            LEFT JOIN users u ON p.author_id = u.id 
-            WHERE p.published = 1 
-            ORDER BY p.created_at DESC
-        '''
-    else:
-        sql = '''
-            SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
-            FROM posts p 
-            LEFT JOIN users u ON p.author_id = u.id 
-            ORDER BY p.created_at DESC
-        '''
-    posts = conn.execute(sql).fetchall()
-    conn.close()
-    return posts
+    try:
+        if published_only:
+            sql = '''
+                SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
+                FROM posts p 
+                LEFT JOIN users u ON p.author_id = u.id 
+                WHERE p.published = 1 
+                ORDER BY p.created_at DESC
+            '''
+        else:
+            sql = '''
+                SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
+                FROM posts p 
+                LEFT JOIN users u ON p.author_id = u.id 
+                ORDER BY p.created_at DESC
+            '''
+        posts = conn.execute(sql).fetchall()
+        return posts
+    finally:
+        conn.close()
 
 def get_post(post_id):
     conn = get_db_connection()
-    post = conn.execute('''
-        SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
-        FROM posts p 
-        LEFT JOIN users u ON p.author_id = u.id 
-        WHERE p.id = ?
-    ''', (post_id,)).fetchone()
-    conn.close()
-    return post
+    try:
+        post = conn.execute('''
+            SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
+            FROM posts p 
+            LEFT JOIN users u ON p.author_id = u.id 
+            WHERE p.id = ?
+        ''', (post_id,)).fetchone()
+        return post
+    finally:
+        conn.close()
 
 def get_post_by_slug(slug):
     conn = get_db_connection()
-    post = conn.execute('''
-        SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
-        FROM posts p 
-        LEFT JOIN users u ON p.author_id = u.id 
-        WHERE p.slug = ?
-    ''', (slug,)).fetchone()
-    conn.close()
-    return post
+    try:
+        post = conn.execute('''
+            SELECT p.*, u.username as author_name, u.full_name, u.job_title, u.linkedin_url, u.website_url 
+            FROM posts p 
+            LEFT JOIN users u ON p.author_id = u.id 
+            WHERE p.slug = ?
+        ''', (slug,)).fetchone()
+        return post
+    finally:
+        conn.close()
 
 def create_post(title, slug, content, published=False, author_id=None):
     conn = get_db_connection()
@@ -184,6 +197,10 @@ def create_post(title, slug, content, published=False, author_id=None):
         conn.commit()
         return True
     except sqlite3.IntegrityError:
+        # Duplicate slug
+        return False
+    except Exception as e:
+        print(f"Error creating post: {e}")
         return False
     finally:
         conn.close()
@@ -199,12 +216,22 @@ def update_post(post_id, title, slug, content, published):
         conn.commit()
         return True
     except sqlite3.IntegrityError:
+        # Duplicate slug
+        return False
+    except Exception as e:
+        print(f"Error updating post: {e}")
         return False
     finally:
         conn.close()
 
 def delete_post(post_id):
     conn = get_db_connection()
-    conn.execute('DELETE FROM posts WHERE id = ?', (post_id,))
-    conn.commit()
-    conn.close()
+    try:
+        conn.execute('DELETE FROM posts WHERE id = ?', (post_id,))
+        conn.commit()
+        return True
+    except Exception as e:
+        print(f"Error deleting post: {e}")
+        return False
+    finally:
+        conn.close()
