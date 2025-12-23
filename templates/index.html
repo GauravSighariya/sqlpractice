@@ -17,12 +17,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1183460907302600"
-    crossorigin="anonymous"></script>
-
-  <link rel="preload" href="/static/css/styles.css" as="style">
-  <link rel="preload" href="/static/app.js?v=14" as="script">
+  <!-- Google AdSense - Lazy Loaded -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(function () {
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1183460907302600";
+        script.crossOrigin = "anonymous";
+        document.head.appendChild(script);
+      }, 3000); // 3-second delay
+    });
+  </script>
   <meta charset="UTF-8">
   <link rel="icon" href="/static/favicon.png" sizes="32x32">
   <link rel="icon" href="/static/favicon.png" sizes="192x192">
@@ -84,6 +90,7 @@
   </noscript>
 
   <!-- Scripts -->
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
   <script src="/static/app.js?v=14" defer></script>
 
   <style>
@@ -420,8 +427,17 @@
     </div>
   </dialog>
 
-  <!-- Monaco Editor -->
-  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js" defer onload="initMonaco()"></script>
+  <!-- Monaco Editor - Lazy Loaded -->
+  <script>
+    function loadMonaco() {
+      const script = document.createElement('script');
+      script.src = "https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js";
+      script.onload = initMonaco;
+      document.head.appendChild(script);
+    }
+    // Load after a short delay to let critical assets finish
+    window.addEventListener('load', () => setTimeout(loadMonaco, 1000));
+  </script>
   <script>
     function initMonaco() {
       require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
@@ -587,8 +603,6 @@
           class="flex-1 py-2.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg font-semibold text-sm transition-transform active:scale-95">Skip</button>
       </div>
     </div>
-
-    <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
 </body>
 
 </html>
