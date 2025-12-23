@@ -20,6 +20,9 @@
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1183460907302600"
     crossorigin="anonymous"></script>
+
+  <link rel="preload" href="/static/css/styles.css" as="style">
+  <link rel="preload" href="/static/app.js?v=14" as="script">
   <meta charset="UTF-8">
   <link rel="icon" href="/static/favicon.png" sizes="32x32">
   <link rel="icon" href="/static/favicon.png" sizes="192x192">
@@ -81,7 +84,6 @@
   </noscript>
 
   <!-- Scripts -->
-  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
   <script src="/static/app.js?v=14" defer></script>
 
   <style>
@@ -144,13 +146,15 @@
         <a href="/about" class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">About</a>
         <a href="/blog" class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">Blog</a>
       </nav>
-      <div class="flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full text-xs font-medium text-gray-600 {{ 'opacity-60 cursor-not-allowed' if current_set.schema_locked }}">
+      <div
+        class="flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full text-xs font-medium text-gray-600 {{ 'opacity-60 cursor-not-allowed' if current_set.schema_locked }}">
         <i class="fas {{ 'fa-lock' if current_set.schema_locked else 'fa-database' }} text-gray-500"></i>
         <select name="name" id="schema_selector"
           class="bg-transparent border-none focus:ring-0 p-0 text-xs font-medium text-gray-700 {{ 'cursor-not-allowed' if current_set.schema_locked else 'cursor-pointer' }}"
           hx-get="/schema_view" hx-trigger="change" hx-target="#schema-container"
-          onchange="document.getElementById('schema_name_input').value = this.value; updateSchemaImage(this.value);"
-          {% if current_set.schema_locked %}disabled title="This challenge is locked to the {{ current_schema }} schema"{% endif %}>
+          onchange="document.getElementById('schema_name_input').value = this.value; updateSchemaImage(this.value);" {%
+          if current_set.schema_locked %}disabled title="This challenge is locked to the {{ current_schema }} schema" {%
+          endif %}>
           {% for schema in available_schemas %}
           <option value="{{ schema }}" {% if schema==current_schema %}selected{% endif %}>{{ schema }}</option>
           {% endfor %}
@@ -583,7 +587,8 @@
           class="flex-1 py-2.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg font-semibold text-sm transition-transform active:scale-95">Skip</button>
       </div>
     </div>
-  </div>
+
+    <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
 </body>
 
 </html>
