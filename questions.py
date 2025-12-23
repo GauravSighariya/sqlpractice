@@ -1891,6 +1891,155 @@ ORDER BY total_admissions DESC;""",
                 "topic": "Retention & Churn"
             }
         ]
+    },
+
+    "master-inner-join": {
+        "title": "Master Inner Join",
+        "description": "Master SQL Inner Joins with real-world hospital database scenarios. Practice Easy, Medium, and Hard join queries.",
+        "icon": "fa-link",
+        "schema_locked": True,
+        "questions": [
+            # EASY (3 questions)
+            {
+                "id": 24,
+                "title": "Patient Province Names",
+                "difficulty": "Easy",
+                "description": "Show first_name, last_name, and province_name for all patients.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT p.first_name, p.last_name, n.province_name FROM patients p JOIN province_names n ON p.province_id = n.province_id;",
+                "topic": "Easy"
+            },
+            {
+                "id": 25,
+                "title": "Admissions and Patients",
+                "difficulty": "Easy",
+                "description": "Show admission_id, admission_date, and the patient's first_name for every admission.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT a.admission_id, a.admission_date, p.first_name FROM admissions a JOIN patients p ON a.patient_id = p.patient_id;",
+                "topic": "Easy"
+            },
+            {
+                "id": 26,
+                "title": "Doctors and Admissions",
+                "difficulty": "Easy",
+                "description": "Show admission_id and the attending doctor's last_name.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT a.admission_id, d.last_name FROM admissions a JOIN doctors d ON a.attending_doctor_id = d.doctor_id;",
+                "topic": "Easy"
+            },
+            {
+                "id": 411,
+                "title": "Patient and Diagnosis",
+                "difficulty": "Easy",
+                "description": "Show first_name, last_name, and diagnosis for all admitted patients.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT p.first_name, p.last_name, a.diagnosis FROM patients p JOIN admissions a ON p.patient_id = a.patient_id;",
+                "topic": "Easy"
+            },
+            {
+                "id": 412,
+                "title": "Doctor and Admission Date",
+                "difficulty": "Easy",
+                "description": "Show doctor's last_name and their scheduled admission_date.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT d.last_name, a.admission_date FROM doctors d JOIN admissions a ON d.doctor_id = a.attending_doctor_id;",
+                "topic": "Easy"
+            },
+
+            # MEDIUM (3 questions)
+            {
+                "id": 27,
+                "title": "Admissions for 'Cardiologist'",
+                "difficulty": "Medium",
+                "description": "Show admission_id, patient_id, and doctor's last_name for admissions attended by a 'Cardiologist'.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT a.admission_id, a.patient_id, d.last_name FROM admissions a JOIN doctors d ON a.attending_doctor_id = d.doctor_id WHERE d.specialty = 'Cardiologist';",
+                "topic": "Medium"
+            },
+            {
+                "id": 28,
+                "title": "Ontario Patients Admissions",
+                "difficulty": "Medium",
+                "description": "Show admission_id, admission_date, and patient's city for patients from 'ON' (Ontario).",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT a.admission_id, a.admission_date, p.city FROM admissions a JOIN patients p ON a.patient_id = p.patient_id WHERE p.province_id = 'ON';",
+                "topic": "Medium"
+            },
+            {
+                "id": 29,
+                "title": "Full Admission Details",
+                "difficulty": "Medium",
+                "description": "Show patient first_name, diagnosis, and attending doctor's last_name for all admissions.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT p.first_name, a.diagnosis, d.last_name FROM admissions a JOIN patients p ON a.patient_id = p.patient_id JOIN doctors d ON a.attending_doctor_id = d.doctor_id;",
+                "topic": "Medium"
+            },
+            {
+                "id": 413,
+                "title": "Admissions by Province",
+                "difficulty": "Medium",
+                "description": "Count total admissions for each province name.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT n.province_name, COUNT(*) FROM admissions a JOIN patients p ON a.patient_id = p.patient_id JOIN province_names n ON p.province_id = n.province_id GROUP BY n.province_name;",
+                "topic": "Medium"
+            },
+            {
+                "id": 414,
+                "title": "Patient Admission History",
+                "difficulty": "Medium",
+                "description": "Show patient first_name and their total number of admissions.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT p.first_name, COUNT(a.admission_id) FROM patients p JOIN admissions a ON p.patient_id = a.patient_id GROUP BY p.first_name;",
+                "topic": "Medium"
+            },
+
+            # HARD (3 questions)
+            {
+                "id": 30,
+                "title": "Total Cost by Province",
+                "difficulty": "Hard",
+                "description": "Calculate the total admission_cost for all patients in each province. Show province_name and total cost.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT n.province_name, SUM(a.admission_cost) as total_cost FROM admissions a JOIN patients p ON a.patient_id = p.patient_id JOIN province_names n ON p.province_id = n.province_id GROUP BY n.province_name;",
+                "topic": "Hard"
+            },
+            {
+                "id": 31,
+                "title": "Expensive Admissions Details",
+                "difficulty": "Hard",
+                "description": "Show patient first_name, doctor last_name, and diagnosis for admissions costing more than 5000.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT p.first_name, d.last_name, a.diagnosis FROM admissions a JOIN patients p ON a.patient_id = p.patient_id JOIN doctors d ON a.attending_doctor_id = d.doctor_id WHERE a.admission_cost > 5000;",
+                "topic": "Hard"
+            },
+            {
+                "id": 32,
+                "title": "Doctors with Ontario Patients",
+                "difficulty": "Hard",
+                "description": "List distinct first_name and last_name of doctors who have treated patients from 'Ontario'.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT DISTINCT d.first_name, d.last_name FROM doctors d JOIN admissions a ON d.doctor_id = a.attending_doctor_id JOIN patients p ON a.patient_id = p.patient_id JOIN province_names n ON p.province_id = n.province_id WHERE n.province_name = 'Ontario';",
+                "topic": "Hard"
+            },
+            {
+                "id": 415,
+                "title": "Avg Cost per Specialty",
+                "difficulty": "Hard",
+                "description": "Show average admission_cost for each doctor specialty, sorted by cost descending.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT d.specialty, AVG(a.admission_cost) FROM doctors d JOIN admissions a ON d.doctor_id = a.attending_doctor_id GROUP BY d.specialty ORDER BY AVG(a.admission_cost) DESC;",
+                "topic": "Hard"
+            },
+            {
+                "id": 416,
+                "title": "Province Max Cost",
+                "difficulty": "Hard",
+                "description": "Show province_name and the highest admission_cost recorded in that province.",
+                "schema_file": "hospital.sql",
+                "expected_sql": "SELECT n.province_name, MAX(a.admission_cost) FROM province_names n JOIN patients p ON n.province_id = p.province_id JOIN admissions a ON p.patient_id = a.patient_id GROUP BY n.province_name;",
+                "topic": "Hard"
+            }
+        ]
     }
 }
 
@@ -1904,7 +2053,8 @@ def get_question_set_info(set_id="practice"):
         "id": set_id,
         "title": data["title"],
         "description": data["description"],
-        "icon": data.get("icon", "fa-database")
+        "icon": data.get("icon", "fa-database"),
+        "schema_locked": data.get("schema_locked", False)
     }
 
 # Temporary backward compatibility
