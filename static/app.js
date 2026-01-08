@@ -1,5 +1,18 @@
 // static/app.js
 
+// Debounce Utility
+function debounce(func, wait) {
+  let timeout;
+  return function executedFunction(...args) {
+    const later = () => {
+      clearTimeout(timeout);
+      func(...args);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
+}
+
 document.body.addEventListener('htmx:afterSwap', function (evt) {
   if (evt.detail.target.id === 'result') {
     const data = evt.detail.xhr.response;
@@ -17,17 +30,14 @@ document.body.addEventListener('htmx:afterSwap', function (evt) {
   }
 });
 
-// Keep hidden SQL in sync continuously so requests always have the latest text
-function syncHiddenSql() {
-  const sqlInput = document.getElementById('user_sql_input');
-  if (sqlInput && window.editor) {
-    // Always use the full editor content, not just the selection
-    sqlInput.value = window.editor.getValue();
+// Ensure SQL is current right before any HTMX request using configRequest
+// This is more robust than beforeRequest as it allows modifying the parameters
+document.body.addEventListener('htmx:configRequest', function (evt) {
+  if (window.sqlEditor && (evt.detail.path === '/run' || evt.detail.target.id === 'result')) {
+    evt.detail.parameters['user_sql'] = window.sqlEditor.getValue();
+    console.log("SQL synced via htmx:configRequest");
   }
-}
-
-// Ensure SQL is current right before any HTMX request
-document.body.addEventListener('htmx:beforeRequest', syncHiddenSql);
+});
 
 /**
  * Handle Question Switching (Client-Side)
@@ -305,12 +315,12 @@ window._loadQuestionContent = function (el) {
 
   // 5. Reset editor to empty or starter
   const starter = el.dataset.starter;
-  if (window.editor) {
+  if (window.sqlEditor) {
     // If starter is missing or empty, default to empty string
     window.currentStarterSql = starter ? starter : '';
-    window.editor.setValue(window.currentStarterSql);
-    window.editor.setPosition({ lineNumber: 1, column: 1 });
-    window.editor.focus();
+    window.sqlEditor.setValue(window.currentStarterSql);
+    window.sqlEditor.setPosition({ lineNumber: 1, column: 1 });
+    window.sqlEditor.focus();
   }
 
   // 6. Clear Results to avoid confusion
@@ -370,10 +380,10 @@ window.enterPlayground = function () {
   });
 
   // 5. Reset Editor
-  if (window.editor) {
+  if (window.sqlEditor) {
     window.currentStarterSql = "-- Playground Mode\n-- Write any SQL query here\nSELECT * FROM patients LIMIT 5;";
-    window.editor.setValue(window.currentStarterSql);
-    window.editor.setPosition({ lineNumber: 3, column: 32 });
+    window.sqlEditor.setValue(window.currentStarterSql);
+    window.sqlEditor.setPosition({ lineNumber: 3, column: 32 });
   }
 
   // 6. Reset Results
@@ -386,11 +396,11 @@ window.enterPlayground = function () {
 
 // Reset button handler
 window.resetEditor = function () {
-  if (window.editor) {
+  if (window.sqlEditor) {
     // User requested to CLEAR the editor, not reset to starter
-    window.editor.setValue('');
-    window.editor.setPosition({ lineNumber: 1, column: 1 });
-    window.editor.focus();
+    window.sqlEditor.setValue('');
+    window.sqlEditor.setPosition({ lineNumber: 1, column: 1 });
+    window.sqlEditor.focus();
     syncHiddenSql();
   }
 };
@@ -398,9 +408,15 @@ window.resetEditor = function () {
 // After Monaco loads, keep the hidden input updated on each change
 // After Monaco loads, keep the hidden input updated on each change
 window.afterMonacoReady = function () {
-  if (window.editor) {
-    syncHiddenSql();
-    window.editor.onDidChangeModelContent(syncHiddenSql);
+  if (window.sqlEditor) {
+    // Keyboard Shortcut: Ctrl+Enter or Cmd+Enter to Run
+    window.sqlEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, function () {
+      const runBtn = document.getElementById('run-query-btn');
+      if (runBtn) {
+        console.log("Ctrl+Enter triggered Run Query");
+        runBtn.click();
+      }
+    });
 
     // Auto-select question from URL param 'q'
     const urlParams = new URLSearchParams(window.location.search);
@@ -467,6 +483,20 @@ function renderResult(resp) {
   // Logic 3: Correctness Badge
   let badgeHtml = '';
   if (resp.correct === true) {
+    // 🎉 Confetti Success!
+    console.log("Success! Triggering confetti celebration...");
+    if (typeof confetti === 'function') {
+      confetti({
+        particleCount: 200,
+        spread: 90,
+        origin: { y: 0.7 },
+        zIndex: 99999,
+        colors: ['#4f46e5', '#10b981', '#fbbf24', '#f472b6']
+      });
+    } else {
+      console.warn("Confetti library not loaded yet.");
+    }
+
     badgeHtml = `
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
             <i class="fas fa-check"></i>

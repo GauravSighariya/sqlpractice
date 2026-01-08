@@ -34,9 +34,20 @@ except Exception as e:
 
 from fastapi.middleware.gzip import GZipMiddleware
 
+class CacheControlStaticFiles(StaticFiles):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        if isinstance(response, (FileResponse, Response)):
+            # Cache static assets for 1 day
+            response.headers["Cache-Control"] = "public, max-age=86400"
+        return response
+
 app = FastAPI()
 app.add_middleware(GZipMiddleware, minimum_size=1000)
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", CacheControlStaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 # Ensure static/uploads exists

@@ -2,31 +2,33 @@
 <html lang="en">
 
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FCVPR942GF"></script>
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-
-    gtag('config', 'G-FCVPR942GF');
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        // Google Tag Manager
+        (function (w, d, s, l, i) {
+          w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+          j.async = true; j.src = 'https://www.googletagmanager.com/gtag/js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'G-FCVPR942GF');
+      }, 2000);
+    });
   </script>
-  <!-- Performance Optimizations -->
-  <link rel="preconnect" href="https://cdn.tailwindcss.com">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 
   <!-- Google AdSense - Lazy Loaded -->
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      setTimeout(function () {
-        var script = document.createElement('script');
-        script.async = true;
-        script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1183460907302600";
-        script.crossOrigin = "anonymous";
-        document.head.appendChild(script);
-      }, 3000); // 3-second delay
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var script = document.createElement('script');
+          script.async = true;
+          script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1183460907302600";
+          script.crossOrigin = "anonymous";
+          document.head.appendChild(script);
+        }, 6000); // 6-second delay to avoid blocking initial interaction
+      });
     });
   </script>
   <meta charset="UTF-8">
@@ -74,7 +76,12 @@
   <!-- Tailwind CDN -->
   <link href="/static/css/styles.css" rel="stylesheet">
 
-  <!-- Fonts -->
+  <!-- Fonts Preload -->
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <link rel="preload" as="font" type="font/woff2"
+    href="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiA.woff2"
+    crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'">
@@ -89,9 +96,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
   </noscript>
 
-  <!-- Scripts -->
-  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
-  <script src="/static/app.js?v=14" defer></script>
+  <!-- Scripts (Moved to body end for Performance) -->
 
   <style>
     .resize-handle {
@@ -104,6 +109,24 @@
     .resize-handle:hover,
     .resize-handle:active {
       background: #6366f1;
+    }
+
+    @keyframes pulse-glow {
+      0% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4);
+      }
+
+      70% {
+        box-shadow: 0 0 0 10px rgba(79, 70, 229, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+      }
+    }
+
+    .animate-pulse-glow {
+      animation: pulse-glow 2s infinite;
     }
   </style>
 </head>
@@ -236,7 +259,7 @@
 
         <div class="overflow-y-auto p-2 scrollbar-thin">
           {% for topic, topic_questions in grouped_questions.items() %}
-          <details class="group mb-2">
+          <details class="group mb-2" {{ 'open' if loop.first }}>
             <summary
               class="flex items-center justify-between gap-2 px-3 py-3 cursor-pointer bg-white hover:bg-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow transition-all list-none group-open:bg-gray-50 group-open:border-primary-200 group-open:ring-1 group-open:ring-primary-500/10">
               <h3 class="text-xs font-bold text-gray-600 uppercase tracking-widest">{{ topic if topic else 'Other' }}
@@ -351,8 +374,8 @@
 
             <!-- Run Button (Floating) -->
             <div class="absolute bottom-6 right-6 z-10">
-              <button type="submit"
-                class="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded font-medium transition-all transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+              <button type="submit" id="run-query-btn"
+                class="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded font-medium transition-all transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 animate-pulse-glow">
                 <i class="fas fa-play text-xs"></i>
                 <span>Run Query</span>
               </button>
@@ -427,26 +450,45 @@
     </div>
   </dialog>
 
-  <!-- Monaco Editor - Lazy Loaded -->
+  <!-- Monaco Editor - Lazy Loaded on Interaction -->
   <script>
+    let monacoLoading = false;
     function loadMonaco() {
+      console.log("loadMonaco triggered, current editor:", !!window.sqlEditor, "loading:", monacoLoading);
+      if (window.sqlEditor || monacoLoading) return;
+      monacoLoading = true;
+
       const script = document.createElement('script');
       script.src = "https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js";
-      script.onload = initMonaco;
+      script.onload = () => {
+        console.log("Monaco loader.js loaded successfully");
+        initMonaco();
+      };
+      script.onerror = (err) => {
+        console.error("Failed to load Monaco loader.js:", err);
+        const skeleton = document.getElementById('editor-skeleton');
+        if (skeleton) skeleton.innerHTML = '<div class="p-4 text-red-500">Failed to load editor. Please check your internet connection.</div>';
+      };
       document.head.appendChild(script);
     }
-    // Load after a short delay to let critical assets finish
-    window.addEventListener('load', () => setTimeout(loadMonaco, 1000));
-  </script>
-  <script>
+
     function initMonaco() {
+      console.log("initMonaco starting...");
+      if (typeof require === 'undefined') {
+        console.error("require is not defined after loader.js load!");
+        return;
+      }
+
       require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
+      console.log("require.config sets. Loading vs/editor/editor.main...");
+
       require(['vs/editor/editor.main'], function () {
-        // Initialize editor with improved theme
-        window.editor = monaco.editor.create(document.getElementById('editor'), {
+        console.log("vs/editor/editor.main loaded. Creating instance...");
+        // Initialize editor
+        window.sqlEditor = monaco.editor.create(document.getElementById('editor'), {
           value: `-- Write your SQL here\nSELECT * FROM patients;`,
           language: 'sql',
-          theme: 'vs', // Light theme matches the UI better
+          theme: 'vs',
           fontFamily: "'Fira Code', 'Monaco', 'Consolas', monospace",
           fontSize: 14,
           minimap: { enabled: false },
@@ -457,12 +499,17 @@
           padding: { top: 16, bottom: 16 }
         });
 
+        console.log("Monaco instance created successfully");
+
         // Hide Skeleton
         const skeleton = document.getElementById('editor-skeleton');
         if (skeleton) {
           skeleton.style.transition = 'opacity 0.3s ease-out';
           skeleton.style.opacity = '0';
-          setTimeout(() => skeleton.remove(), 300);
+          setTimeout(() => {
+            skeleton.remove();
+            console.log("Skeleton removed");
+          }, 300);
         }
 
         if (window.afterMonacoReady) {
@@ -471,15 +518,49 @@
 
         // Close modal when clicking outside
         document.getElementById('schema-modal').addEventListener('click', (e) => {
-          const rect = e.target.getBoundingClientRect();
-          if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+          if (e.target.id === 'schema-modal') {
             e.target.close();
           }
         });
       });
     }
 
-    // Resize Logic
+    // Load on user interaction with the editor area
+    document.addEventListener('DOMContentLoaded', () => {
+      const editorArea = document.getElementById('editor-container');
+      if (!editorArea) {
+        console.error("editor-container not found on DOMContentLoaded");
+        return;
+      }
+      const loadEvents = ['mousedown', 'touchstart', 'focusin', 'mouseenter'];
+      const handler = () => {
+        console.log("User interaction event triggered loading");
+        loadMonaco();
+        loadEvents.forEach(e => editorArea.removeEventListener(e, handler));
+      };
+      loadEvents.forEach(e => editorArea.addEventListener(e, handler));
+
+      // Use requestIdleCallback if available for proactive but non-blocking loading
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(() => {
+          if (!monacoLoading) {
+            console.log("Idle callback triggered loading");
+            loadMonaco();
+          }
+        }, { timeout: 3000 });
+      }
+
+      // Reduced safety fallback
+      setTimeout(() => {
+        if (!monacoLoading) {
+          console.log("Fallback loading triggered after 2s");
+          loadMonaco();
+        }
+      }, 2000);
+    });
+  </script>
+
+  <script>
     // Resize Logic
     const resizer = document.getElementById('resizer');
     const resultContainer = document.getElementById('result-container');
@@ -514,13 +595,12 @@
       const minHeight = 40;
       const maxHeight = mainRect.height - 200;
 
-      if (newHeight < minHeight) newHeight = minHeight;
-      if (newHeight > maxHeight) newHeight = maxHeight;
+      if (newHeight < minHeight) newHeight = minHeight; if (newHeight > maxHeight) newHeight = maxHeight;
 
       resultContainer.style.height = `${newHeight}px`;
 
       // Trigger resize for Monaco
-      if (window.editor) window.editor.layout();
+      if (window.sqlEditor) window.sqlEditor.layout();
     });
 
     document.addEventListener('mouseup', () => {
@@ -530,7 +610,7 @@
         document.body.style.userSelect = '';
         const overlay = document.getElementById('resize-overlay');
         if (overlay) overlay.remove();
-        if (window.editor) window.editor.layout();
+        if (window.sqlEditor) window.sqlEditor.layout();
       }
     });
 
@@ -554,7 +634,7 @@
         document.getElementById('max-btn-icon').className = 'fas fa-expand-alt';
         isMaximized = false;
       }
-      if (window.editor) setTimeout(() => window.editor.layout(), 50);
+      if (window.sqlEditor) setTimeout(() => window.sqlEditor.layout(), 50);
     }
 
     // Format initial description on page load
@@ -603,6 +683,10 @@
           class="flex-1 py-2.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg font-semibold text-sm transition-transform active:scale-95">Skip</button>
       </div>
     </div>
+    <!-- Core Platform Scripts -->
+    <script src="/static/js/htmx.min.js"></script>
+    <script src="/static/js/confetti.browser.min.js"></script>
+    <script src="/static/app.js?v=17"></script>
 </body>
 
 </html>
