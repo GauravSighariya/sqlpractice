@@ -2,16 +2,21 @@
 <html lang="en">
 
 <head>
+  <!-- Google tag (gtag.js) - Lazy Loaded -->
   <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
     window.addEventListener('load', function () {
       setTimeout(function () {
-        // Google Tag Manager
-        (function (w, d, s, l, i) {
-          w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-          var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
-          j.async = true; j.src = 'https://www.googletagmanager.com/gtag/js?id=' + i + dl; f.parentNode.insertBefore(j, f);
-        })(window, document, 'script', 'dataLayer', 'G-FCVPR942GF');
-      }, 2000);
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = "https://www.googletagmanager.com/gtag/js?id=G-FCVPR942GF";
+        document.head.appendChild(script);
+
+        gtag('config', 'G-FCVPR942GF');
+      }, 2000); // 2-second delay for performance
     });
   </script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

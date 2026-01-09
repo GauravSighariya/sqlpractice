@@ -512,9 +512,14 @@ async def run_sql(question_id: int = Form(), user_sql: str = Form(default=""), s
         
         user_set = [tuple(row.values()) if isinstance(row, dict) else tuple(row) for row in user_rows]
         expected_set = [tuple(row.values()) if isinstance(row, dict) else tuple(row) for row in expected_rows]
+        
+        # Normalize column names for comparison to ignore casing (e.g. COUNT(*) vs count(*))
+        user_columns_lower = [c.lower() for c in user_columns]
+        expected_columns_lower = [c.lower() for c in expected_columns]
+        
         # Sort sets to ignore order unless ORDER BY is strict (simplification)
         # But we need row order for some questions. Let's compare list equality.
-        correct = (user_set == expected_set) and (user_columns == expected_columns)
+        correct = (user_set == expected_set) and (user_columns_lower == expected_columns_lower)
     except Exception as e:
         print(f"Expected SQL failed: {e}")
         correct = False

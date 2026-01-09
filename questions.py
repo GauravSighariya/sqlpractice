@@ -57,7 +57,7 @@ QUESTION_SETS = {
                 "id": 6,
                 "title": "Age Range with BETWEEN",
                 "difficulty": "Easy",
-                "description": "Find patients born between 1980 and 1990 (inclusive).",
+                "description": "Find patients born between 1980 and 1990 (inclusive).Birth date is stored in the format YYYY-MM-DD.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT * FROM patients WHERE birth_date BETWEEN '1980-01-01' AND '1990-12-31';",
                 "topic": "Basics & Filtering"
