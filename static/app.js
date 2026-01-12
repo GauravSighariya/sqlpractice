@@ -542,14 +542,23 @@ function renderResult(resp) {
   let expectedBlock = '';
   if (resp.correct === false && resp.expected) {
     expectedBlock = `
-        <div class="mt-6 border-t pt-4">
-             <details class="group">
-                <summary class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-900 list-none">
-                    <i class="fas fa-chevron-right text-xs group-open:rotate-90 transition-transform"></i>
-                    See expected solution
+        <div class="mt-4 mb-4">
+             <details class="group bg-amber-50 border border-amber-200 rounded-lg overflow-hidden shadow-sm">
+                <summary class="flex items-center justify-between gap-2 cursor-pointer p-4 text-sm font-bold text-amber-900 hover:bg-amber-100/50 list-none transition-colors">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-lightbulb text-amber-600"></i>
+                        <span>See Expected Solution</span>
+                    </div>
+                    <i class="fas fa-chevron-down text-xs group-open:rotate-180 transition-transform"></i>
                 </summary>
-                <div class="mt-2 pl-5">
-                    <pre class="p-3 bg-gray-800 text-gray-100 rounded-md overflow-x-auto text-sm font-mono border border-gray-700 shadow-inner">${resp.expected}</pre>
+                <div class="px-4 pb-4">
+                    <div class="relative">
+                        <pre class="p-3 rounded-md overflow-x-auto text-sm font-mono border border-gray-800 shadow-inner" 
+                             style="background-color: #111827 !important; color: #f9fafb !important; display: block !important;">${resp.expected}</pre>
+                        <button onclick="navigator.clipboard.writeText('${resp.expected.replace(/'/g, "\\'")}')" class="absolute top-2 right-2 p-1.5 bg-gray-800 text-gray-400 hover:text-white rounded text-xs transition-colors" title="Copy to clipboard">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
                 </div>
              </details>
         </div>
@@ -586,9 +595,9 @@ function renderResult(resp) {
   container.innerHTML = `
     <div class="p-2 space-y-2">
       ${header}
+      ${expectedBlock}
       <div id="table-wrapper"></div>
       <div id="pagination-controls" class="flex items-center justify-center gap-2 pt-2"></div>
-      ${expectedBlock}
       ${shareBlock}
     </div>`;
 
