@@ -13,17 +13,25 @@ from questions import QUESTION_SETS, get_questions, get_question_set_info
 import os
 import shutil
 import uuid
+import hashlib
+from datetime import datetime
 from pathlib import Path
 from PIL import Image
 import io
 from dotenv import load_dotenv
 import blog_db
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 # Load environment variables from .env
 load_dotenv()
 
 USE_SUPABASE = os.getenv("USE_SUPABASE", "False").lower() == "true"
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
+
+# In-memory store for rate limiting (email+content hash -> timestamp)
+SUBMISSION_CACHE = {}
 
 # Initialize Blog DB
 try:
@@ -81,6 +89,40 @@ def sum_string_chars(s: str) -> int:
 
 templates.env.filters["sum_string_chars"] = sum_string_chars
 templates.env.filters["format_date"] = format_date
+
+async def send_email(subject: str, body: str, reply_to: str = None):
+    """Helper to send email via SMTP."""
+    smtp_server = os.getenv("SMTP_SERVER")
+    smtp_port = os.getenv("SMTP_PORT")
+    smtp_user = os.getenv("SMTP_USERNAME")
+    smtp_password = os.getenv("SMTP_PASSWORD")
+    admin_email = os.getenv("ADMIN_EMAIL", "grvrao007@gmail.com")
+
+    if not all([smtp_server, smtp_port, smtp_user, smtp_password]):
+        print("WARNING: SMTP not configured. Email NOT sent.")
+        print(f"Subject: {subject}")
+        print(f"Body: {body}")
+        return False
+
+    try:
+        msg = MIMEMultipart()
+        msg['From'] = smtp_user
+        msg['To'] = admin_email
+        msg['Subject'] = subject
+        if reply_to:
+            msg['Reply-To'] = reply_to
+
+        msg.attach(MIMEText(body, 'plain'))
+
+        server = smtplib.SMTP(smtp_server, int(smtp_port))
+        server.starttls()
+        server.login(smtp_user, smtp_password)
+        server.send_message(msg)
+        server.quit()
+        return True
+    except Exception as e:
+        print(f"ERROR: Failed to send email: {e}")
+        return False
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -286,23 +328,23 @@ async def sitemap():
         </url>
         """)
         
-        # Individual Questions
-        for q in QUESTION_SETS[set_id]['questions']:
-            # Encode ampersands for XML validity
-            safe_loc = f"{base_url}/?set={set_id}&amp;q={q['id']}"
-            urls.append(f"""
-            <url>
-                <loc>{safe_loc}</loc>
-                <changefreq>monthly</changefreq>
-                <priority>0.6</priority>
-            </url>
-            """)
+        # Individual Questions - REMOVED from sitemap as per request
+    
+    # Add newly created pages
+    for page in ["/contact", "/question_form", "/about"]:
+        urls.append(f"""
+        <url>
+            <loc>{base_url}{page}</loc>
+            <changefreq>monthly</changefreq>
+            <priority>0.7</priority>
+        </url>
+        """)
 
     sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-        {''.join(urls)}
-    </urlset>
-    """
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{''.join(urls)}
+</urlset>
+"""
     return HTMLResponse(content=sitemap_xml, media_type="application/xml")
 
 def group_questions_by_topic(questions):
@@ -819,3 +861,127 @@ async def blog_post(request: Request, slug: str):
              return HTMLResponse("Post not found", status_code=404)
 
     return templates.TemplateResponse("blog_post.html", {"request": request, "post": post})
+
+@app.get("/contact", response_class=HTMLResponse)
+async def contact_page(request: Request):
+    return templates.TemplateResponse("contact.html", {"request": request})
+
+@app.post("/contact", response_class=HTMLResponse)
+async def handle_contact(
+    request: Request,
+    name: str = Form(...),
+    email: str = Form(...),
+    subject: str = Form(...),
+    message: str = Form(...),
+    website_url: str = Form(None) # Honeypot
+):
+    # 1. Bot Protection (Honeypot)
+    if website_url:
+        print(f"Bot detected in contact form: {email}")
+        return templates.TemplateResponse("contact.html", {
+            "request": request,
+            "success": "Your message has been sent successfully!" # Fake success for bots
+        })
+
+    # 2. Length Validation
+    if len(name) > 100 or len(email) > 100 or len(subject) > 200 or len(message) > 5000:
+        return templates.TemplateResponse("contact.html", {
+            "request": request,
+            "error": "Input length exceeded. Please keep your message concise."
+        })
+
+    # 3. Simple Rate Limiting (Prevent exact duplicate in short window)
+    content_id = hashlib.md5(f"{email}{message}".encode()).hexdigest()
+    now = datetime.now().timestamp()
+    if content_id in SUBMISSION_CACHE:
+        last_time = SUBMISSION_CACHE[content_id]
+        if now - last_time < 60: # 1 minute window
+            print(f"Blocked duplicate contact submission from {email}")
+            return templates.TemplateResponse("contact.html", {
+                "request": request,
+                "success": "Your message has been sent successfully!" 
+            })
+    SUBMISSION_CACHE[content_id] = now
+
+    body = f"Name: {name}\nEmail: {email}\nSubject: {subject}\n\nMessage:\n{message}"
+    # Save to DB
+    db_success = blog_db.create_contact_submission(name, email, subject, message)
+    # Optional Email notification
+    await send_email(f"Contact Form: {subject}", body, reply_to=email)
+    
+    success_msg = "Your message has been sent successfully!" if db_success else "There was an error saving your message. Please try again later."
+    return templates.TemplateResponse("contact.html", {
+        "request": request,
+        "success": success_msg
+    })
+
+@app.get("/question_form", response_class=HTMLResponse)
+async def question_form_page(request: Request):
+    return templates.TemplateResponse("question_form.html", {"request": request})
+
+@app.post("/question_form", response_class=HTMLResponse)
+async def handle_question_form(
+    request: Request,
+    name: str = Form(...),
+    email: str = Form(...),
+    title: str = Form(...),
+    description: str = Form(...),
+    expected_sql: str = Form(None),
+    website_url: str = Form(None) # Honeypot
+):
+    # 1. Bot Protection (Honeypot)
+    if website_url:
+        print(f"Bot detected in question form: {email}")
+        return templates.TemplateResponse("question_form.html", {
+            "request": request,
+            "success": "Thank you for the submission!" # Fake success
+        })
+
+    # 2. Length Validation
+    if len(name) > 100 or len(email) > 100 or len(title) > 200 or len(description) > 5000 or (expected_sql and len(expected_sql) > 5000):
+        return templates.TemplateResponse("question_form.html", {
+            "request": request,
+            "error": "Input length exceeded. Please keep your question concise."
+        })
+
+    # 3. Simple Rate Limiting (Prevent exact duplicate in short window)
+    content_id = hashlib.md5(f"{email}{description}".encode()).hexdigest()
+    now = datetime.now().timestamp()
+    if content_id in SUBMISSION_CACHE:
+        last_time = SUBMISSION_CACHE[content_id]
+        if now - last_time < 60:
+            print(f"Blocked duplicate question submission from {email}")
+            return templates.TemplateResponse("question_form.html", {
+                "request": request,
+                "success": "Thank you for the submission!" 
+            })
+    SUBMISSION_CACHE[content_id] = now
+
+    body = f"From: {name} ({email})\n\nQuestion Title: {title}\n\nDescription:\n{description}\n\nExpected SQL:\n{expected_sql}"
+    # Save to DB
+    db_success = blog_db.create_question_submission(name, email, title, description, expected_sql)
+    # Optional email notification
+    await send_email(f"New Question Submission: {title}", body, reply_to=email)
+    
+    success_msg = "Thank you for the submission! We will review it shortly." if db_success else "There was an error saving your submission. Please try again."
+    return templates.TemplateResponse("question_form.html", {
+        "request": request,
+        "success": success_msg
+    })
+
+@app.get("/admin/submissions", response_class=HTMLResponse)
+async def admin_submissions(request: Request):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+        
+    contact_submissions = blog_db.get_all_contact_submissions()
+    question_submissions = blog_db.get_all_question_submissions()
+    
+    return templates.TemplateResponse("admin/submissions.html", {
+        "request": request, 
+        "user": user,
+        "contact_submissions": contact_submissions,
+        "question_submissions": question_submissions
+    })

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submissions - Admin</title>
+    <link href="/static/css/styles.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script>
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('border-indigo-500', 'text-indigo-600');
+                el.classList.add('border-transparent', 'text-gray-500');
+            });
+            event.currentTarget.classList.add('border-indigo-500', 'text-indigo-600');
+            event.currentTarget.classList.remove('border-transparent', 'text-gray-500');
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="font-bold text-xl text-gray-800">Blog Admin</span>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-gray-600 mr-4 text-sm hidden sm:inline">Welcome, <b>{{ user.username }}</b></span>
+                    <div class="space-x-4">
+                        <a href="/" class="text-gray-600 hover:text-gray-900 font-medium" target="_blank">View Site</a>
+                        <a href="/admin/dashboard"
+                            class="text-gray-600 hover:text-gray-900 font-medium font-bold text-indigo-600">Posts</a>
+                        <a href="/admin/submissions" class="text-indigo-600 font-bold font-medium"><i
+                                class="fas fa-inbox mr-1"></i>Submissions</a>
+                        {% if user.is_admin %}
+                        <a href="/admin/users" class="text-gray-600 hover:text-gray-900 font-medium">Manage Users</a>
+                        {% endif %}
+                        <a href="/admin/profile" class="text-gray-600 hover:text-gray-900 font-medium">My Profile</a>
+                        <a href="/admin/logout" class="text-red-600 hover:text-red-900 font-medium">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h1 class="text-2xl font-bold text-gray-900">User Submissions</h1>
+            <p class="text-sm text-gray-500 mt-1">Manage inquiries and question suggestions from your users.</p>
+        </div>
+
+        <div class="border-b border-gray-200 mb-6">
+            <nav class="-mb-px flex space-x-8">
+                <button onclick="showTab('contact-tab')"
+                    class="tab-btn border-b-2 py-4 px-1 text-sm font-medium border-indigo-500 text-indigo-600">
+                    Contact Inquiries ({{ contact_submissions|length }})
+                </button>
+                <button onclick="showTab('question-tab')"
+                    class="tab-btn border-b-2 py-4 px-1 text-sm font-medium border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    Question Suggestions ({{ question_submissions|length }})
+                </button>
+            </nav>
+        </div>
+
+        <!-- Contact Inquiries -->
+        <div id="contact-tab" class="tab-content">
+            <div class="bg-white shadow overflow-hidden rounded-md border border-gray-200">
+                <ul role="list" class="divide-y divide-gray-200">
+                    {% for sub in contact_submissions %}
+                    <li class="px-6 py-5 hover:bg-gray-50 transition-colors">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">{{ sub.subject }}</h3>
+                                <p class="text-sm text-indigo-600 font-medium">From: {{ sub.name }} ({{ sub.email }})
+                                </p>
+                            </div>
+                            <span class="text-xs text-gray-400">
+                                <i class="far fa-calendar-alt mr-1"></i> {{ sub.created_at | format_date }}
+                            </span>
+                        </div>
+                        <div
+                            class="mt-3 bg-gray-50 rounded-lg p-4 text-gray-700 text-sm whitespace-pre-wrap border border-gray-100 italic">
+                            {{ sub.message }}
+                        </div>
+                    </li>
+                    {% else %}
+                    <li class="px-6 py-12 text-center text-gray-500 bg-white">
+                        <i class="fas fa-inbox text-4xl mb-4 text-gray-200 block"></i>
+                        No contact inquiries yet.
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Question Suggestions -->
+        <div id="question-tab" class="tab-content hidden">
+            <div class="bg-white shadow overflow-hidden rounded-md border border-gray-200">
+                <ul role="list" class="divide-y divide-gray-200">
+                    {% for q in question_submissions %}
+                    <li class="px-6 py-5 hover:bg-gray-50 transition-colors">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-900">{{ q.title }}</h3>
+                                <p class="text-sm text-indigo-600 font-medium">Suggested by: {{ q.name }} ({{ q.email
+                                    }})</p>
+                            </div>
+                            <span class="text-xs text-gray-400">
+                                <i class="far fa-calendar-alt mr-1"></i> {{ q.created_at | format_date }}
+                            </span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Description
+                                </h4>
+                                <div class="p-3 bg-blue-50 text-blue-800 rounded-md text-sm">{{ q.description }}</div>
+                            </div>
+
+                            {% if q.expected_sql %}
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Expected SQL
+                                </h4>
+                                <pre
+                                    class="p-3 bg-gray-800 text-green-400 rounded-md text-sm overflow-x-auto font-mono"><code>{{ q.expected_sql }}</code></pre>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </li>
+                    {% else %}
+                    <li class="px-6 py-12 text-center text-gray-500 bg-white">
+                        <i class="fas fa-lightbulb text-4xl mb-4 text-gray-200 block"></i>
+                        No question suggestions yet. Share the link with users!
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

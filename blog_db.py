@@ -22,18 +22,18 @@ HC_DBNAME = "postgres"
 def use_postgres():
     # Force Postgres if USE_SUPABASE is set to True, or if host/user are present (likely production)
     use_sb = os.getenv("USE_SUPABASE", "False").lower() == "true"
-    has_env = bool(os.getenv("host") or os.getenv("DB_HOST") or os.getenv("POSTGRES_HOST"))
+    has_env = bool(os.getenv("DB_HOST") or os.getenv("POSTGRES_HOST"))
     has_hc = bool(HC_HOST and HC_USER)
     return use_sb or has_env or has_hc
 
 def get_db_connection():
     if use_postgres():
         # Try different environment variable names (some platforms use prefixes)
-        host = os.getenv("host") or os.getenv("DB_HOST") or os.getenv("POSTGRES_HOST") or HC_HOST
-        user = os.getenv("user") or os.getenv("DB_USER") or os.getenv("POSTGRES_USER") or HC_USER
-        password = os.getenv("password") or os.getenv("DB_PASSWORD") or os.getenv("POSTGRES_PASSWORD") or HC_PASSWORD
-        port = os.getenv("port") or os.getenv("DB_PORT") or os.getenv("POSTGRES_PORT") or HC_PORT
-        dbname = os.getenv("dbname") or os.getenv("DB_NAME") or os.getenv("POSTGRES_DB") or HC_DBNAME
+        host = os.getenv("DB_HOST") or os.getenv("POSTGRES_HOST") or HC_HOST
+        user = os.getenv("DB_USER") or os.getenv("POSTGRES_USER") or HC_USER
+        password = os.getenv("DB_PASSWORD") or os.getenv("POSTGRES_PASSWORD") or HC_PASSWORD
+        port = os.getenv("DB_PORT") or os.getenv("POSTGRES_PORT") or HC_PORT
+        dbname = os.getenv("DB_NAME") or os.getenv("POSTGRES_DB") or HC_DBNAME
 
         if not all([host, user, password, dbname]):
             error_msg = f"Missing Postgres configuration (host={host}, user={user}, password={'***' if password else None}, dbname={dbname})"
@@ -189,6 +189,31 @@ def init_db_sqlite():
         except sqlite3.OperationalError:
              pass
 
+    # Create Contact Submissions Table
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS contact_submissions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            message TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
+    # Create Question Submissions Table
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS question_submissions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL,
+            expected_sql TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
     # Create Default Admin if no users
     user = conn.execute('SELECT * FROM users LIMIT 1').fetchone()
     if not user:
@@ -264,6 +289,32 @@ def init_db_postgres():
             conn.rollback()
         except Exception:
             conn.rollback()
+
+        # Contact Submissions
+        cur.execute('''
+            CREATE TABLE IF NOT EXISTS contact_submissions (
+                id SERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                message TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        # Question Submissions
+        cur.execute('''
+            CREATE TABLE IF NOT EXISTS question_submissions (
+                id SERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL,
+                expected_sql TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        conn.commit()
 
         # Create Default Admin
         cur.execute('SELECT * FROM users LIMIT 1')
@@ -370,3 +421,21 @@ def update_post(post_id, title, slug, content, published):
 def delete_post(post_id):
     sql = 'DELETE FROM posts WHERE id = ?'
     return query_db(sql, (post_id,), commit=True)
+
+# --- Submissions ---
+
+def create_contact_submission(name, email, subject, message):
+    sql = 'INSERT INTO contact_submissions (name, email, subject, message) VALUES (?, ?, ?, ?)'
+    return query_db(sql, (name, email, subject, message), commit=True)
+
+def get_all_contact_submissions():
+    sql = 'SELECT * FROM contact_submissions ORDER BY created_at DESC'
+    return query_db(sql)
+
+def create_question_submission(name, email, title, description, expected_sql):
+    sql = 'INSERT INTO question_submissions (name, email, title, description, expected_sql) VALUES (?, ?, ?, ?, ?)'
+    return query_db(sql, (name, email, title, description, expected_sql), commit=True)
+
+def get_all_question_submissions():
+    sql = 'SELECT * FROM question_submissions ORDER BY created_at DESC'
+    return query_db(sql)

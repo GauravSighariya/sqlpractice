@@ -315,7 +315,7 @@ QUESTION_SETS = {
                 "id": 33,
                 "title": "All Doctors (Left)",
                 "difficulty": "Easy",
-                "description": "List all doctors and their admissions. Keep doctors with no admissions.",
+                "description": "Show the last_name of all doctors and their admission_id. Keep doctors with no admissions.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT d.last_name, a.admission_id FROM doctors d LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id;",
                 "topic": "Left Join"
@@ -324,7 +324,7 @@ QUESTION_SETS = {
                 "id": 34,
                 "title": "Provinces / Patients (Left)",
                 "difficulty": "Easy",
-                "description": "List all province names and the patients in them. Keep provinces with no patients.",
+                "description": "Show the province_name of all provinces and their patients' first_name. Keep provinces with no patients.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n.province_name, p.first_name FROM province_names n LEFT JOIN patients p ON n.province_id = p.province_id;",
                 "topic": "Left Join"
@@ -351,7 +351,7 @@ QUESTION_SETS = {
                 "id": 37,
                 "title": "Patients / Admissions (Left)",
                 "difficulty": "Medium",
-                "description": "List all patients and their admissions. Keep patients with no admissions.",
+                "description": "Show the first_name of all patients and their admission_id. Keep patients with no admissions.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p.first_name, a.admission_id FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id;",
                 "topic": "Left Join"
@@ -378,7 +378,7 @@ QUESTION_SETS = {
                 "id": 40,
                 "title": "Patient diagnosis list",
                 "difficulty": "Hard",
-                "description": "Show patient name and diagnosis. If valid, show diagnosis, else 'Healthy'.",
+                "description": "Show the patient's first_name and their diagnosis. If valid, show diagnosis, else 'Healthy'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p.first_name, COALESCE(a.diagnosis, 'Healthy') FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id;",
                 "topic": "Left Join"
@@ -390,7 +390,7 @@ QUESTION_SETS = {
                 "id": 42,
                 "title": "Admissions / Patients (Right)",
                 "difficulty": "Easy",
-                "description": "List all patients and admission IDs (Simulate Right Join: Patients LEFT JOIN Admissions).",
+                "description": "Show the first_name of all patients and their admission_id (Simulate Right Join: Patients LEFT JOIN Admissions).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p.first_name, a.admission_id FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id;",
                 "topic": "Right Join (Simulated)"
@@ -399,7 +399,7 @@ QUESTION_SETS = {
                 "id": 43,
                 "title": "Provinces / Patients (Right)",
                 "difficulty": "Easy",
-                "description": "Show all provinces and any patients (Province Left Join Patients).",
+                "description": "Show the province_name of all provinces and any patients' first_name (Province Left Join Patients).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n.province_name, p.first_name FROM province_names n LEFT JOIN patients p ON n.province_id = p.province_id;",
                 "topic": "Right Join (Simulated)"
@@ -426,7 +426,7 @@ QUESTION_SETS = {
                 "id": 46,
                 "title": "Admissions / Doctors (Right)",
                 "difficulty": "Medium",
-                "description": "List all doctors and their admissions (Simulate Right Join using Left Join starting with doctors).",
+                "description": "Show the last_name of all doctors and their admission_id (Simulate Right Join using Left Join starting with doctors).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT d.last_name, a.admission_id FROM doctors d LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id;",
                 "topic": "Right Join (Simulated)"

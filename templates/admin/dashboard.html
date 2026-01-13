@@ -22,6 +22,9 @@
                     <span class="text-gray-600 mr-4 text-sm hidden sm:inline">Welcome, <b>{{ user.username }}</b></span>
                     <div class="space-x-4">
                         <a href="/" class="text-gray-600 hover:text-gray-900 font-medium" target="_blank">View Site</a>
+                        <a href="/admin/submissions"
+                            class="text-gray-600 hover:text-gray-900 font-medium font-bold text-indigo-600"><i
+                                class="fas fa-inbox mr-1"></i>Submissions</a>
                         {% if user.is_admin %}
                         <a href="/admin/users" class="text-gray-600 hover:text-gray-900 font-medium">Manage Users</a>
                         {% endif %}
