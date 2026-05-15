@@ -275,20 +275,20 @@ def normalize_sql(sql: str) -> str:
 
 @app.get("/practice", response_class=HTMLResponse)
 async def home_page(request: Request):
-    return templates.TemplateResponse("home.html", {
+    return templates.TemplateResponse(request, "home.html", {
         "request": request,
         "question_sets": QUESTION_SETS
     })
 
 @app.get("/about", response_class=HTMLResponse)
 async def about_page(request: Request):
-    return templates.TemplateResponse("about.html", {
+    return templates.TemplateResponse(request, "about.html", {
         "request": request
     })
 
 @app.get("/privacy", response_class=HTMLResponse)
 async def privacy_page(request: Request):
-    return templates.TemplateResponse("privacy.html", {
+    return templates.TemplateResponse(request, "privacy.html", {
         "request": request
     })
 
@@ -445,7 +445,7 @@ async def get_schema_details(request: Request, name: str):
         schema_sql = load_schema(name)
         db_schema = get_db_schema(name, schema_sql)
         # Return just the schema list part
-        return templates.TemplateResponse("schema_list.html", {
+        return templates.TemplateResponse(request, "schema_list.html", {
             "request": request,
             "db_schema": db_schema
         })
@@ -472,7 +472,7 @@ async def editor(request: Request, set: str = "practice"):
     db_schema = get_db_schema(default_schema, schema_sql)
     available_schemas = get_available_schemas()
 
-    return templates.TemplateResponse("index.html", {
+    return templates.TemplateResponse(request, "index.html", {
         "request": request,
         "questions": questions,
         "grouped_questions": grouped_questions,
@@ -609,13 +609,13 @@ async def admin_redirect():
 
 @app.get("/admin/login", response_class=HTMLResponse)
 async def admin_login_page(request: Request):
-    return templates.TemplateResponse("admin/login.html", {"request": request})
+    return templates.TemplateResponse(request, "admin/login.html", {"request": request})
 
 @app.post("/admin/login", response_class=HTMLResponse)
 async def admin_login(request: Request, username: str = Form(...), password: str = Form(...)):
     user = blog_db.get_user_by_username(username)
     if not user or not blog_db.verify_password(password, user['password_hash']):
-        return templates.TemplateResponse("admin/login.html", {"request": request, "error": "Invalid username or password"})
+        return templates.TemplateResponse(request, "admin/login.html", {"request": request, "error": "Invalid username or password"})
     
     response = RedirectResponse(url="/admin/dashboard", status_code=status.HTTP_303_SEE_OTHER)
     # Simple insecurity: Storing username in cookie. In prod, use signed sessions or JWT.
@@ -637,7 +637,7 @@ async def admin_profile(request: Request):
     except HTTPException:
         return RedirectResponse(url="/admin/login")
         
-    return templates.TemplateResponse("admin/profile.html", {"request": request, "user": user})
+    return templates.TemplateResponse(request, "admin/profile.html", {"request": request, "user": user})
 
 @app.post("/admin/profile")
 async def update_profile(
@@ -657,7 +657,7 @@ async def update_profile(
     # Reload user to get updated fields
     updated_user = blog_db.get_user_by_username(user['username'])
     
-    return templates.TemplateResponse("admin/profile.html", {
+    return templates.TemplateResponse(request, "admin/profile.html", {
         "request": request, 
         "user": updated_user, 
         "success": "Profile updated successfully" if success else None,
@@ -672,7 +672,7 @@ async def admin_dashboard(request: Request):
         return RedirectResponse(url="/admin/login")
         
     posts = blog_db.get_all_posts(published_only=False)
-    return templates.TemplateResponse("admin/dashboard.html", {"request": request, "posts": posts, "user": user})
+    return templates.TemplateResponse(request, "admin/dashboard.html", {"request": request, "posts": posts, "user": user})
 
 @app.get("/admin/users", response_class=HTMLResponse)
 async def admin_users(request: Request):
@@ -682,7 +682,7 @@ async def admin_users(request: Request):
         return RedirectResponse(url="/admin/login")
     
     users = blog_db.get_all_users()
-    return templates.TemplateResponse("admin/users.html", {
+    return templates.TemplateResponse(request, "admin/users.html", {
         "request": request, 
         "users": users, 
         "current_user": user,
@@ -706,7 +706,7 @@ async def create_new_user(request: Request, username: str = Form(...), password:
     else:
         # Error (likely duplicate)
         users = blog_db.get_all_users()
-        return templates.TemplateResponse("admin/users.html", {
+        return templates.TemplateResponse(request, "admin/users.html", {
             "request": request, 
             "users": users, 
             "current_user": current_user, 
@@ -720,7 +720,7 @@ async def new_post_page(request: Request):
         user = get_current_user(request)
     except HTTPException:
         return RedirectResponse(url="/admin/login")
-    return templates.TemplateResponse("admin/edit_post.html", {"request": request, "post": None, "user": user})
+    return templates.TemplateResponse(request, "admin/edit_post.html", {"request": request, "post": None, "user": user})
 
 @app.post("/admin/post/new")
 async def create_post(request: Request, title: str = Form(...), slug: str = Form(...), content: str = Form(...), published: bool = Form(False)):
@@ -733,7 +733,7 @@ async def create_post(request: Request, title: str = Form(...), slug: str = Form
     if success:
         return RedirectResponse(url="/admin/dashboard", status_code=status.HTTP_303_SEE_OTHER)
     else:
-        return templates.TemplateResponse("admin/edit_post.html", {
+        return templates.TemplateResponse(request, "admin/edit_post.html", {
             "request": request, 
             "post": {"title": title, "slug": slug, "content": content, "published": published},
             "user": user,
@@ -751,7 +751,7 @@ async def edit_post_page(request: Request, post_id: int):
     if not post:
         return HTMLResponse("Post not found", status_code=404)
         
-    return templates.TemplateResponse("admin/edit_post.html", {"request": request, "post": post, "user": user})
+    return templates.TemplateResponse(request, "admin/edit_post.html", {"request": request, "post": post, "user": user})
 
 @app.post("/admin/post/{post_id}/edit")
 async def update_post(request: Request, post_id: int, title: str = Form(...), slug: str = Form(...), content: str = Form(...), published: bool = Form(False)):
@@ -764,7 +764,7 @@ async def update_post(request: Request, post_id: int, title: str = Form(...), sl
     if success:
         return RedirectResponse(url="/admin/dashboard", status_code=status.HTTP_303_SEE_OTHER)
     else:
-        return templates.TemplateResponse("admin/edit_post.html", {
+        return templates.TemplateResponse(request, "admin/edit_post.html", {
             "request": request, 
             "post": {"id": post_id, "title": title, "slug": slug, "content": content, "published": published},
             "user": user,
@@ -850,7 +850,7 @@ async def upload_image(request: Request, file: UploadFile = File(...)):
 @app.get("/blog", response_class=HTMLResponse)
 async def blog_list(request: Request):
     posts = blog_db.get_all_posts(published_only=True)
-    return templates.TemplateResponse("blog_list.html", {"request": request, "posts": posts})
+    return templates.TemplateResponse(request, "blog_list.html", {"request": request, "posts": posts})
 
 @app.get("/blog/{slug}", response_class=HTMLResponse)
 async def blog_post(request: Request, slug: str):
@@ -870,7 +870,7 @@ async def blog_post(request: Request, slug: str):
     all_posts = blog_db.get_all_posts(published_only=True)
     recent_posts = [p for p in all_posts if p['id'] != post['id']][:3]
 
-    return templates.TemplateResponse("blog_post.html", {
+    return templates.TemplateResponse(request, "blog_post.html", {
         "request": request, 
         "post": post,
         "recent_posts": recent_posts
@@ -878,7 +878,7 @@ async def blog_post(request: Request, slug: str):
 
 @app.get("/contact", response_class=HTMLResponse)
 async def contact_page(request: Request):
-    return templates.TemplateResponse("contact.html", {"request": request})
+    return templates.TemplateResponse(request, "contact.html", {"request": request})
 
 @app.post("/contact", response_class=HTMLResponse)
 async def handle_contact(
@@ -892,14 +892,14 @@ async def handle_contact(
     # 1. Bot Protection (Honeypot)
     if website_url:
         print(f"Bot detected in contact form: {email}")
-        return templates.TemplateResponse("contact.html", {
+        return templates.TemplateResponse(request, "contact.html", {
             "request": request,
             "success": "Your message has been sent successfully!" # Fake success for bots
         })
 
     # 2. Length Validation
     if len(name) > 100 or len(email) > 100 or len(subject) > 200 or len(message) > 5000:
-        return templates.TemplateResponse("contact.html", {
+        return templates.TemplateResponse(request, "contact.html", {
             "request": request,
             "error": "Input length exceeded. Please keep your message concise."
         })
@@ -911,7 +911,7 @@ async def handle_contact(
         last_time = SUBMISSION_CACHE[content_id]
         if now - last_time < 60: # 1 minute window
             print(f"Blocked duplicate contact submission from {email}")
-            return templates.TemplateResponse("contact.html", {
+            return templates.TemplateResponse(request, "contact.html", {
                 "request": request,
                 "success": "Your message has been sent successfully!" 
             })
@@ -924,14 +924,14 @@ async def handle_contact(
     await send_email(f"Contact Form: {subject}", body, reply_to=email)
     
     success_msg = "Your message has been sent successfully!" if db_success else "There was an error saving your message. Please try again later."
-    return templates.TemplateResponse("contact.html", {
+    return templates.TemplateResponse(request, "contact.html", {
         "request": request,
         "success": success_msg
     })
 
 @app.get("/question_form", response_class=HTMLResponse)
 async def question_form_page(request: Request):
-    return templates.TemplateResponse("question_form.html", {"request": request})
+    return templates.TemplateResponse(request, "question_form.html", {"request": request})
 
 @app.post("/question_form", response_class=HTMLResponse)
 async def handle_question_form(
@@ -946,14 +946,14 @@ async def handle_question_form(
     # 1. Bot Protection (Honeypot)
     if website_url:
         print(f"Bot detected in question form: {email}")
-        return templates.TemplateResponse("question_form.html", {
+        return templates.TemplateResponse(request, "question_form.html", {
             "request": request,
             "success": "Thank you for the submission!" # Fake success
         })
 
     # 2. Length Validation
     if len(name) > 100 or len(email) > 100 or len(title) > 200 or len(description) > 5000 or (expected_sql and len(expected_sql) > 5000):
-        return templates.TemplateResponse("question_form.html", {
+        return templates.TemplateResponse(request, "question_form.html", {
             "request": request,
             "error": "Input length exceeded. Please keep your question concise."
         })
@@ -965,7 +965,7 @@ async def handle_question_form(
         last_time = SUBMISSION_CACHE[content_id]
         if now - last_time < 60:
             print(f"Blocked duplicate question submission from {email}")
-            return templates.TemplateResponse("question_form.html", {
+            return templates.TemplateResponse(request, "question_form.html", {
                 "request": request,
                 "success": "Thank you for the submission!" 
             })
@@ -978,7 +978,7 @@ async def handle_question_form(
     await send_email(f"New Question Submission: {title}", body, reply_to=email)
     
     success_msg = "Thank you for the submission! We will review it shortly." if db_success else "There was an error saving your submission. Please try again."
-    return templates.TemplateResponse("question_form.html", {
+    return templates.TemplateResponse(request, "question_form.html", {
         "request": request,
         "success": success_msg
     })
@@ -993,7 +993,7 @@ async def admin_submissions(request: Request):
     contact_submissions = blog_db.get_all_contact_submissions()
     question_submissions = blog_db.get_all_question_submissions()
     
-    return templates.TemplateResponse("admin/submissions.html", {
+    return templates.TemplateResponse(request, "admin/submissions.html", {
         "request": request, 
         "user": user,
         "contact_submissions": contact_submissions,
