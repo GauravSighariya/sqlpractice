@@ -9,24 +9,44 @@
     <link href="/static/css/styles.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.sqlpractice.in/"
+      },{
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Contact Us",
+        "item": "https://www.sqlpractice.in/contact"
+      }]
+    }
+    </script>
 </head>
 
 <body class="bg-gray-50 text-gray-900 min-h-screen font-sans flex flex-col">
 
     <!-- Header -->
-    <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm shrink-0">
-        <a href="/practice" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
-            <div class="h-9 w-9 rounded-lg bg-primary-600 text-white flex items-center justify-center shadow-sm">
-                <i class="fas fa-database text-lg"></i>
-            </div>
-            <h1 class="font-bold text-xl tracking-tight text-gray-800">SQL Practice Online</h1>
-        </a>
-        <nav class="flex items-center gap-6">
-            <a href="/practice"
-                class="text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors">Home</a>
-            <a href="/about"
-                class="text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors">About</a>
+    <header class="bg-white border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between px-6 py-4 sm:h-16 sm:py-0 gap-4 sm:gap-0 shadow-sm">
+        <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
+            <a href="/practice" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                <div class="h-9 w-9 rounded-lg bg-primary-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fas fa-database text-lg"></i>
+                </div>
+                <h1 class="font-bold text-xl tracking-tight text-gray-800">SQL Practice <span class="hidden sm:inline">Online</span></h1>
+            </a>
+        </div>
+        <nav class="flex items-center justify-center" style="flex-wrap: wrap; gap: 0.75rem;">
+            <a href="/practice" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Home</a>
+            <a href="/about" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">About</a>
+            <a href="/blog" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Blog</a>
             <a href="/contact" class="text-sm font-medium text-primary-600">Contact</a>
+            <a href="/privacy" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Privacy</a>
+            <a href="/" class="px-3 py-1.5 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 transition-colors shadow-sm ml-1">Practice</a>
         </nav>
     </header>
 
@@ -104,6 +124,7 @@
                 <a href="/practice" class="hover:text-gray-900 transition-colors">Home</a>
                 <a href="/about" class="hover:text-gray-900 transition-colors">About</a>
                 <a href="/contact" class="hover:text-gray-900 transition-colors text-gray-900 font-medium">Contact</a>
+                <a href="/privacy" class="hover:text-gray-900 transition-colors">Privacy</a>
             </div>
         </div>
     </footer>

@@ -286,6 +286,12 @@ async def about_page(request: Request):
         "request": request
     })
 
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy_page(request: Request):
+    return templates.TemplateResponse("privacy.html", {
+        "request": request
+    })
+
 @app.get("/sitemap.xml", response_class=HTMLResponse)
 async def sitemap():
     base_url = "https://www.sqlpractice.in"
@@ -860,7 +866,15 @@ async def blog_post(request: Request, slug: str):
         except HTTPException:
              return HTMLResponse("Post not found", status_code=404)
 
-    return templates.TemplateResponse("blog_post.html", {"request": request, "post": post})
+    # Get recent posts for "Read Next" section
+    all_posts = blog_db.get_all_posts(published_only=True)
+    recent_posts = [p for p in all_posts if p['id'] != post['id']][:3]
+
+    return templates.TemplateResponse("blog_post.html", {
+        "request": request, 
+        "post": post,
+        "recent_posts": recent_posts
+    })
 
 @app.get("/contact", response_class=HTMLResponse)
 async def contact_page(request: Request):

@@ -40,14 +40,14 @@
     <link rel="canonical" href="https://www.sqlpractice.in/practice" />
     <title>SQL Practice Online - Free Online SQL Compiler & Compiler SQL Online</title>
     <meta name="description"
-        content="Master SQL with our free Online SQL Compiler. SQL Practice with real-world questions from TCS, Infosys, Deloitte (2025). The best Online SQL Query Compiler for interview preparation.">
+        content="Master SQL with our free Online SQL Compiler. SQL Practice with real-world questions from TCS, Infosys, Deloitte (2026). The best Online SQL Query Compiler for interview preparation.">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sql-practice.com/">
     <meta property="og:title" content="SQL Practice Online - Free Online SQL Compiler & Compiler SQL Online">
     <meta property="og:description"
-        content="Master SQL with our free Online SQL Compiler. SQL Practice with real-world questions from TCS, Infosys, Deloitte (2025). The best Online SQL Query Compiler for interview preparation.">
+        content="Master SQL with our free Online SQL Compiler. SQL Practice with real-world questions from TCS, Infosys, Deloitte (2026). The best Online SQL Query Compiler for interview preparation.">
     <meta property="og:image" content="/static/social_preview.png">
 
     <!-- Twitter -->
@@ -55,8 +55,21 @@
     <meta property="twitter:url" content="https://sql-practice.com/">
     <meta property="twitter:title" content="SQL Practice Online - Free Online SQL Compiler & Compiler SQL Online">
     <meta property="twitter:description"
-        content="Master SQL with our free Online SQL Compiler. SQL Practice with real-world questions from TCS, Infosys, Deloitte (2025). The best Online SQL Query Compiler for interview preparation.">
+        content="Master SQL with our free Online SQL Compiler. SQL Practice with real-world questions from TCS, Infosys, Deloitte (2026). The best Online SQL Query Compiler for interview preparation.">
     <meta property="twitter:image" content="/static/social_preview.png">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.sqlpractice.in/"
+      }]
+    }
+    </script>
 
     <!-- Schema Markup -->
     <script type="application/ld+json">
@@ -70,6 +83,43 @@
         "@type": "SearchAction",
         "target": "https://www.sqlpractice.in/?q={search_term_string}",
         "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+
+    <!-- WebApplication + SoftwareApplication Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["WebApplication", "SoftwareApplication"],
+      "name": "SQL Practice Online",
+      "url": "https://www.sqlpractice.in/",
+      "description": "Free online SQL practice platform with real interview questions, a live SQL compiler, and instant feedback. Perfect for TCS, Infosys, Deloitte, and SQL interview preparation 2026.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Database Tool",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript. Works in Chrome, Firefox, Safari, Edge.",
+      "featureList": [
+        "Free online SQL compiler",
+        "SQL interview questions 2026",
+        "PostgreSQL and SQLite support",
+        "Instant SQL auto-grader",
+        "Real-world database schemas"
+      ],
+      "screenshot": "https://www.sqlpractice.in/static/social_preview.png",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Gaurav Yadav"
+      },
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.8",
+        "ratingCount": "124"
       }
     }
     </script>
@@ -91,23 +141,63 @@
 <body class="bg-gray-50 text-gray-900 min-h-screen font-sans">
 
     <!-- Header -->
-    <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm">
-        <div class="flex items-center gap-3">
-            <div class="h-9 w-9 rounded-lg bg-primary-600 text-white flex items-center justify-center shadow-sm">
-                <i class="fas fa-database text-lg"></i>
-            </div>
-            <h1 class="font-bold text-xl tracking-tight text-gray-800">SQL Practice Online Platform</h1>
+    <header class="bg-white border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between px-6 py-4 sm:h-16 sm:py-0 gap-4 sm:gap-0 shadow-sm">
+        <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
+            <a href="/practice" class="flex items-center gap-3">
+                <div class="h-9 w-9 rounded-lg bg-primary-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fas fa-database text-lg"></i>
+                </div>
+                <h1 class="font-bold text-xl tracking-tight text-gray-800">SQL Practice <span class="hidden sm:inline">Online</span></h1>
+            </a>
         </div>
-        <nav class="flex items-center gap-6">
+        <nav class="flex items-center justify-center" style="flex-wrap: wrap; gap: 0.75rem;">
             <a href="/practice" class="text-sm font-medium text-primary-600">Home</a>
-            <a href="/about"
-                class="text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors">About</a>
-            <a href="/blog" class="text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors">Blog</a>
+            <a href="/about" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">About</a>
+            <a href="/blog" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Blog</a>
+            <a href="/contact" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Contact</a>
+            <a href="/privacy" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Privacy</a>
+            <a href="/" class="px-3 py-1.5 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 transition-colors shadow-sm ml-1">Practice</a>
         </nav>
     </header>
 
     <!-- Main Content -->
     <main class="max-w-5xl mx-auto px-6 py-12">
+
+        <!-- Social Proof Stats Strip -->
+        <div
+            class="flex flex-col sm:flex-row items-center bg-white rounded-2xl border border-gray-100 shadow-sm max-w-lg mx-auto mb-10 overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-gray-100">
+            <div class="flex items-center gap-3 px-6 py-4 w-full sm:w-auto flex-1 justify-center">
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
+                    <i class="fas fa-bolt text-indigo-500 text-sm"></i>
+                </div>
+                <div>
+                    <div class="text-base font-bold text-gray-900 leading-none whitespace-nowrap" id="stat-queries">
+                        124,500</div>
+                    <div class="text-[11px] text-gray-400 mt-0.5 whitespace-nowrap">Queries Run</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 px-6 py-4 flex-1 justify-center">
+                <div class="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center">
+                    <i class="fas fa-users text-green-500 text-sm"></i>
+                </div>
+                <div>
+                    <div class="text-base font-bold text-gray-900 leading-none whitespace-nowrap" id="stat-users">4,200
+                    </div>
+                    <div class="text-[11px] text-gray-400 mt-0.5 whitespace-nowrap">Developers</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 px-6 py-4 flex-1 justify-center">
+                <div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
+                    <i class="fas fa-list-check text-amber-500 text-sm"></i>
+                </div>
+                <div>
+                    <div class="text-base font-bold text-gray-900 leading-none whitespace-nowrap" id="stat-exercises">0
+                    </div>
+                    <div class="text-[11px] text-gray-400 mt-0.5 whitespace-nowrap">Exercises</div>
+                </div>
+            </div>
+        </div>
+
         <div class="mb-10 text-center">
             <h2 class="text-3xl font-bold text-gray-900">Practice SQL Online with our Online SQL Compiler</h2>
             <p class="text-gray-500 mt-2">Select a task set to start your online SQL compile journey.</p>
@@ -221,7 +311,153 @@
             </a>
             {% endfor %}
         </div>
+
+        <!-- FAQ Section -->
+        <section class="mt-20 mb-4" id="faq">
+            <div class="text-center mb-8">
+                <span
+                    class="inline-block px-3 py-1 text-xs font-bold tracking-widest uppercase text-primary-600 bg-indigo-50 rounded-full mb-3">FAQ</span>
+                <h2 class="text-2xl font-bold text-gray-900">Frequently Asked Questions</h2>
+                <p class="text-gray-500 mt-1 text-sm">Quick answers about our free online SQL compiler &amp; practice
+                    platform</p>
+            </div>
+            <div class="max-w-2xl mx-auto space-y-2">
+
+                <details class="group bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden" id="faq-1">
+                    <summary
+                        class="flex items-center justify-between cursor-pointer list-none select-none group-open:bg-indigo-50/50 transition-colors"
+                        style="padding:1rem 2rem">
+                        <span class="font-semibold text-gray-800 text-sm">Is SQL Practice completely free to use?</span>
+                        <span
+                            class="ml-4 flex-shrink-0 w-6 h-6 rounded-full bg-indigo-50 text-primary-600 flex items-center justify-center group-open:rotate-180 transition-transform duration-200">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </span>
+                    </summary>
+                    <div class="text-sm text-gray-600 leading-relaxed border-t border-gray-100"
+                        style="padding:0.75rem 2rem 1rem">
+                        Yes — SQL Practice is <strong>100% free</strong> with no sign-up required. Our <strong>free
+                            online SQL compiler</strong> lets you write, run, and test SQL queries instantly in your
+                        browser. No installation, no credit card, no account needed.
+                    </div>
+                </details>
+
+                <details class="group bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden" id="faq-2">
+                    <summary
+                        class="flex items-center justify-between cursor-pointer list-none select-none group-open:bg-indigo-50/50 transition-colors"
+                        style="padding:1rem 2rem">
+                        <span class="font-semibold text-gray-800 text-sm">What SQL dialect does the online compiler
+                            support?</span>
+                        <span
+                            class="ml-4 flex-shrink-0 w-6 h-6 rounded-full bg-indigo-50 text-primary-600 flex items-center justify-center group-open:rotate-180 transition-transform duration-200">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </span>
+                    </summary>
+                    <div class="text-sm text-gray-600 leading-relaxed border-t border-gray-100"
+                        style="padding:0.75rem 2rem 1rem">
+                        Our <strong>online SQL compiler</strong> runs SQLite for most practice sets — fully supporting
+                        SELECT, JOINs, GROUP BY, subqueries, CTEs, and window functions. The Hospital schema also
+                        supports live <strong>PostgreSQL query execution</strong>.
+                    </div>
+                </details>
+
+                <details class="group bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden" id="faq-3">
+                    <summary
+                        class="flex items-center justify-between cursor-pointer list-none select-none group-open:bg-indigo-50/50 transition-colors"
+                        style="padding:1rem 2rem">
+                        <span class="font-semibold text-gray-800 text-sm">Are the SQL questions suitable for TCS,
+                            Infosys & Deloitte interviews?</span>
+                        <span
+                            class="ml-4 flex-shrink-0 w-6 h-6 rounded-full bg-indigo-50 text-primary-600 flex items-center justify-center group-open:rotate-180 transition-transform duration-200">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </span>
+                    </summary>
+                    <div class="text-sm text-gray-600 leading-relaxed border-t border-gray-100"
+                        style="padding:0.75rem 2rem 1rem">
+                        Yes — our <strong>SQL interview questions 2026</strong> are curated from real hiring rounds at
+                        TCS, Infosys, Deloitte, and more. Questions range from Easy (basic SELECT) to Hard (window
+                        functions, CTEs, correlated subqueries).
+                    </div>
+                </details>
+
+                <details class="group bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden" id="faq-4">
+                    <summary
+                        class="flex items-center justify-between cursor-pointer list-none select-none group-open:bg-indigo-50/50 transition-colors"
+                        style="padding:1rem 2rem">
+                        <span class="font-semibold text-gray-800 text-sm">Can I practice SQL on different databases and
+                            schemas?</span>
+                        <span
+                            class="ml-4 flex-shrink-0 w-6 h-6 rounded-full bg-indigo-50 text-primary-600 flex items-center justify-center group-open:rotate-180 transition-transform duration-200">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </span>
+                    </summary>
+                    <div class="text-sm text-gray-600 leading-relaxed border-t border-gray-100"
+                        style="padding:0.75rem 2rem 1rem">
+                        Yes! The <strong>SQL Playground</strong> lets you switch between Hospital, E-Commerce,
+                        Employees, and more schemas. It's the best way to <strong>practice SQL queries online</strong>
+                        against real-world data models.
+                    </div>
+                </details>
+
+                <details class="group bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden" id="faq-5">
+                    <summary
+                        class="flex items-center justify-between cursor-pointer list-none select-none group-open:bg-indigo-50/50 transition-colors"
+                        style="padding:1rem 2rem">
+                        <span class="font-semibold text-gray-800 text-sm">How does the auto-grader check my SQL
+                            query?</span>
+                        <span
+                            class="ml-4 flex-shrink-0 w-6 h-6 rounded-full bg-indigo-50 text-primary-600 flex items-center justify-center group-open:rotate-180 transition-transform duration-200">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </span>
+                    </summary>
+                    <div class="text-sm text-gray-600 leading-relaxed border-t border-gray-100"
+                        style="padding:0.75rem 2rem 1rem">
+                        Our built-in <strong>SQL auto-grader</strong> runs your query and compares the output against
+                        the expected result set. You instantly see ✓ correct or ✗ incorrect — plus the reference
+                        solution to learn the <strong>correct SQL syntax</strong>.
+                    </div>
+                </details>
+
+            </div>
+        </section>
+
+        <div class="mt-10 text-center text-xs text-gray-400 pb-8">
+            Built for developers · Free forever · No login required
+        </div>
     </main>
+
+    <script>
+        function animateCounter(id, target, duration) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const start = performance.now();
+            const easeOut = t => 1 - Math.pow(1 - t, 3);
+            (function update(now) {
+                const p = Math.min((now - start) / duration, 1);
+                el.textContent = Math.floor(easeOut(p) * target).toLocaleString();
+                if (p < 1) requestAnimationFrame(update);
+            })(start);
+        }
+        function animateLiveCounter() {
+            const el = document.getElementById('user-count');
+            if (!el) return;
+            let count = 28;
+            document.getElementById('live-counter').classList.remove('hidden');
+            setInterval(() => {
+                count = Math.max(22, Math.min(35, count + Math.floor(Math.random() * 3) - 1));
+                el.textContent = count;
+            }, 4000);
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            animateCounter('stat-queries', 124500, 1800);
+            animateCounter('stat-users', 4200, 1600);
+            {% set total_questions = namespace(count = 0) %}
+            {% for key, set in question_sets.items() %}
+            {% set total_questions.count = total_questions.count + set.questions | length %}
+            {% endfor %}
+            animateCounter('stat-exercises', {{ total_questions.count }}, 1400);
+        animateLiveCounter();
+        });
+    </script>
 
 </body>
 

@@ -19,6 +19,23 @@
             }, 2000);
         });
     </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.sqlpractice.in/"
+      },{
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://www.sqlpractice.in/blog"
+      }]
+    }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://www.sqlpractice.in/blog" />
@@ -31,18 +48,22 @@
 </head>
 
 <body class="bg-gray-50 text-gray-900 font-sans">
-    <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm">
-        <div class="flex items-center gap-3">
-            <div class="h-9 w-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-                <i class="fas fa-database text-lg"></i>
-            </div>
-            <a href="/"
-                class="font-bold text-xl tracking-tight text-gray-800 hover:text-indigo-600 transition-colors">SQL
-                Practice Platform</a>
+    <header class="bg-white border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between px-6 py-4 sm:h-16 sm:py-0 gap-4 sm:gap-0 shadow-sm">
+        <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
+            <a href="/" class="flex items-center gap-3">
+                <div class="h-9 w-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fas fa-database text-lg"></i>
+                </div>
+                <h1 class="font-bold text-xl tracking-tight text-gray-800 hover:text-indigo-600 transition-colors">SQL Practice <span class="hidden sm:inline">Platform</span></h1>
+            </a>
         </div>
-        <nav>
-            <a href="/" class="text-gray-600 hover:text-indigo-600 font-medium mr-4">Practice</a>
-            <a href="/blog" class="text-indigo-600 font-semibold mr-4">Blog</a>
+        <nav class="flex items-center justify-center" style="flex-wrap: wrap; gap: 0.75rem;">
+            <a href="/practice" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Home</a>
+            <a href="/about" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">About</a>
+            <a href="/blog" class="text-sm font-medium text-indigo-600">Blog</a>
+            <a href="/contact" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Contact</a>
+            <a href="/privacy" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Privacy</a>
+            <a href="/" class="px-3 py-1.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm ml-1">Practice</a>
         </nav>
     </header>
 
@@ -94,8 +115,14 @@
     </main>
 
     <footer class="bg-white border-t border-gray-200 mt-20 py-10">
-        <div class="max-w-5xl mx-auto px-6 text-center text-gray-500">
+        <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
             <p>&copy; 2025 SQL Practice Platform. All rights reserved.</p>
+            <div class="flex gap-6">
+                <a href="/practice" class="hover:text-gray-900 transition-colors">Home</a>
+                <a href="/about" class="hover:text-gray-900 transition-colors">About</a>
+                <a href="/contact" class="hover:text-gray-900 transition-colors">Contact</a>
+                <a href="/privacy" class="hover:text-gray-900 transition-colors">Privacy</a>
+            </div>
         </div>
     </footer>
 </body>

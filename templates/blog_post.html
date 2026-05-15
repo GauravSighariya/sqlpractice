@@ -19,12 +19,84 @@
             }, 2000);
         });
     </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.sqlpractice.in/"
+      },{
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://www.sqlpractice.in/blog"
+      },{
+        "@type": "ListItem",
+        "position": 3,
+        "name": "{{ post.title }}",
+        "item": "https://www.sqlpractice.in/blog/{{ post.slug }}"
+      }]
+    }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://www.sqlpractice.in/blog/{{ post.slug }}" />
     <title>{{ post.title }} - SQL Practice Online Blog</title>
     <meta name="description"
         content="{{ post.title }} - Learn SQL with our Online SQL Compiler and practice SQL online.">
+
+    <!-- FAQPage Schema Markup -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is SQL Practice completely free to use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — SQL Practice is 100% free with no sign-up required. Our free online SQL compiler lets you write, run, and test SQL queries instantly in your browser. No installation, no credit card, no account needed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What SQL dialect does the online compiler support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Our online SQL compiler runs SQLite for most practice sets, supporting SELECT, JOINs, GROUP BY, subqueries, CTEs, and window functions. The Hospital schema also supports live PostgreSQL query execution."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are the SQL questions suitable for TCS, Infosys and Deloitte interviews?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — our SQL interview questions 2026 are curated from real hiring rounds at TCS, Infosys, Deloitte, and more. Questions range from Easy (basic SELECT) to Hard (window functions, CTEs, correlated subqueries)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I practice SQL on different databases and schemas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! The SQL Playground lets you switch between Hospital, E-Commerce, Employees, and more schemas to practice SQL queries online against real-world data models."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the auto-grader check my SQL query?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The built-in SQL auto-grader runs your query and compares the output against the expected result set. You instantly see a correct or incorrect verdict — plus the reference solution to learn the correct SQL syntax."
+          }
+        }
+      ]
+    }
+    </script>
 
     <link href="/static/css/styles.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
@@ -150,17 +222,27 @@
 </head>
 
 <body class="bg-gray-50 text-gray-900 font-sans">
-    <header
-        class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm sticky top-0 z-50">
-        <div class="flex items-center gap-3">
-            <a href="/blog" class="text-gray-500 hover:text-gray-900 transition-colors">
-                <i class="fas fa-arrow-left text-lg"></i>
-            </a>
-            <a href="/" class="font-bold text-xl tracking-tight text-gray-800 ml-2">SQL Practice Platform</a>
+    <header class="bg-white border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between px-6 py-4 sm:h-16 sm:py-0 gap-4 sm:gap-0 shadow-sm sticky top-0 z-50">
+        <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
+            <div class="flex items-center gap-3">
+                <a href="/blog" class="text-gray-500 hover:text-gray-900 transition-colors hidden sm:block mr-2">
+                    <i class="fas fa-arrow-left text-lg"></i>
+                </a>
+                <a href="/" class="flex items-center gap-3">
+                    <div class="h-9 w-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                        <i class="fas fa-database text-lg"></i>
+                    </div>
+                    <h1 class="font-bold text-xl tracking-tight text-gray-800 hover:text-indigo-600 transition-colors">SQL Practice <span class="hidden sm:inline">Platform</span></h1>
+                </a>
+            </div>
         </div>
-        <nav class="hidden sm:block">
-            <a href="/" class="text-gray-600 hover:text-indigo-600 font-medium mr-4">Practice</a>
-            <a href="/blog" class="text-indigo-600 font-semibold">Blog</a>
+        <nav class="flex items-center justify-center" style="flex-wrap: wrap; gap: 0.75rem;">
+            <a href="/practice" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Home</a>
+            <a href="/about" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">About</a>
+            <a href="/blog" class="text-sm font-medium text-indigo-600">Blog</a>
+            <a href="/contact" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Contact</a>
+            <a href="/privacy" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Privacy</a>
+            <a href="/" class="px-3 py-1.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm ml-1">Practice</a>
         </nav>
     </header>
 
@@ -236,11 +318,126 @@
                 {% endif %}
             </div>
         </article>
+
+        <!-- FAQ Section -->
+        <section style="max-width:720px;margin:3rem auto 0">
+            <h2 style="font-size:1.25rem;font-weight:700;color:#111827;margin-bottom:1rem">Frequently Asked Questions
+            </h2>
+            <div style="border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff">
+
+                <details style="border-bottom:1px solid #f3f4f6">
+                    <summary
+                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
+                        Is SQL Practice completely free to use?
+                        <span style="font-size:1rem;color:#6b7280">＋</span>
+                    </summary>
+                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">Yes —
+                        <strong>SQL Practice is 100% free</strong> with no sign-up required. Our free online SQL
+                        compiler lets you write, run, and test SQL queries instantly in your browser. No installation
+                        needed.
+                    </p>
+                </details>
+
+                <details style="border-bottom:1px solid #f3f4f6">
+                    <summary
+                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
+                        What SQL dialect does the online compiler support?
+                        <span style="font-size:1rem;color:#6b7280">＋</span>
+                    </summary>
+                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">Our
+                        <strong>online SQL compiler</strong> runs SQLite for most practice sets, supporting SELECT,
+                        JOINs, GROUP BY, subqueries, CTEs, and window functions. The Hospital schema also supports live
+                        <strong>PostgreSQL query execution</strong>.
+                    </p>
+                </details>
+
+                <details style="border-bottom:1px solid #f3f4f6">
+                    <summary
+                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
+                        Are the SQL questions suitable for TCS, Infosys and Deloitte interviews?
+                        <span style="font-size:1rem;color:#6b7280">＋</span>
+                    </summary>
+                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">Yes — our
+                        <strong>SQL interview questions 2026</strong> are curated from real hiring rounds at TCS,
+                        Infosys, Deloitte, and more. Questions range from Easy (basic SELECT) to Hard (window functions,
+                        CTEs, correlated subqueries).
+                    </p>
+                </details>
+
+                <details style="border-bottom:1px solid #f3f4f6">
+                    <summary
+                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
+                        Can I practice SQL on different databases and schemas?
+                        <span style="font-size:1rem;color:#6b7280">＋</span>
+                    </summary>
+                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">Yes! The
+                        <strong>SQL Playground</strong> lets you switch between Hospital, E-Commerce, Employees, and
+                        more schemas to practice SQL queries online against real-world data models.
+                    </p>
+                </details>
+
+                <details>
+                    <summary
+                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
+                        How does the auto-grader check my SQL query?
+                        <span style="font-size:1rem;color:#6b7280">＋</span>
+                    </summary>
+                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">The
+                        built-in <strong>SQL auto-grader</strong> runs your query and compares the output against the
+                        expected result set. You instantly see a correct or incorrect verdict — plus the reference
+                        solution to learn the correct SQL syntax.</p>
+                </details>
+
+            </div>
+        </section>
+
+        <!-- Related Posts Section -->
+        {% if recent_posts %}
+        <section style="margin-top: 4rem; border-top: 1px solid #f3f4f6; padding-top: 3rem;">
+            <h2 style="font-size: 1.5rem; font-weight: 700; color: #111827; margin-bottom: 2rem; text-align: center;">
+                Read Next</h2>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                {% for related in recent_posts %}
+                <a href="/blog/{{ related.slug }}"
+                    style="display: flex; flex-direction: column; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 0.75rem; overflow: hidden; text-decoration: none; transition: box-shadow 0.2s, border-color 0.2s; color: inherit;"
+                    onmouseover="this.style.boxShadow='0 4px 6px -1px rgba(0, 0, 0, 0.1)'; this.style.borderColor='#d1d5db';"
+                    onmouseout="this.style.boxShadow='none'; this.style.borderColor='#e5e7eb';">
+
+                    <div style="padding: 1.5rem; display: flex; flex-direction: column; height: 100%;">
+                        <div
+                            style="font-size: 0.75rem; color: #6b7280; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.375rem;">
+                            <i class="far fa-calendar-alt"></i> {{ related.created_at | format_date }}
+                        </div>
+
+                        <h3
+                            style="font-size: 1.125rem; font-weight: 700; color: #111827; margin: 0 0 0.75rem 0; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                            {{ related.title }}
+                        </h3>
+
+                        <p
+                            style="font-size: 0.875rem; color: #4b5563; margin: 0; line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
+                            {{ related.content | striptags | truncate(130) }}
+                        </p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
     </main>
 
     <footer class="bg-white border-t border-gray-200 mt-20 py-10">
-        <div class="max-w-5xl mx-auto px-6 text-center text-gray-500">
+        <div
+            class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
             <p>&copy; 2025 SQL Practice Platform. All rights reserved.</p>
+            <div class="flex gap-6">
+                <a href="/practice" class="hover:text-gray-900 transition-colors">Home</a>
+                <a href="/about" class="hover:text-gray-900 transition-colors">About</a>
+                <a href="/contact" class="hover:text-gray-900 transition-colors">Contact</a>
+                <a href="/privacy" class="hover:text-gray-900 transition-colors">Privacy</a>
+            </div>
         </div>
     </footer>
 </body>
