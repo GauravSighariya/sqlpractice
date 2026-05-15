@@ -29,6 +29,7 @@ def verify():
             print(f"  -> Success. Result has {len(rows)} rows and columns: {cols}")
         except Exception as e:
             print(f"  -> FAIL: {e}")
+            
 
 if __name__ == "__main__":
     verify()
