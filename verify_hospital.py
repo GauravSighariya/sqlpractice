@@ -40,6 +40,7 @@ def verify():
                 print(f"  -> FAIL: {e}")
                 print(f"     SQL: {q['expected_sql']}")
         print(f"Set {set_id}: {success_count} questions passed.")
+        
 
 if __name__ == "__main__":
     verify()
