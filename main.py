@@ -70,6 +70,10 @@ async def favicon():
 async def ads_txt():
     return FileResponse("static/ads.txt")
 
+@app.get("/robots.txt", include_in_schema=False)
+async def robots_txt():
+    return FileResponse("static/robots.txt")
+
 from datetime import datetime
 
 def format_date(value):
