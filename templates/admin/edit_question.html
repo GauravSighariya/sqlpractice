@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Microsoft Clarity -->
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "wsjo1v8r4e");
+    </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if question %}Edit Question #{{ question.id }}{% else %}New Question{% endif %} – Admin</title>
+  <link href="/static/css/styles.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <!-- Monaco Editor -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<!-- Nav -->
+<nav class="bg-white shadow-sm border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-14 items-center">
+      <div class="flex items-center gap-3 text-sm">
+        <a href="/admin/questions" class="text-gray-500 hover:text-gray-800 flex items-center gap-1.5">
+          <i class="fas fa-chevron-left text-xs"></i> Questions
+        </a>
+        <span class="text-gray-300">/</span>
+        <span class="font-semibold text-gray-800">
+          {% if question %}Edit #{{ question.id }}: {{ question.title }}{% else %}New Question{% endif %}
+        </span>
+      </div>
+      <a href="/admin/logout" class="text-red-500 hover:text-red-700 text-sm">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+
+  <form method="post" id="question-form" class="space-y-6">
+
+    <!-- Title + Difficulty + Topic row -->
+    <div class="bg-white shadow rounded-lg border border-gray-200 p-6">
+      <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-5">Basic Info</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Title -->
+        <div class="md:col-span-3">
+          <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Question Title <span class="text-red-500">*</span></label>
+          <input type="text" id="title" name="title" required
+                 value="{{ question.title if question else '' }}"
+                 placeholder="e.g. Select All Patients"
+                 class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+        </div>
+
+        <!-- Difficulty -->
+        <div>
+          <label for="difficulty" class="block text-sm font-medium text-gray-700 mb-1">Difficulty <span class="text-red-500">*</span></label>
+          <select id="difficulty" name="difficulty" required
+                  class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+            {% for d in ['Easy','Medium','Hard'] %}
+            <option value="{{ d }}" {% if question and question.difficulty == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Topic -->
+        <div>
+          <label for="topic" class="block text-sm font-medium text-gray-700 mb-1">Topic <span class="text-red-500">*</span></label>
+          <input type="text" id="topic" name="topic" required list="topic-suggestions"
+                 value="{{ question.topic if question else '' }}"
+                 placeholder="e.g. Basics & Filtering"
+                 class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+          <datalist id="topic-suggestions">
+            <option value="Basics &amp; Filtering">
+            <option value="Aggregation Mastery">
+            <option value="Inner Join Mastery">
+            <option value="Left Join">
+            <option value="Self Join">
+            <option value="Subqueries &amp; CTEs">
+            <option value="Window Functions">
+            <option value="General">
+          </datalist>
+        </div>
+
+        <!-- Company -->
+        <div>
+          <label for="company" class="block text-sm font-medium text-gray-700 mb-1">Company Tag <span class="text-gray-400 font-normal">(optional)</span></label>
+          <input type="text" id="company" name="company" list="company-suggestions"
+                 value="{{ question.company if question and question.company else '' }}"
+                 placeholder="e.g. TCS, Infosys"
+                 class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+          <datalist id="company-suggestions">
+            <option value="TCS"><option value="Infosys"><option value="Deloitte">
+            <option value="Wipro"><option value="Accenture"><option value="HCL">
+          </datalist>
+        </div>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="bg-white shadow rounded-lg border border-gray-200 p-6">
+      <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">Description <span class="text-red-500">*</span></h2>
+      <p class="text-xs text-gray-500 mb-3">Supports multiline. Use <code class="bg-gray-100 px-1 rounded">-</code> at line start for bullet points, <code class="bg-gray-100 px-1 rounded">Hint: ...</code> for hints.</p>
+      <textarea id="description" name="description" rows="5" required
+                placeholder="Describe what the student should do. Use multiple lines for complex questions."
+                class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none resize-y">{{ question.description if question else '' }}</textarea>
+    </div>
+
+    <!-- Schema + SQL Editors -->
+    <div class="bg-white shadow rounded-lg border border-gray-200 p-6">
+      <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-5">SQL Configuration</h2>
+
+      <!-- Schema selector -->
+      <div class="mb-5">
+        <label for="schema_file" class="block text-sm font-medium text-gray-700 mb-1">Database Schema <span class="text-red-500">*</span></label>
+        <select id="schema_file" name="schema_file" required
+                class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+          {% for s in available_schemas %}
+          <option value="{{ s }}" {% if question and question.schema_file == s %}selected{% elif not question and s == 'hospital.sql' %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Starter SQL -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Starter SQL <span class="text-gray-400 font-normal">(optional — shown in editor)</span></label>
+          <div id="starter-editor" style="height:200px;border:1px solid #d1d5db;border-radius:6px;overflow:hidden"></div>
+          <textarea id="starter_sql" name="starter_sql" class="hidden">{{ question.starter_sql if question and question.starter_sql else '-- Write your solution here\n' }}</textarea>
+        </div>
+
+        <!-- Expected SQL -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Expected SQL (Answer) <span class="text-red-500">*</span></label>
+          <div id="expected-editor" style="height:200px;border:1px solid #d1d5db;border-radius:6px;overflow:hidden"></div>
+          <textarea id="expected_sql" name="expected_sql" class="hidden" required>{{ question.expected_sql if question else '' }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active toggle + Submit -->
+    <div class="bg-white shadow rounded-lg border border-gray-200 p-6 flex items-center justify-between">
+      <label class="flex items-center gap-3 cursor-pointer">
+        <div class="relative">
+          <input type="checkbox" id="is_active" name="is_active" class="sr-only peer"
+                 {% if not question or question.is_active %}checked{% endif %}>
+          <div class="w-10 h-6 bg-gray-200 peer-checked:bg-indigo-600 rounded-full transition-colors"></div>
+          <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+        </div>
+        <div>
+          <div class="text-sm font-semibold text-gray-800">Active / Published</div>
+          <div class="text-xs text-gray-500">Inactive questions won't appear on the site.</div>
+        </div>
+      </label>
+
+      <div class="flex items-center gap-3">
+        <a href="/admin/questions" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">Cancel</a>
+        {% if question %}
+        <a href="/question/{{ question.id }}" target="_blank"
+           class="px-4 py-2 border border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg text-sm font-medium">
+          <i class="fas fa-external-link-alt mr-1"></i>Preview
+        </a>
+        {% endif %}
+        <button type="submit" id="submit-btn"
+                class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold shadow transition-colors">
+          <i class="fas fa-save mr-1.5"></i>{% if question %}Save Changes{% else %}Create Question{% endif %}
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<script>
+require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' }});
+require(['vs/editor/editor.main'], function() {
+  const common = {
+    language: 'sql', theme: 'vs',
+    fontFamily: "'Fira Code', 'Consolas', monospace",
+    fontSize: 13, minimap: { enabled: false },
+    automaticLayout: true, scrollBeyondLastLine: false,
+    padding: { top: 10, bottom: 10 },
+  };
+
+  const starterVal = document.getElementById('starter_sql').value;
+  const expectedVal = document.getElementById('expected_sql').value;
+
+  window.starterEditor = monaco.editor.create(document.getElementById('starter-editor'), {
+    ...common, value: starterVal,
+  });
+  window.expectedEditor = monaco.editor.create(document.getElementById('expected-editor'), {
+    ...common, value: expectedVal,
+  });
+
+  document.getElementById('question-form').addEventListener('submit', function() {
+    document.getElementById('starter_sql').value = window.starterEditor.getValue();
+    document.getElementById('expected_sql').value = window.expectedEditor.getValue();
+  });
+});
+</script>
+
+</body>
+</html>

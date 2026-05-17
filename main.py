@@ -20,6 +20,7 @@ from PIL import Image
 import io
 from dotenv import load_dotenv
 import blog_db
+import questions_db
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -39,6 +40,12 @@ try:
 except Exception as e:
     print(f"ERROR: Failed to initialize blog database: {e}")
     # We continue to allow the main app to start even if the blog is down
+
+# Initialize Questions DB
+try:
+    questions_db.init_db()
+except Exception as e:
+    print(f"ERROR: Failed to initialize questions database: {e}")
 
 from fastapi.middleware.gzip import GZipMiddleware
 
@@ -488,6 +495,66 @@ async def editor(request: Request, set: str = "practice"):
         "question_sets": QUESTION_SETS
     })
 
+@app.get("/question/{question_id}", response_class=HTMLResponse)
+async def single_question_view(request: Request, question_id: int):
+    # Build flat ID list: static questions first, then DB questions
+    all_question_ids = []
+    for q_set in QUESTION_SETS.values():
+        for q in q_set["questions"]:
+            all_question_ids.append(q["id"])
+    db_qs = questions_db.get_all_questions(active_only=True)
+    for q in db_qs:
+        if q["id"] not in all_question_ids:
+            all_question_ids.append(q["id"])
+
+    # Find the question — check DB first, then static
+    target_question = questions_db.get_question(question_id)
+    target_set_id = None
+    if not target_question:
+        for set_id, q_set in QUESTION_SETS.items():
+            for q in q_set["questions"]:
+                if q["id"] == question_id:
+                    target_question = q
+                    target_set_id = set_id
+                    break
+            if target_question:
+                break
+
+    if not target_question:
+        raise HTTPException(status_code=404, detail="Question not found")
+
+    # Compute prev/next
+    try:
+        idx = all_question_ids.index(question_id)
+    except ValueError:
+        idx = -1
+    prev_id = all_question_ids[idx - 1] if idx > 0 else None
+    next_id = all_question_ids[idx + 1] if idx >= 0 and idx < len(all_question_ids) - 1 else None
+
+    set_info = get_question_set_info(target_set_id) if target_set_id else {"title": "SQL Practice", "icon": "fa-database", "schema_locked": False}
+    schema_name = target_question.get("schema_file", "hospital.sql")
+    try:
+        schema_sql = load_schema(schema_name)
+        db_schema = get_db_schema(schema_name, schema_sql)
+    except FileNotFoundError:
+        schema_sql = ""
+        db_schema = {}
+
+    available_schemas = get_available_schemas()
+
+    return templates.TemplateResponse(request, "single_question.html", {
+        "request": request,
+        "question": target_question,
+        "current_set": set_info,
+        "db_schema": db_schema,
+        "current_schema": schema_name,
+        "available_schemas": available_schemas,
+        "prev_id": prev_id,
+        "next_id": next_id,
+        "total_questions": len(all_question_ids),
+        "current_index": idx + 1,
+    })
+
 @app.post("/run")
 async def run_sql(question_id: int = Form(), user_sql: str = Form(default=""), schema_name: str = Form(default=None)):
     # Special Case: Playground Mode (ID = -1)
@@ -512,7 +579,7 @@ async def run_sql(question_id: int = Form(), user_sql: str = Form(default=""), s
                 "expected": None,
             }
 
-    # Standard Question Logic
+    # Standard Question Logic — check static sets first, then DB
     question = None
     for q_set in QUESTION_SETS.values():
         for q in q_set["questions"]:
@@ -521,7 +588,10 @@ async def run_sql(question_id: int = Form(), user_sql: str = Form(default=""), s
                 break
         if question:
             break
-            
+
+    if not question:
+        question = questions_db.get_question(question_id)
+
     if not question:
         return {"result": {"success": False, "error": "Question not found"}, "correct": False}
     
@@ -633,6 +703,119 @@ async def admin_logout():
     response.delete_cookie("admin_user")
     response.delete_cookie("admin_user")
     return response
+
+# ─── Admin: Question Manager ────────────────────────────────────────────────
+
+@app.get("/admin/questions", response_class=HTMLResponse)
+async def admin_questions_list(request: Request):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    questions = questions_db.get_all_questions(active_only=False)
+    available_schemas = get_available_schemas()
+    return templates.TemplateResponse(request, "admin/questions.html", {
+        "request": request,
+        "user": user,
+        "questions": questions,
+        "available_schemas": available_schemas,
+    })
+
+@app.get("/admin/questions/new", response_class=HTMLResponse)
+async def admin_question_new(request: Request):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    available_schemas = get_available_schemas()
+    return templates.TemplateResponse(request, "admin/edit_question.html", {
+        "request": request,
+        "user": user,
+        "question": None,
+        "available_schemas": available_schemas,
+    })
+
+@app.post("/admin/questions/new")
+async def admin_question_create(
+    request: Request,
+    title: str = Form(...),
+    difficulty: str = Form(...),
+    topic: str = Form(...),
+    company: str = Form(""),
+    description: str = Form(...),
+    schema_file: str = Form(...),
+    starter_sql: str = Form(""),
+    expected_sql: str = Form(...),
+    is_active: bool = Form(False),
+):
+    try:
+        get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    new_id = questions_db.create_question(
+        title, difficulty, topic, company, description,
+        schema_file, starter_sql, expected_sql, is_active
+    )
+    return RedirectResponse(url=f"/admin/questions?created={new_id}", status_code=status.HTTP_303_SEE_OTHER)
+
+@app.get("/admin/questions/{qid}/edit", response_class=HTMLResponse)
+async def admin_question_edit(request: Request, qid: int):
+    try:
+        user = get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    question = questions_db.get_question(qid)
+    if not question:
+        raise HTTPException(status_code=404, detail="Question not found")
+    available_schemas = get_available_schemas()
+    return templates.TemplateResponse(request, "admin/edit_question.html", {
+        "request": request,
+        "user": user,
+        "question": question,
+        "available_schemas": available_schemas,
+    })
+
+@app.post("/admin/questions/{qid}/edit")
+async def admin_question_update(
+    request: Request,
+    qid: int,
+    title: str = Form(...),
+    difficulty: str = Form(...),
+    topic: str = Form(...),
+    company: str = Form(""),
+    description: str = Form(...),
+    schema_file: str = Form(...),
+    starter_sql: str = Form(""),
+    expected_sql: str = Form(...),
+    is_active: bool = Form(False),
+):
+    try:
+        get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    questions_db.update_question(
+        qid, title, difficulty, topic, company, description,
+        schema_file, starter_sql, expected_sql, is_active
+    )
+    return RedirectResponse(url=f"/admin/questions?updated={qid}", status_code=status.HTTP_303_SEE_OTHER)
+
+@app.post("/admin/questions/{qid}/delete")
+async def admin_question_delete(request: Request, qid: int):
+    try:
+        get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    questions_db.delete_question(qid)
+    return RedirectResponse(url="/admin/questions?deleted=1", status_code=status.HTTP_303_SEE_OTHER)
+
+@app.post("/admin/questions/{qid}/toggle")
+async def admin_question_toggle(request: Request, qid: int):
+    try:
+        get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    questions_db.toggle_active(qid)
+    return RedirectResponse(url="/admin/questions", status_code=status.HTTP_303_SEE_OTHER)
 
 @app.get("/admin/profile", response_class=HTMLResponse)
 async def admin_profile(request: Request):
