@@ -1480,7 +1480,7 @@
 <body>
 <script>
     (function() {
-        const persistedTheme = localStorage.getItem('appTheme') || 'dark';
+        const persistedTheme = localStorage.getItem('appTheme') || 'light';
         if (persistedTheme === 'light') {
             document.body.classList.add('light-theme');
         }
@@ -2273,7 +2273,7 @@
                 window.sqlEditor = monaco.editor.create(editorContainer, {
                     value: defaultSQL,
                     language: 'sql',
-                    theme: (localStorage.getItem('appTheme') || 'dark') === 'light' ? 'vs-light' : 'sqlPracticeTheme',
+                    theme: (localStorage.getItem('appTheme') || 'light') === 'light' ? 'vs-light' : 'sqlPracticeTheme',
                     fontFamily: "'Fira Code', 'Consolas', monospace",
                     fontSize: 14,
                     minimap: { enabled: false },
@@ -2346,7 +2346,7 @@
     };
 
     // ─── MONACO EDITOR THEME TOGGLER ───
-    let localTheme = 'dark';
+    let localTheme = 'light';
     window.toggleEditorTheme = function() {
         const btnIcon = document.getElementById('editor-theme-btn-icon');
         if (localTheme === 'dark') {
@@ -2361,7 +2361,7 @@
     };
 
     // ─── PERSISTENT THEME MANAGEMENT ───
-    let appTheme = localStorage.getItem('appTheme') || 'dark';
+    let appTheme = localStorage.getItem('appTheme') || 'light';
 
     // Synchronize current theme state to DOM elements on load
     (function syncThemeOnLoad() {
