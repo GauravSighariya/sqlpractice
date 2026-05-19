@@ -159,20 +159,185 @@
 
     @keyframes pulse-glow {
       0% {
-        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4);
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
       }
 
       70% {
-        box-shadow: 0 0 0 10px rgba(79, 70, 229, 0);
+        box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
       }
 
       100% {
-        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
       }
     }
 
     .animate-pulse-glow {
       animation: pulse-glow 2s infinite;
+    }
+
+    /* ── SLATE LIGHT MODE THEME OVERRIDES ──────────────── */
+    :root {
+      --bg-main:      #f8fafc !important;
+      --bg-panel:     #ffffff !important;
+      --border:       #e2e8f0 !important;
+      --text-primary: #0f172a !important;
+      --text-secondary:#475569 !important;
+      --text-muted:   #64748b !important;
+      --blue:         #2563eb !important;
+      --blue-light:   #3b82f6 !important;
+    }
+
+    body {
+      background-color: var(--bg-main) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* Top Navigation bar */
+    header {
+      background-color: var(--bg-panel) !important;
+      border-color: var(--border) !important;
+    }
+    
+    /* Left Sidebar */
+    aside#left-sidebar {
+      background-color: var(--bg-main) !important;
+      border-color: var(--border) !important;
+    }
+
+    /* Accordion / summary inside challenges */
+    summary {
+      background-color: var(--bg-panel) !important;
+      border-color: var(--border) !important;
+      color: var(--text-primary) !important;
+    }
+    summary:hover {
+      background-color: var(--bg-main) !important;
+    }
+    details[open] summary {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    /* Individual challenge rows */
+    .group\/card {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      transition: all 0.15s ease !important;
+    }
+    .group\/card:hover {
+      background-color: var(--bg-panel) !important;
+      border-color: var(--border) !important;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03) !important;
+    }
+
+    /* Active Challenge Card style matching */
+    .border-primary-200.shadow-sm.ring-1.ring-primary-500\/20 {
+      background-color: var(--bg-panel) !important;
+      border-color: rgba(59,130,246,0.4) !important;
+      box-shadow: 0 4px 6px -1px rgba(59,130,246,0.08) !important;
+      --tw-ring-color: rgba(59,130,246,0.2) !important;
+    }
+
+    /* Primary colors overrides */
+    .bg-primary-600 {
+      background-color: var(--blue) !important;
+    }
+    .bg-primary-600:hover {
+      background-color: #1d4ed8 !important;
+    }
+    .text-primary-700 {
+      color: var(--blue) !important;
+    }
+    .text-primary-600 {
+      color: var(--blue) !important;
+    }
+    .hover\/card\:text-primary-600:hover {
+      color: var(--blue) !important;
+    }
+
+    /* Central Content Grid */
+    main#main-content {
+      background-color: var(--bg-main) !important;
+    }
+
+    /* Context Header box */
+    main#main-content > div.px-6.py-5 {
+      background-color: var(--bg-panel) !important;
+      border-color: var(--border) !important;
+      border-bottom: 1px solid var(--border) !important;
+    }
+
+    /* Monaco Container & Form wrapper */
+    #editor-container {
+      background-color: var(--bg-panel) !important;
+      border-color: var(--border) !important;
+    }
+    #editor-container > div.h-10 {
+      background-color: var(--bg-main) !important;
+      border-color: var(--border) !important;
+    }
+
+    /* Editor Resizer strip */
+    #resizer {
+      background-color: var(--border) !important;
+      border-top: 1px solid var(--border) !important;
+      border-bottom: 1px solid var(--border) !important;
+      height: 6px !important;
+    }
+    #resizer:hover {
+      background-color: var(--blue) !important;
+    }
+
+    /* Console Container */
+    #result-container {
+      background-color: var(--bg-panel) !important;
+      border-color: var(--border) !important;
+    }
+    #result-container > div.h-9 {
+      background-color: var(--bg-main) !important;
+      border-color: var(--border) !important;
+    }
+    #result {
+      background-color: var(--bg-panel) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* Right Sidebar Schema panel */
+    aside.hidden.lg\:flex {
+      background-color: var(--bg-main) !important;
+      border-color: var(--border) !important;
+    }
+    aside.hidden.lg\:flex > div.px-4.py-3 {
+      background-color: var(--bg-panel) !important;
+      border-color: var(--border) !important;
+    }
+    #schema-container {
+      background-color: var(--bg-main) !important;
+    }
+
+    /* FAQ Link */
+    .hover\:bg-indigo-50:hover {
+      background-color: #f1f5f9 !important;
+    }
+    
+    /* Dialogs / Modals */
+    dialog {
+      background-color: var(--bg-panel) !important;
+      border-color: var(--border) !important;
+    }
+    dialog > div > div.bg-gray-50 {
+      background-color: var(--bg-main) !important;
+      border-color: var(--border) !important;
+    }
+
+    /* Run floating button animate pulse glow override */
+    #run-query-btn {
+      background-color: var(--blue) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2) !important;
+    }
+    #run-query-btn:hover {
+      background-color: #1d4ed8 !important;
     }
   </style>
 </head>
@@ -228,12 +393,11 @@
           <span id="editor-user-count">28</span> practicing
         </span>
         <a href="/practice" class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">Home</a>
+        <a href="/sql75" class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">SQL 75</a>
         <a href="/about" class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">About</a>
         <a href="/blog" class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">Blog</a>
-        <a href="/contact"
-          class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">Contact</a>
-        <a href="/privacy"
-          class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">Privacy</a>
+        <a href="/contact" class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">Contact</a>
+        <a href="/privacy" class="text-xs font-medium text-gray-500 hover:text-primary-600 transition-colors">Privacy</a>
         <a href="/" class="px-3 py-1.5 bg-primary-600 text-white text-xs font-semibold rounded-lg hover:bg-primary-700 transition-colors shadow-sm ml-2">Practice</a>
       </nav>
       <div

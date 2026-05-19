@@ -10,340 +10,2642 @@
         })(window, document, "clarity", "script", "wsjo1v8r4e");
     </script>
 
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ question.id }}. {{ question.title }} - SQL Practice</title>
-  <meta name="description" content="{{ question.description }}">
-  <link rel="icon" href="/static/favicon.png">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-  <link href="/static/css/styles.css" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/split.js/1.6.5/split.min.js"></script>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-    .gutter{background:#1e293b;cursor:col-resize;transition:background .2s;flex-shrink:0}
-    .gutter.gutter-horizontal{cursor:col-resize;width:6px !important}
-    .gutter.gutter-vertical{cursor:row-resize;height:6px !important}
-    .gutter:hover{background:#3b82f6}
-    #workspace{display:flex;flex:1;overflow:hidden}
-    #left-panel{overflow-y:auto;background:#0f172a;flex-shrink:0}
-    #right-panel{display:flex;flex-direction:column;background:#1e293b;flex:1;min-width:0}
-    #editor-pane{display:flex;flex-direction:column;background:#1e293b;min-height:0}
-    #results-pane{display:flex;flex-direction:column;background:#0f172a;min-height:0}
-    #editor{width:100%;height:100%}
-    .tab-btn{padding:6px 16px;font-size:13px;font-weight:600;color:#64748b;border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none}
-    .tab-btn.active{color:#3b82f6;border-bottom-color:#3b82f6}
-    .diff-easy{background:#052e16;color:#4ade80}
-    .diff-medium{background:#431407;color:#fb923c}
-    .diff-hard{background:#450a0a;color:#f87171}
-    .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.03em}
-    .scrollbar-dark::-webkit-scrollbar{width:5px;height:5px}
-    .scrollbar-dark::-webkit-scrollbar-track{background:transparent}
-    .scrollbar-dark::-webkit-scrollbar-thumb{background:#334155;border-radius:10px}
-    table{width:100%;border-collapse:collapse;font-size:13px}
-    th{background:#1e293b;color:#94a3b8;font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.05em;padding:10px 14px;text-align:left;border-bottom:1px solid #334155;white-space:nowrap}
-    td{padding:9px 14px;border-bottom:1px solid #1e293b;color:#e2e8f0;white-space:nowrap}
-    tr:hover td{background:#1e293b}
-    .schema-table{border:1px solid #1e293b;border-radius:8px;overflow:hidden;margin-bottom:10px}
-    .schema-table-header{background:#1e293b;padding:8px 12px;font-family:'Fira Code',monospace;font-size:12px;font-weight:700;color:#93c5fd;display:flex;align-items:center;gap:8px}
-    .schema-col{padding:6px 12px;font-family:'Fira Code',monospace;font-size:11px;display:flex;justify-content:space-between;border-top:1px solid #1e293b20;color:#94a3b8}
-    .schema-col:hover{background:#1e293b55;color:#e2e8f0}
-    .nav-btn{padding:5px 14px;font-size:12px;font-weight:600;border-radius:6px;cursor:pointer;transition:all .15s;border:1px solid #334155;background:#1e293b;color:#94a3b8}
-    .nav-btn:hover:not(:disabled){background:#334155;color:#e2e8f0}
-    .nav-btn:disabled{opacity:40%;cursor:not-allowed}
-    @keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-    .slide-up{animation:slideUp .3s ease forwards}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% if current_set.title == 'SQL 75' %}
+    <title>{{ current_index }}. {{ question.title }} - SQL Practice</title>
+    {% else %}
+    <title>{{ question.id }}. {{ question.title }} - SQL Practice</title>
+    {% endif %}
+    <meta name="description" content="{{ question.description }}">
+    <link rel="canonical" href="https://www.sqlpractice.in/question/{{ question_slug }}">
+    <link rel="icon" href="/static/favicon.png">
+    
+    <!-- Premium Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="/static/css/styles.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/split.js/1.6.5/split.min.js"></script>
+
+    <style>
+        /* ─── CUSTOM PREMIUM DESIGN SYSTEM ─── */
+        :root {
+            --bg-main: #090d16;
+            --bg-panel: #0f172a;
+            --bg-panel-light: #1e293b;
+            --bg-editor-header: #0f172a;
+            --border-primary: #1e293b;
+            --border-hover: #3b82f6;
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #475569;
+            
+            --accent-blue: #3b82f6;
+            --accent-indigo: #6366f1;
+            --accent-green: #10b981;
+            --accent-green-bg: rgba(16, 185, 129, 0.1);
+            --accent-red: #ef4444;
+            --accent-red-bg: rgba(239, 68, 68, 0.1);
+            --accent-orange: #f59e0b;
+            --accent-orange-bg: rgba(245, 158, 11, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ─── SCROLLBAR STYLING ─── */
+        .scrollbar-dark::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .scrollbar-dark::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scrollbar-dark::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+            border: 1px solid var(--bg-panel);
+        }
+        .scrollbar-dark::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* ─── SPLIT.JS GUTTERS ─── */
+        .gutter {
+            background: #0f172a;
+            cursor: col-resize;
+            transition: background 0.2s ease;
+            position: relative;
+            z-index: 10;
+        }
+        .gutter:hover {
+            background: #3b82f6 !important;
+        }
+        .gutter.gutter-horizontal {
+            width: 8px !important;
+            border-left: 1px solid var(--border-primary);
+            border-right: 1px solid var(--border-primary);
+            cursor: col-resize;
+        }
+        .gutter.gutter-vertical {
+            height: 8px !important;
+            border-top: 1px solid var(--border-primary);
+            border-bottom: 1px solid var(--border-primary);
+            cursor: row-resize;
+        }
+
+        /* ─── HEADER / NAVIGATION ─── */
+        .header-nav {
+            height: 52px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+            z-index: 50;
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-middle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 15px;
+            letter-spacing: -0.02em;
+            transition: opacity 0.2s;
+        }
+        .logo-link:hover {
+            opacity: 0.9;
+        }
+
+        .logo-icon-box {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+        }
+        .logo-icon-box i {
+            font-size: 13px;
+            color: #fff;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 18px;
+            background: var(--border-primary);
+        }
+
+        .set-badge {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ─── DROPDOWNS ─── */
+        .dropdown-container {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .dropdown-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            background: #0f172a;
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            width: 220px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            padding: 6px;
+            z-index: 100;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .dropdown-container:hover .dropdown-menu {
+            display: flex;
+        }
+        .dropdown-menu a {
+            padding: 8px 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.15s;
+        }
+        .dropdown-menu a:hover {
+            background: var(--bg-panel-light);
+            color: var(--text-primary);
+        }
+        .dropdown-header {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            padding: 6px 12px;
+        }
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-primary);
+            margin: 6px 0;
+        }
+        .topic-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .topic-dot.basics { background: var(--accent-blue); }
+        .topic-dot.aggreg { background: var(--accent-orange); }
+        .topic-dot.joins { background: var(--accent-green); }
+        .topic-dot.left-join { background: #ec4899; }
+        .topic-dot.self-join { background: #8b5cf6; }
+        .topic-dot.subqueries { background: #06b6d4; }
+
+        .nav-link-minimal {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+        .nav-link-minimal:hover {
+            color: var(--text-primary);
+        }
+
+        /* ─── PAGINATION BADGE ─── */
+        .pagination-badge-container {
+            display: flex;
+            align-items: center;
+            background: var(--bg-panel-light);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            padding: 2px;
+        }
+        .pag-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .pag-btn:hover:not(.disabled) {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+        .pag-btn.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        .pag-text {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 0 10px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .pag-num-active {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        .pag-separator {
+            color: var(--text-muted);
+        }
+
+        .progress-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.08);
+            color: #34d399;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.15);
+        }
+        .progress-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        .theme-toggle-btn {
+            background: none;
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .theme-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border-color: #475569;
+        }
+
+        /* ─── WORKSPACE LAYOUT ─── */
+        #workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            background: var(--bg-main);
+        }
+
+        #left-panel {
+            overflow-y: auto;
+            background: var(--bg-panel);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            height: 100%;
+        }
+
+        #right-panel {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-main);
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+        }
+
+        /* ─── DESCRIPTION PANEL CONTENT ─── */
+        .panel-content-wrapper {
+            padding: 24px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .question-title-row {
+            margin-bottom: 12px;
+        }
+        .question-title-row h1 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        /* BADGES */
+        .badges-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .badge-premium {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .badge-premium.diff-easy {
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.15);
+        }
+        .badge-premium.diff-medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.15);
+        }
+        .badge-premium.diff-hard {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+        .badge-premium.company-tag {
+            background: rgba(59, 130, 246, 0.1);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.15);
+        }
+        .badge-premium.topic-tag {
+            background: rgba(99, 102, 241, 0.1);
+            color: #c7d2fe;
+            border: 1px solid rgba(99, 102, 241, 0.15);
+        }
+
+        .problem-desc-text {
+            font-size: 14.5px;
+            line-height: 1.75;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        .problem-desc-text code {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+        body.light-theme .problem-desc-text code {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            color: #0f172a;
+        }
+
+        /* ─── VISUAL SCHEMA PREVIEWS (LEETCODE STYLE) ─── */
+        .visual-schema-section {
+            margin-top: 24px;
+            margin-bottom: 24px;
+            border-top: 1px solid var(--border-primary);
+            padding-top: 20px;
+        }
+        .section-header-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .visual-schema-card {
+            background: #090d16;
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .visual-schema-title {
+            background: #111827;
+            padding: 8px 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: #60a5fa;
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .visual-schema-table-el {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .visual-schema-table-el th {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            padding: 6px 12px;
+            background: #0c1220;
+            border-bottom: 1px solid var(--border-primary);
+            text-align: left;
+        }
+        .visual-schema-table-el td {
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            font-family: 'Fira Code', monospace;
+        }
+        .visual-schema-table-el tr:last-child td {
+            border-bottom: none;
+        }
+        .visual-col-pk {
+            color: #f59e0b;
+        }
+        .visual-col-type {
+            color: var(--text-muted);
+        }
+
+        /* CONSTRAINTS CARD */
+        .constraints-card {
+            background: #0d1324;
+            border-left: 3px solid var(--accent-indigo);
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+        }
+        .constraints-card h4 {
+            font-size: 12px;
+            font-weight: 700;
+            color: #a5b4fc;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+        .constraints-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .constraints-card li {
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding: 3px 0;
+            display: flex;
+            gap: 6px;
+        }
+        .constraints-card li::before {
+            content: "•";
+            color: var(--accent-indigo);
+            font-weight: bold;
+        }
+
+        /* ─── LEFT PANEL TABS HEADER ─── */
+        .left-panel-tabs {
+            display: flex;
+            height: 38px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-primary);
+            flex-shrink: 0;
+            user-select: none;
+            z-index: 10;
+        }
+        .left-panel-tab {
+            flex: 1;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .left-panel-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-panel-light);
+        }
+        .left-panel-tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.04);
+        }
+        body.light-theme .left-panel-tab.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+            background: rgba(37, 99, 235, 0.03);
+        }
+
+        .left-tab-content {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+            height: calc(100% - 38px);
+        }
+        .left-tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ─── STATIC RULES BOX ─── */
+        .static-rules-box {
+            background: rgba(16, 185, 129, 0.03);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 24px;
+        }
+        .static-rules-box h5 {
+            margin: 0 0 8px 0;
+            color: #10b981;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        body.light-theme .static-rules-box h5 {
+            color: #059669;
+        }
+        body.light-theme .static-rules-box {
+            background: rgba(22, 163, 74, 0.03);
+            border-color: rgba(22, 163, 74, 0.15);
+        }
+        .static-rules-box ul {
+            margin: 0;
+            padding-left: 16px;
+            list-style-type: disc;
+        }
+        .static-rules-box li {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        .static-rules-box li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Schema Table styling light variants */
+        body.light-theme .schema-table-card { background: #f8fafc; border-color: #e2e8f0; }
+        body.light-theme .schema-table-summary { background: #f1f5f9; color: #1e293b; }
+        body.light-theme .schema-table-summary:hover { background: #e2e8f0; color: #2563eb; }
+        body.light-theme .schema-col-item { border-top-color: #f1f5f9; color: #475569; }
+        body.light-theme .schema-col-item:hover { background: rgba(37, 99, 235, 0.08); }
+        .schema-tip-banner {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px dashed rgba(59, 130, 246, 0.2);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 12px;
+            color: #93c5fd;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .schema-table-card {
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            background: #090d16;
+            flex-shrink: 0;
+        }
+        .schema-table-summary {
+            background: #111827;
+            padding: 10px 14px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+        .schema-table-summary:hover {
+            background: #172554;
+            color: #60a5fa;
+        }
+        .schema-table-summary span.col-count {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+            font-family: 'Inter', sans-serif;
+        }
+        .schema-col-item {
+            padding: 8px 14px;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .schema-col-item:hover {
+            background: rgba(59, 130, 246, 0.08);
+            color: #60a5fa;
+        }
+        .schema-col-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .schema-col-item:hover .schema-col-name {
+            text-decoration: underline;
+        }
+        .schema-col-type {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        /* ─── EDITOR WINDOW ─── */
+        #editor-results-split {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        #editor-pane {
+            display: flex;
+            flex-direction: column;
+            background: #090d16;
+            min-height: 0;
+            position: relative;
+            height: 100%;
+        }
+
+        .editor-header {
+            height: 38px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .editor-header-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .editor-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .editor-header-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .editor-header-action-btn:hover {
+            background: var(--bg-panel-light);
+            color: var(--text-primary);
+        }
+
+        /* ─── HINT ACCORDION CARD ─── */
+        .hint-accordion-card {
+            background: rgba(245, 158, 11, 0.03);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            border-radius: 8px;
+            margin-top: 16px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hint-accordion-card:hover {
+            border-color: rgba(245, 158, 11, 0.3);
+            box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.05);
+        }
+        .hint-accordion-header {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-align: left;
+            outline: none;
+        }
+        .hint-accordion-header:focus-visible {
+            background: rgba(245, 158, 11, 0.06);
+        }
+        .hint-chevron-icon {
+            color: #64748b;
+            font-size: 12px;
+        }
+        .hint-accordion-card.open .hint-chevron-icon {
+            transform: rotate(180deg);
+            color: #fbbf24;
+        }
+        .hint-accordion-card.open {
+            background: rgba(245, 158, 11, 0.05);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        /* ─── DESCRIPTION CODE & ASCII BOXES ─── */
+        .desc-ascii-box {
+            margin: 0 0 10px 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.45;
+            white-space: pre;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 10px 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+            border: 1px solid var(--border-primary);
+        }
+        body.light-theme .desc-ascii-box {
+            color: #475569;
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .desc-sample-input {
+            margin: 0 0 14px 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: #cbd5e1;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 8px 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        body.light-theme .desc-sample-input {
+            color: #1e293b;
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .desc-sample-output {
+            margin: 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: #34d399;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            background: rgba(16, 185, 129, 0.04);
+            padding: 8px 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            border: 1px solid rgba(16, 185, 129, 0.15);
+        }
+        body.light-theme .desc-sample-output {
+            color: #047857;
+            background: rgba(16, 185, 129, 0.06);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .desc-schema-box {
+            margin: 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            color: #cbd5e1;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 12px 14px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        body.light-theme .desc-schema-box {
+            color: #1e293b;
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        #editor {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+        }
+
+        /* ─── RESULTS WINDOW ─── */
+        #results-pane {
+            display: flex;
+            flex-direction: column;
+            background: #090d16;
+            min-height: 0;
+            position: relative;
+        }
+
+        .results-header {
+            height: 38px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .results-header-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .results-header-clear-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 12px;
+            transition: color 0.15s;
+            padding: 4px;
+        }
+        .results-header-clear-btn:hover {
+            color: var(--text-primary);
+        }
+
+        #result {
+            flex: 1;
+            overflow: auto;
+            background: #090d16;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* EMPTY STATE RESULTS */
+        .results-empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            padding: 24px;
+            text-align: center;
+        }
+        .results-empty-state i {
+            font-size: 28px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+            color: var(--text-secondary);
+        }
+        .results-empty-state h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .results-empty-state p {
+            font-size: 12px;
+            max-width: 320px;
+            line-height: 1.5;
+        }
+
+        /* RESULTS ELEMENTS */
+        .results-container {
+            padding: 16px;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-status-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .results-status-strip.correct-strip {
+            background: rgba(16, 185, 129, 0.08);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.15);
+        }
+        .results-status-strip.incorrect-strip {
+            background: rgba(239, 68, 68, 0.08);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+
+        /* RESULTS TABLES */
+        .results-table-section {
+            background: #0f172a;
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .results-table-header {
+            background: #1e293b;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .results-table-header span.row-count {
+            font-weight: 400;
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+        .results-table-wrapper {
+            overflow-x: auto;
+            max-height: 250px;
+        }
+        .results-table-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .results-table-wrapper th {
+            background: #0f172a;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            padding: 8px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-primary);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+        .results-table-wrapper td {
+            padding: 8px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            color: var(--text-primary);
+            white-space: nowrap;
+            font-family: 'Fira Code', monospace;
+        }
+        .results-table-wrapper tr:last-child td {
+            border-bottom: none;
+        }
+        .results-table-wrapper tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* ─── DYNAMIC EXPECTED SOLUTION CARD ─── */
+        .solution-card-wrapper {
+            background: #0e1222;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .solution-card-header {
+            background: rgba(99, 102, 241, 0.05);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #a5b4fc;
+            font-size: 13px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        .solution-card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: #0a0c16;
+            padding: 0 14px;
+        }
+        .solution-card-body.revealed {
+            max-height: 500px;
+            padding: 14px;
+            border-top: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        .solution-code-pre {
+            background: #05070c;
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 12.5px;
+            font-family: 'Fira Code', monospace;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        .solution-show-btn {
+            background: linear-gradient(135deg, var(--accent-indigo), #4f46e5);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+            margin: 0 auto 12px;
+            width: fit-content;
+        }
+        .solution-show-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+        }
+        .solution-show-btn:active {
+            transform: translateY(0);
+        }
+        .copy-solution-btn {
+            background: none;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .copy-solution-btn:hover {
+            background: rgba(99, 102, 241, 0.15);
+            color: #fff;
+        }
+
+        /* Light Theme Overrides for Solution Card */
+        body.light-theme .solution-card-wrapper {
+            background: #f8fafc;
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+        body.light-theme .solution-card-header {
+            background: rgba(99, 102, 241, 0.05);
+            color: #4f46e5;
+            border-bottom-color: rgba(99, 102, 241, 0.15);
+        }
+        body.light-theme .solution-card-body {
+            background: #f1f5f9;
+        }
+        body.light-theme .solution-code-pre {
+            background: #ffffff;
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+        body.light-theme .copy-solution-btn {
+            border-color: rgba(99, 102, 241, 0.4);
+            color: #4f46e5;
+        }
+        body.light-theme .copy-solution-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: #312e81;
+        }
+
+        /* SQL DATABASE ERRORS */
+        .results-error-card {
+            background: rgba(239, 68, 68, 0.05);
+            border-left: 4px solid var(--accent-red);
+            border-radius: 0 8px 8px 0;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .results-error-header {
+            color: #f87171;
+            font-weight: 700;
+            font-size: 13.5px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .results-error-pre {
+            font-family: 'Fira Code', monospace;
+            font-size: 12.5px;
+            color: #fca5a5;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        /* ─── FIXED CONTROL PANEL FOOTER (LEETCODE STYLE) ─── */
+        .footer-bar {
+            height: 48px;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+            z-index: 40;
+        }
+        .footer-left, .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .footer-btn {
+            background: none;
+            border: 1px solid var(--border-primary);
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .footer-btn:hover {
+            background: var(--bg-panel-light);
+            color: var(--text-primary);
+            border-color: #475569;
+        }
+        .footer-btn i {
+            font-size: 11px;
+        }
+
+        /* FOOTER STATUS BADGES */
+        .status-badge-ready, .status-badge-running, .status-badge-accepted, .status-badge-failed, .status-badge-error {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-badge-ready {
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .status-badge-running {
+            color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+        }
+        .status-badge-accepted {
+            color: var(--accent-green);
+            background: var(--accent-green-bg);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            animation: bounceSubtle 0.4s ease-out;
+        }
+        .status-badge-failed {
+            color: var(--accent-orange);
+            background: var(--accent-orange-bg);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            animation: bounceSubtle 0.4s ease-out;
+        }
+        .status-badge-error {
+            color: var(--accent-red);
+            background: var(--accent-red-bg);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        @keyframes bounceSubtle {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        /* RUN QUERY GRADIENT BUTTON (TOP HEADER STYLE) */
+        .run-query-btn-top {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .run-query-btn-top:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.5);
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: rgba(52, 211, 153, 0.5);
+        }
+        .run-query-btn-top:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .run-query-btn-top:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* ─── LIGHT MODE GLOBAL VARIABLES OVERRIDES ─── */
+        body.light-theme {
+            --bg-main: #f1f5f9;
+            --bg-panel: #ffffff;
+            --bg-panel-light: #f8fafc;
+            --border-primary: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            
+            --accent-blue: #2563eb;
+            --accent-blue-bg: rgba(37, 99, 235, 0.08);
+            --accent-green: #16a34a;
+            --accent-green-bg: rgba(22, 163, 74, 0.08);
+            --accent-indigo: #4f46e5;
+            --accent-orange: #d97706;
+            --accent-orange-bg: rgba(217, 119, 6, 0.08);
+            --accent-red: #dc2626;
+            --accent-red-bg: rgba(220, 38, 38, 0.08);
+        }
+        body.light-theme .scrollbar-dark::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        body.light-theme .scrollbar-dark::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+        }
+        body.light-theme .gutter {
+            background: #cbd5e1;
+        }
+
+        /* ─── Premium Badge light mode overrides ─── */
+        body.light-theme .badge-premium.diff-easy {
+            background: rgba(22, 163, 74, 0.1) !important;
+            color: #16a34a !important;
+            border-color: rgba(22, 163, 74, 0.15) !important;
+        }
+        body.light-theme .badge-premium.diff-medium {
+            background: rgba(217, 119, 6, 0.1) !important;
+            color: #d97706 !important;
+            border-color: rgba(217, 119, 6, 0.15) !important;
+        }
+        body.light-theme .badge-premium.diff-hard {
+            background: rgba(220, 38, 38, 0.1) !important;
+            color: #dc2626 !important;
+            border-color: rgba(220, 38, 38, 0.15) !important;
+        }
+        body.light-theme .badge-premium.company-tag {
+            background: rgba(37, 99, 235, 0.1) !important;
+            color: #2563eb !important;
+            border-color: rgba(37, 99, 235, 0.15) !important;
+        }
+        body.light-theme .badge-premium.topic-tag {
+            background: rgba(79, 70, 229, 0.1) !important;
+            color: #4f46e5 !important;
+            border-color: rgba(79, 70, 229, 0.15) !important;
+        }
+        body.light-theme .set-badge {
+            background: rgba(79, 70, 229, 0.1) !important;
+            color: #4f46e5 !important;
+            border-color: rgba(79, 70, 229, 0.15) !important;
+        }
+
+        /* ─── Console/Results light mode overrides ─── */
+        body.light-theme #results-pane {
+            background: #f8fafc;
+            border-top: 1px solid #cbd5e1;
+        }
+        body.light-theme .results-header {
+            background: #ffffff;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        body.light-theme .results-table-section {
+            background: #ffffff;
+            border-color: #cbd5e1;
+        }
+        body.light-theme .results-table-header {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        body.light-theme .results-table-wrapper th {
+            background: #f8fafc;
+            color: #475569;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        body.light-theme .results-table-wrapper td {
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        body.light-theme .results-table-wrapper tr:hover td {
+            background: #f8fafc;
+        }
+        body.light-theme .results-status-strip.correct-strip {
+            background: rgba(22, 163, 74, 0.08);
+            color: #16a34a;
+            border-color: rgba(22, 163, 74, 0.15);
+        }
+        body.light-theme .results-status-strip.incorrect-strip {
+            background: rgba(220, 38, 38, 0.08);
+            color: #dc2626;
+            border-color: rgba(220, 38, 38, 0.15);
+        }
+        body.light-theme .results-error-header {
+            color: #dc2626;
+        }
+        body.light-theme .results-error-pre {
+            color: #7f1d1d;
+        }
+
+        /* ─── LIGHT MODE OVERRIDES FOR MONACO TOGGLE ─── */
+        body.light-theme {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+    </style>
 </head>
 <body>
-<!-- Top Nav -->
-<header style="height:52px;background:#0f172a;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;z-index:10">
-  <div style="display:flex;align-items:center;gap:12px">
-    <a href="/practice" style="color:#64748b;text-decoration:none;font-size:13px;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;border:1px solid #1e293b;transition:all .2s" onmouseover="this.style.background='#1e293b';this.style.color='#e2e8f0'" onmouseout="this.style.background='transparent';this.style.color='#64748b'">
-      <i class="fas fa-chevron-left" style="font-size:11px"></i> Back
-    </a>
-    <div style="display:flex;align-items:center;gap:8px">
-      <div style="width:28px;height:28px;background:linear-gradient(135deg,#3b82f6,#6366f1);border-radius:7px;display:flex;align-items:center;justify-content:center">
-        <i class="fas fa-database" style="font-size:12px;color:#fff"></i>
-      </div>
-      <span style="font-weight:700;color:#f1f5f9;font-size:15px">SQL Practice</span>
+<script>
+    (function() {
+        const persistedTheme = localStorage.getItem('appTheme') || 'dark';
+        if (persistedTheme === 'light') {
+            document.body.classList.add('light-theme');
+        }
+    })();
+</script>
+
+<!-- Minimal Top Navigation Bar -->
+<header class="header-nav">
+    <div class="nav-left">
+        <a href="/sql75" class="logo-link">
+            <div class="logo-icon-box">
+                <i class="fas fa-database"></i>
+            </div>
+            <span class="logo-text">SQL Practice</span>
+        </a>
+        <div class="nav-divider"></div>
+        <div class="set-badge">
+            <i class="fas fa-layer-group"></i> SQL 75
+        </div>
+        <div class="nav-divider"></div>
+        
+        <!-- Topics Dropdown Menu -->
+        <div class="dropdown-container">
+            <button class="dropdown-btn">
+                Topics <i class="fas fa-chevron-down" style="font-size: 10px;"></i>
+            </button>
+            <div class="dropdown-menu scrollbar-dark">
+                <a href="/sql75"><i class="fas fa-list"></i> All Questions</a>
+                <div class="dropdown-divider"></div>
+                <div class="dropdown-header">Skill Topics</div>
+                <a href="/sql75?topic=Basics %26 Filtering"><span class="topic-dot basics"></span> Basics & Filtering</a>
+                <a href="/sql75?topic=Aggregation Mastery"><span class="topic-dot aggreg"></span> Aggregation Mastery</a>
+                <a href="/sql75?topic=Inner Join Mastery"><span class="topic-dot joins"></span> Inner Join Mastery</a>
+                <a href="/sql75?topic=Left Join"><span class="topic-dot left-join"></span> Left Join</a>
+                <a href="/sql75?topic=Self Join"><span class="topic-dot self-join"></span> Self Join</a>
+                <a href="/sql75?topic=Subqueries %26 CTEs"><span class="topic-dot subqueries"></span> Subqueries & CTEs</a>
+            </div>
+        </div>
+        
+        <div class="nav-divider"></div>
+        <a href="/sql75" class="nav-link-minimal">All Questions</a>
+        <a href="/question/random" class="nav-link-minimal">Question of the Day</a>
     </div>
-  </div>
-  <div style="display:flex;align-items:center;gap:10px">
-    <span id="qid-display" style="font-size:12px;color:#64748b">Question {{ question.id }}</span>
-    <a href="{% if prev_id %}/question/{{ prev_id }}{% else %}#{% endif %}" id="prev-nav"
-       class="nav-btn" {% if not prev_id %}style="opacity:.3;pointer-events:none"{% endif %}>
-      <i class="fas fa-chevron-left"></i>
-    </a>
-    <a href="{% if next_id %}/question/{{ next_id }}{% else %}#{% endif %}" id="next-nav"
-       class="nav-btn" {% if not next_id %}style="opacity:.3;pointer-events:none"{% endif %}>
-      <i class="fas fa-chevron-right"></i>
-    </a>
-    <button id="run-btn" onclick="submitQuery()" style="display:flex;align-items:center;gap:7px;padding:6px 18px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:7px;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px #16a34a44" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 4px 12px #16a34a66'" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 8px #16a34a44'">
-      <i class="fas fa-play" style="font-size:11px"></i> Run Code
-    </button>
-  </div>
+
+    <!-- Middle Pagination controls -->
+    <div class="nav-middle">
+        <div class="pagination-badge-container">
+            <a href="{% if prev_slug %}/question/{{ prev_slug }}{% else %}#{% endif %}" class="pag-btn {% if not prev_slug %}disabled{% endif %}" title="Previous Question">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            <span class="pag-text">
+                <span class="pag-num-active">{{ current_index }}</span>
+                <span class="pag-separator">/</span>
+                <span class="pag-total">{{ total_questions }}</span>
+            </span>
+            <a href="{% if next_slug %}/question/{{ next_slug }}{% else %}#{% endif %}" class="pag-btn {% if not next_slug %}disabled{% endif %}" title="Next Question">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="nav-right">
+        <div class="progress-pill">
+            <div class="progress-dot animate-pulse"></div>
+            <span>Practice Mode</span>
+        </div>
+        <div class="nav-divider"></div>
+        <button onclick="toggleTheme()" class="theme-toggle-btn" title="Toggle Editor Theme">
+            <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+    </div>
 </header>
 
-<!-- Workspace -->
+<!-- Main Workspace Window Split -->
 <div id="workspace">
-  <!-- Left Panel -->
-  <div id="left-panel" class="scrollbar-dark" style="padding:0">
-    <!-- Tabs -->
-    <div style="display:flex;border-bottom:1px solid #1e293b;background:#0f172a;padding:0 4px">
-      <button class="tab-btn active" onclick="switchTab('desc',this)">Description</button>
-      <button class="tab-btn" onclick="switchTab('schema',this)">Schema</button>
-    </div>
-
-    <!-- Description Tab -->
-    <div id="tab-desc" style="padding:20px 18px">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px">
-        <h1 style="font-size:18px;font-weight:700;color:#f1f5f9;line-height:1.4">{{ question.id }}. {{ question.title }}</h1>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px">
-        <span class="badge {% if question.difficulty == 'Easy' %}diff-easy{% elif question.difficulty == 'Medium' %}diff-medium{% else %}diff-hard{% endif %}">
-          {{ question.difficulty }}
-        </span>
-        {% if question.company %}
-        <span class="badge" style="background:#172554;color:#93c5fd"><i class="fas fa-building" style="font-size:10px;margin-right:4px"></i>{{ question.company }}</span>
-        {% endif %}
-        {% if question.topic %}
-        <span class="badge" style="background:#1e1b4b;color:#a5b4fc">{{ question.topic }}</span>
-        {% endif %}
-      </div>
-      <div id="q-description" style="font-size:14px;line-height:1.75;color:#94a3b8"></div>
-
-      <!-- Hints section placeholder -->
-      <div id="hints-section" style="margin-top:20px"></div>
-    </div>
-
-    <!-- Schema Tab -->
-    <div id="tab-schema" style="padding:16px;display:none">
-      <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">
-        <i class="fas fa-table" style="margin-right:6px;color:#3b82f6"></i>{{ current_schema }}
-      </div>
-      {% for table, columns in db_schema.items() %}
-      <details class="schema-table" style="margin-bottom:8px" open>
-        <summary class="schema-table-header" style="cursor:pointer;list-style:none">
-          <i class="fas fa-table" style="font-size:11px;color:#3b82f6"></i>
-          <span>{{ table }}</span>
-          <span style="margin-left:auto;font-size:10px;color:#64748b;font-weight:400">{{ columns|length }} cols</span>
-        </summary>
-        {% for col in columns %}
-        <div class="schema-col">
-          <span style="{% if col.pk %}color:#fbbf24;{% endif %}">
-            {% if col.pk %}<i class="fas fa-key" style="font-size:9px;margin-right:5px;color:#fbbf24"></i>{% endif %}
-            {{ col.name }}
-          </span>
-          <span style="color:#475569">{{ col.type }}</span>
+    <!-- Left Description Panel -->
+    <div id="left-panel">
+        <!-- Tabs Header -->
+        <div class="left-panel-tabs">
+            <button id="tab-btn-description" class="left-panel-tab active" onclick="switchLeftTab('description')">
+                <i class="fas fa-file-alt"></i> Description
+            </button>
+            <button id="tab-btn-schema" class="left-panel-tab" onclick="switchLeftTab('schema')">
+                <i class="fas fa-database"></i> Schema
+            </button>
         </div>
-        {% endfor %}
-      </details>
-      {% endfor %}
-    </div>
-  </div>
 
-  <!-- Right Panel -->
-  <div id="right-panel">
-    <!-- Editor Pane -->
-    <div id="editor-pane">
-      <div style="height:36px;background:#0f172a;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;padding:0 12px;flex-shrink:0">
-        <span style="font-size:11px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:.08em"><i class="fas fa-code" style="margin-right:6px"></i>SQL Editor</span>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:11px;color:#334155">Ctrl+Enter to run</span>
-          <button onclick="resetEditor()" style="font-size:11px;color:#475569;background:none;border:none;cursor:pointer;padding:3px 8px;border-radius:4px;transition:all .2s" onmouseover="this.style.background='#1e293b';this.style.color='#94a3b8'" onmouseout="this.style.background='none';this.style.color='#475569'">
-            <i class="fas fa-undo" style="margin-right:4px"></i>Reset
-          </button>
+        <!-- Tab Description Content -->
+        <div id="left-tab-content-description" class="left-tab-content active scrollbar-dark">
+            <div class="panel-content-wrapper">
+                <div class="question-title-row">
+                    {% if current_set.title == 'SQL 75' %}
+                    <h1>{{ current_index }}. {{ question.title }}</h1>
+                    {% else %}
+                    <h1>{{ question.id }}. {{ question.title }}</h1>
+                    {% endif %}
+                </div>
+                
+                <div class="badges-wrapper">
+                    <span class="badge-premium {% if question.difficulty == 'Easy' %}diff-easy{% elif question.difficulty == 'Medium' %}diff-medium{% else %}diff-hard{% endif %}">
+                        <i class="fas fa-signal"></i> {{ question.difficulty }}
+                    </span>
+                    {% if question.company %}
+                    <span class="badge-premium company-tag">
+                        <i class="fas fa-building"></i> {{ question.company }}
+                    </span>
+                    {% endif %}
+                    {% if question.topic %}
+                    <span class="badge-premium topic-tag">
+                        <i class="fas fa-tag"></i> {{ question.topic }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Problem description -->
+                <div id="q-description" class="problem-desc-text"></div>
+
+                <!-- Small Static Query Rules box -->
+                <div class="static-rules-box">
+                    <h5><i class="fas fa-circle-info text-emerald-500"></i> Query Rules</h5>
+                    <ul>
+                        <li>The query columns and order must match the expected result schema.</li>
+                        <li>NULL values should be handled appropriately where applicable.</li>
+                        <li>The grader compares output values and sorting order to evaluate.</li>
+                    </ul>
+                </div>
+
+                <!-- Collapsible Query Hints -->
+                <div class="hint-accordion-card">
+                    <button class="hint-accordion-header" onclick="toggleHintAccordion(); event.preventDefault();">
+                        <span style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: #fbbf24;">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Intelligent Query Hint</span>
+                        </span>
+                        <i class="fas fa-chevron-down hint-chevron-icon" style="transition: transform 0.2s;"></i>
+                    </button>
+                    <div class="hint-accordion-content scrollbar-dark" id="hint-accordion-content" style="max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out;">
+                        <div class="scrollbar-dark" id="dynamic-hint-placeholder" style="padding: 16px; font-size: 13px; color: var(--text-secondary); border-top: 1px solid rgba(245, 158, 11, 0.15); line-height: 1.6;">
+                            <!-- Hints generated dynamically by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-      <div id="editor" style="flex:1"></div>
-      <form id="query-form" style="display:none" hx-post="/run" hx-target="#result" hx-swap="innerHTML">
-        <input type="hidden" name="question_id" value="{{ question.id }}">
-        <input type="hidden" name="user_sql" id="user_sql_input">
-        <input type="hidden" name="schema_name" value="{{ current_schema }}">
-      </form>
+
+        <!-- Tab Schema Content -->
+        <div id="left-tab-content-schema" class="left-tab-content scrollbar-dark">
+            <div class="panel-content-wrapper">
+                <h4 style="margin: 0 0 12px 0; color: var(--text-primary); font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-database text-blue-500"></i> Schema Browser
+                </h4>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px; display: flex; align-items: center; gap: 6px; background: rgba(59, 130, 246, 0.05); border: 1px dashed rgba(59, 130, 246, 0.15); padding: 8px 12px; border-radius: 6px;">
+                    <i class="fas fa-lightbulb text-amber-500"></i>
+                    <span>Click a table's header to toggle expand/collapse.</span>
+                </div>
+                {% for table, columns in db_schema.items() %}
+                <div class="schema-table-card">
+                    <div class="schema-table-summary" onclick="toggleSchemaTable('{{ table }}')" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-chevron-right schema-table-chevron" id="chevron-{{ table }}" style="font-size: 10px; transition: transform 0.2s; color: var(--text-muted);"></i>
+                            <i class="fas fa-table text-blue-500"></i>
+                            <span style="font-weight: 700;">{{ table }}</span>
+                        </div>
+                        <span class="col-count" onclick="insertTextAtCursor('{{ table }}'); event.stopPropagation();" title="Click to insert table name" style="cursor: pointer; background: rgba(59, 130, 246, 0.1); padding: 2px 6px; border-radius: 4px; font-size: 11px;">{{ columns|length }} cols</span>
+                    </div>
+                    <div class="schema-table-cols" id="cols-{{ table }}" style="display: none;">
+                        {% for col in columns %}
+                        <div class="schema-col-item" onclick="insertTextAtCursor('{{ col.name }}'); event.stopPropagation();">
+                            <div class="schema-col-name">
+                                {% if col.pk %}<i class="fas fa-key text-amber-500" style="font-size: 10px;"></i>{% endif %}
+                                <span>{{ col.name }}</span>
+                            </div>
+                            <span class="schema-col-type">{{ col.type }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
     </div>
 
-    <!-- Results Pane -->
-    <div id="results-pane">
-      <div style="height:36px;background:#0f172a;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;padding:0 12px;flex-shrink:0">
-        <span style="font-size:11px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:.08em"><i class="fas fa-terminal" style="margin-right:6px"></i>Results</span>
-        <button onclick="clearResults()" style="font-size:11px;color:#475569;background:none;border:none;cursor:pointer;padding:3px 8px;border-radius:4px" onmouseover="this.style.color='#94a3b8'" onmouseout="this.style.color='#475569'">
-          <i class="fas fa-eraser"></i>
-        </button>
-      </div>
-      <div id="result" class="scrollbar-dark" style="flex:1;overflow:auto;padding:0">
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#334155">
-          <i class="fas fa-vial" style="font-size:28px;margin-bottom:10px;opacity:.4"></i>
-          <p style="font-size:13px;font-weight:500">Run your query to see results</p>
+    <!-- Right Panels (Monaco Editor & Console Results) -->
+    <div id="right-panel">
+        <div id="editor-results-split">
+            <!-- Upper Monaco Code Editor Pane -->
+            <div id="editor-pane">
+                <div class="editor-header">
+                    <div class="editor-header-title">
+                        <i class="fas fa-terminal"></i> SQL Editor
+                    </div>
+                    <div class="editor-header-actions">
+                        <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Ctrl+Enter to run</span>
+                        <div class="nav-divider" style="height: 12px;"></div>
+                        <button onclick="toggleEditorTheme()" class="editor-header-action-btn" title="Toggle light/dark editor background">
+                            <i class="fas fa-adjust" id="editor-theme-btn-icon"></i> Style
+                        </button>
+                        <button onclick="resetEditor()" class="editor-header-action-btn" title="Restore starters template">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                        <div class="nav-divider" style="height: 12px;"></div>
+                        <button id="run-btn" onclick="submitQuery()" class="run-query-btn-top">
+                            <i class="fas fa-play"></i> Run Query
+                        </button>
+                    </div>
+                </div>
+                <div id="editor"></div>
+                
+                <!-- Silent form submissions via HTMX -->
+                <form id="query-form" style="display:none" hx-post="/run" hx-target="#result" hx-swap="innerHTML">
+                    <input type="hidden" name="question_id" value="{{ question.id }}">
+                    <input type="hidden" name="user_sql" id="user_sql_input">
+                    <input type="hidden" name="schema_name" value="{{ current_schema }}">
+                </form>
+            </div>
+
+            <!-- Lower Results / Console Drawer Pane -->
+            <div id="results-pane">
+                <div class="results-header">
+                    <div class="results-header-title">
+                        <i class="fas fa-terminal"></i> Console Output
+                    </div>
+                    <button onclick="clearResults()" class="results-header-clear-btn" title="Clear console">
+                        <i class="fas fa-eraser"></i> Clear
+                    </button>
+                </div>
+                
+                <div id="result" class="scrollbar-dark">
+                    <!-- Default initial workspace results screen -->
+                    <div class="results-empty-state">
+                        <i class="fas fa-terminal"></i>
+                        <h3>Console Terminal</h3>
+                        <p>Write your query and click "Run Query" (Ctrl + Enter) to see results and testcase validation.</p>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
+
+        <!-- Fixed Footer Action Panel (LEETCODE STYLE) -->
+        <div class="footer-bar">
+            <div class="footer-left">
+                <button id="console-toggle-btn" onclick="toggleConsole()" class="footer-btn">
+                    <i class="fas fa-terminal"></i> Console <i class="fas fa-chevron-up" id="console-indicator" style="margin-left: 2px;"></i>
+                </button>
+                <div class="nav-divider" style="height: 14px;"></div>
+                <div id="testcase-status-badge" class="status-badge-ready">
+                    <i class="fas fa-circle-notch"></i> Ready
+                </div>
+            </div>
+            
+            <div class="footer-right">
+                <!-- Shipped Run Query to Editor Header top-right -->
+            </div>
+        </div>
     </div>
-  </div>
 </div>
 
+<!-- Scripts libraries -->
 <script src="/static/js/htmx.min.js"></script>
 <script src="/static/js/confetti.browser.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
+
 <script>
-// ─── Tab switcher ────────────────────────────────────────────────
-function switchTab(name, btn) {
-  document.getElementById('tab-desc').style.display = name === 'desc' ? 'block' : 'none';
-  document.getElementById('tab-schema').style.display = name === 'schema' ? 'block' : 'none';
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-}
+    // Global Constants
+    const defaultSQL = {{ question.starter_sql | default('-- Write your SQL here\n', true) | tojson }};
+    const expectedSQL = {{ question.expected_sql | tojson }};
+    const dbSchema = {{ db_schema | tojson }};
+    window.questionData = {{ question | tojson }};
+    
+    // ─── LEFT PANEL TABS NAVIGATION SYSTEM ───
+    window.switchLeftTab = function(tabName) {
+        // Toggle tab button active classes
+        document.getElementById('tab-btn-description').classList.toggle('active', tabName === 'description');
+        document.getElementById('tab-btn-schema').classList.toggle('active', tabName === 'schema');
 
-// ─── Description formatter ───────────────────────────────────────
-function formatDesc(text) {
-  if (!text) return '';
-  let html = '';
-  const lines = text.split('\n').map(l => l.trim()).filter(l => l);
-  let inList = false;
-  for (const line of lines) {
-    if (line.match(/^\*\*Business Scenario\*\*/i)) {
-      if (inList) { html += '</ul>'; inList = false; }
-      const t = line.replace(/^\*\*Business Scenario\*\*:?\s*/i, '');
-      html += `<div style="background:#172554;border-left:3px solid #3b82f6;border-radius:6px;padding:10px 12px;margin-bottom:12px"><div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em"><i class="fas fa-briefcase" style="margin-right:5px"></i>Scenario</div><p style="font-size:13px;color:#bfdbfe;line-height:1.6">${t}</p></div>`;
-      continue;
+        // Toggle tab content visibility
+        document.getElementById('left-tab-content-description').classList.toggle('active', tabName === 'description');
+        document.getElementById('left-tab-content-schema').classList.toggle('active', tabName === 'schema');
+    };
+
+    window.toggleSchemaTable = function(tableName) {
+        const colsDiv = document.getElementById('cols-' + tableName);
+        const chevron = document.getElementById('chevron-' + tableName);
+        const isCollapsed = colsDiv.style.display === 'none' || !colsDiv.style.display;
+        
+        if (isCollapsed) {
+            colsDiv.style.display = 'block';
+            chevron.style.transform = 'rotate(90deg)';
+        } else {
+            colsDiv.style.display = 'none';
+            chevron.style.transform = 'rotate(0deg)';
+        }
+    };
+
+    // ─── PROBLEM DESCRIPTION PARSER (WITH AUTO CODE-STYLED METADATA) ───
+    function formatDesc(text) {
+        if (!text) return '';
+        
+        // 1. Spacing after periods followed by letters (e.g. "inclusive).Birth" -> "inclusive). Birth")
+        let processedText = text.replace(/\.([A-Z])/g, '. $1');
+        
+        // 2. Identify exact database table & column names to code-style them
+        const wordsToHighlight = new Set();
+        if (dbSchema) {
+            Object.keys(dbSchema).forEach(table => {
+                wordsToHighlight.add(table);
+                dbSchema[table].forEach(col => wordsToHighlight.add(col.name));
+            });
+        }
+        
+        // Include common SQL keywords that might show in instructions
+        const sqlKeywords = ['SELECT', 'WHERE', 'BETWEEN', 'IN', 'NULL', 'CASE', 'GROUP BY', 'HAVING', 'ORDER BY', 'ASC', 'DESC', 'COALESCE', 'JOIN', 'LEFT JOIN', 'INNER JOIN'];
+        sqlKeywords.forEach(k => wordsToHighlight.add(k));
+        
+        let html = '';
+        const lines = processedText.split('\n').map(l => l.trim());
+        let inList = false;
+        let inExample = false;
+        let exampleContent = '';
+        
+        for (let i = 0; i < lines.length; i++) {
+            let line = lines[i];
+            if (!line) continue;
+            
+            // Detect LeetCode-style Example Headers
+            if (line.match(/^\*\*Example/i) || line.match(/^Example:/i)) {
+                if (inList) { html += '</ul>'; inList = false; }
+                if (inExample) {
+                    html += `<div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;margin:16px 0 20px;">
+                                <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em"><i class="fas fa-desktop text-blue-500"></i> Example</div>
+                                <pre class="desc-schema-box">${exampleContent.trim()}</pre>
+                             </div>`;
+                    exampleContent = '';
+                }
+                inExample = true;
+                continue;
+            }
+            
+            if (inExample) {
+                if (line.match(/^\*\*Business Scenario\*\*/i) || line.match(/^\*\*Scenario\*\*/i) || line.startsWith('-') || line.match(/^\*\*Constraints\*\*/i) || line.match(/^Constraints:/i)) {
+                    html += `<div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;margin:16px 0 20px;">
+                                <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em"><i class="fas fa-desktop text-blue-500"></i> Example</div>
+                                <pre class="desc-schema-box">${exampleContent.trim()}</pre>
+                             </div>`;
+                    exampleContent = '';
+                    inExample = false;
+                    // Fallthrough to parse header
+                } else {
+                    exampleContent += line + '\n';
+                    continue;
+                }
+            }
+            
+            // Highlight Scenario
+            if (line.match(/^\*\*Business Scenario\*\*/i) || line.match(/^\*\*Scenario\*\*/i)) {
+                if (inList) { html += '</ul>'; inList = false; }
+                const t = line.replace(/^\*\*(Business )?Scenario\*\*:?\s*/i, '');
+                
+                let highlightedScenario = t.replace(/\b([a-zA-Z_0-9]+)\b/g, (match) => {
+                    if (wordsToHighlight.has(match) || wordsToHighlight.has(match.toUpperCase()) || wordsToHighlight.has(match.toLowerCase())) {
+                        return `<code>${match}</code>`;
+                    }
+                    return match;
+                }).replace(/'([^']+)'/g, "<code>'$1'</code>");
+                
+                html += `<div style="background:#172554;border-left:3px solid #3b82f6;border-radius:6px;padding:12px 14px;margin-bottom:14px">
+                            <div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em"><i class="fas fa-briefcase"></i> Scenario</div>
+                            <p style="font-size:13px;color:#bfdbfe;line-height:1.6">${highlightedScenario}</p>
+                         </div>`;
+                continue;
+            }
+
+            // Highlight Constraints Header
+            if (line.match(/^\*\*Constraints\*\*/i) || line.match(/^Constraints:/i)) {
+                if (inList) { html += '</ul>'; inList = false; }
+                html += `<div style="font-size:12px;font-weight:700;color:#ef4444;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.05em"><i class="fas fa-circle-exclamation"></i> Constraints</div>`;
+                continue;
+            }
+            
+            // Highlight list rows
+            if (line.startsWith('-')) {
+                if (!inList) { html += '<ul style="margin:10px 0 16px;padding-left:4px;list-style:none">'; inList = true; }
+                const content = line.slice(1).trim();
+                
+                let highlightedListRow = content.replace(/\b([a-zA-Z_0-9]+)\b/g, (match) => {
+                    if (wordsToHighlight.has(match) || wordsToHighlight.has(match.toUpperCase()) || wordsToHighlight.has(match.toLowerCase())) {
+                        return `<code>${match}</code>`;
+                    }
+                    return match;
+                }).replace(/'([^']+)'/g, "<code>'$1'</code>");
+                
+                html += `<li style="display:flex;gap:8px;font-size:13.5px;color:var(--text-secondary);padding:4px 0">
+                            <span style="color:var(--accent-blue);font-weight:bold">›</span>
+                            <span>${highlightedListRow}</span>
+                         </li>`;
+                continue;
+            }
+            
+            if (inList) { html += '</ul>'; inList = false; }
+            
+            // Highlight words & SQL single quotes inside standard Paragraph
+            let highlightedLine = line.replace(/\b([a-zA-Z_0-9]+)\b/g, (match) => {
+                if (wordsToHighlight.has(match) || wordsToHighlight.has(match.toUpperCase()) || wordsToHighlight.has(match.toLowerCase())) {
+                    return `<code>${match}</code>`;
+                }
+                return match;
+            }).replace(/'([^']+)'/g, "<code>'$1'</code>");
+            
+            html += `<p style="font-size:14px;color:var(--text-secondary);line-height:1.75;margin-bottom:12px">${highlightedLine}</p>`;
+        }
+        
+        if (inExample) {
+            html += `<div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;margin:16px 0 20px;">
+                        <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em"><i class="fas fa-desktop text-blue-500"></i> Example</div>
+                        <pre class="desc-schema-box">${exampleContent.trim()}</pre>
+                     </div>`;
+        }
+        if (inList) html += '</ul>';
+        return html;
     }
-    if (line.match(/^Hint:/i)) {
-      if (inList) { html += '</ul>'; inList = false; }
-      const t = line.replace(/^Hint:\s*/i, '');
-      html += `<div style="background:#422006;border-left:3px solid #f59e0b;border-radius:6px;padding:10px 12px;margin-top:14px"><div style="font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em"><i class="fas fa-lightbulb" style="margin-right:5px"></i>Hint</div><p style="font-size:13px;color:#fde68a;line-height:1.6">${t}</p></div>`;
-      continue;
+
+    // ─── DYNAMIC EXAMPLES AND CONSTRAINTS GENERATOR ───
+    function generateDynamicExamplesAndConstraints(questionId, descriptionHtml, expectedSQL) {
+        let html = descriptionHtml;
+        
+        let sqlLower = expectedSQL.toLowerCase();
+        let tablesUsed = [];
+        if (sqlLower.includes("patients")) tablesUsed.push("patients");
+        if (sqlLower.includes("admissions")) tablesUsed.push("admissions");
+        if (sqlLower.includes("doctors")) tablesUsed.push("doctors");
+        if (sqlLower.includes("province_names")) tablesUsed.push("province_names");
+        if (tablesUsed.length === 0) tablesUsed.push("patients");
+        
+        // 1. Table Schema Explanations (Unicode boxes like LeetCode)
+        tablesUsed.forEach(table => {
+            let asciiBox = "";
+            let explanation = "";
+            if (table === "patients") {
+                asciiBox = `+-------------+-------------+
+| Column Name | Type        |
++-------------+-------------+
+| patient_id  | INT         |
+| first_name  | VARCHAR(30) |
+| last_name   | VARCHAR(30) |
+| gender      | CHAR(1)     |
+| birth_date  | DATE        |
+| city        | VARCHAR(30) |
+| province_id | CHAR(2)     |
+| allergies   | VARCHAR(80) |
+| height      | INT         |
+| weight      | INT         |
++-------------+-------------+`;
+                explanation = `<code>patient_id</code> is the primary key (column with unique values) for this table.<br>This table contains vital records of hospital patients including name, gender, birth date, height, weight, city of residence, and known allergies.`;
+            } else if (table === "admissions") {
+                asciiBox = `+------------------+-------------+
+| Column Name      | Type        |
++------------------+-------------+
+| patient_id       | INT         |
+| admission_date   | DATE        |
+| discharge_date   | DATE        |
+| diagnosis        | VARCHAR(50) |
+| attending_doctor | INT         |
++------------------+-------------+`;
+                explanation = `<code>patient_id</code> and <code>admission_date</code> are key fields for this table.<br>This table contains hospital admission details, diagnosis descriptions, admission/discharge dates, and the attending doctor's ID.`;
+            } else if (table === "doctors") {
+                asciiBox = `+-------------+-------------+
+| Column Name | Type        |
++-------------+-------------+
+| doctor_id   | INT         |
+| first_name  | VARCHAR(30) |
+| last_name   | VARCHAR(30) |
+| specialty   | VARCHAR(30) |
++-------------+-------------+`;
+                explanation = `<code>doctor_id</code> is the primary key (column with unique values) for this table.<br>This table contains directory details of doctors, including their first and last names and medical specialty area.`;
+            } else if (table === "province_names") {
+                asciiBox = `+---------------+-------------+
+| Column Name   | Type        |
++---------------+-------------+
+| province_id   | CHAR(2)     |
+| province_name | VARCHAR(30) |
++---------------+-------------+`;
+                explanation = `<code>province_id</code> is the primary key (column with unique values) for this table.<br>This lookup table maps two-letter province codes to their full names (e.g., 'ON' to 'Ontario').`;
+            }
+            
+            html += `
+            <div style="margin: 20px 0 24px 0;">
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Table: <span style="font-family: monospace; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px;">${table}</span></div>
+                <pre class="desc-ascii-box">${asciiBox}</pre>
+                <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; padding-left: 4px;">${explanation}</div>
+            </div>
+            `;
+        });
+
+        // 2. Examples (Sample Input / Output tables)
+        let primaryTable = tablesUsed[0];
+        let sampleInput = "";
+        let sampleOutput = "";
+        
+        if (primaryTable === "patients") {
+            sampleInput = `<b>patients Table:</b>
++------------+------------+-----------+------------+-----------+
+| patient_id | first_name | last_name | birth_date | city      |
++------------+------------+-----------+------------+-----------+
+| 1          | John       | Smith     | 1984-05-12 | Toronto   |
+| 2          | Mary       | Jones     | 1992-10-23 | Montreal  |
+| 3          | David      | Lee       | 1989-03-04 | Toronto   |
++------------+------------+-----------+------------+-----------+`;
+            
+            if (questionId == 6) { // Age Range with BETWEEN
+                sampleOutput = `+------------+------------+-----------+------------+-----------+
+| patient_id | first_name | last_name | birth_date | city      |
++------------+------------+-----------+------------+-----------+
+| 1          | John       | Smith     | 1984-05-12 | Toronto   |
+| 3          | David      | Lee       | 1989-03-04 | Toronto   |
++------------+------------+-----------+------------+-----------+`;
+            } else if (questionId == 5) { // Starts with J
+                sampleOutput = `+------------+------------+-----------+------------+-----------+
+| patient_id | first_name | last_name | birth_date | city      |
++------------+------------+-----------+------------+-----------+
+| 1          | John       | Smith     | 1984-05-12 | Toronto   |
++------------+------------+-----------+------------+-----------+`;
+            } else if (questionId == 7) { // city IN
+                sampleOutput = `+------------+------------+-----------+------------+-----------+
+| patient_id | first_name | last_name | birth_date | city      |
++------------+------------+-----------+------------+-----------+
+| 1          | John       | Smith     | 1984-05-12 | Toronto   |
+| 2          | Mary       | Jones     | 1992-10-23 | Montreal  |
+| 3          | David      | Lee       | 1989-03-04 | Toronto   |
++------------+------------+-----------+------------+-----------+`;
+            } else {
+                sampleOutput = `+------------+------------+
+| first_name | last_name  |
++------------+------------+
+| John       | Smith      |
+| David      | Lee        |
++------------+------------+`;
+            }
+        } else if (primaryTable === "admissions") {
+            sampleInput = `<b>admissions Table:</b>
++------------+-------------+-----------------+-----------------+
+| patient_id | doctor_id   | admission_date  | discharge_date  |
++------------+-------------+-----------------+-----------------+
+| 1          | 10          | 2023-01-10      | 2023-01-15      |
+| 2          | 11          | 2023-02-14      | 2023-02-18      |
++------------+-------------+-----------------+-----------------+`;
+            sampleOutput = `+------------+-------------+
+| patient_id | doctor_id   |
++------------+-------------+
+| 1          | 10          |
++------------+-------------+`;
+        } else if (primaryTable === "doctors") {
+            sampleInput = `<b>doctors Table:</b>
++-----------+------------+-----------+----------------+
+| doctor_id | first_name | last_name | specialty      |
++-----------+------------+-----------+----------------+
+| 10        | Lisa       | Wong      | Cardiology     |
+| 11        | Alan       | Turing    | Neurology      |
++-----------+------------+-----------+----------------+`;
+            sampleOutput = `+------------+-----------+
+| first_name | specialty |
++------------+-----------+
+| Lisa       | Cardiology|
++------------+-----------+`;
+        } else {
+            sampleInput = `<b>province_names Table:</b>
++---------------+---------------+
+| province_id   | province_name |
++---------------+---------------+
+| ON            | Ontario       |
+| QC            | Quebec        |
++---------------+---------------+`;
+            sampleOutput = `+---------------+
+| province_name |
++---------------+
+| Ontario       |
++---------------+`;
+        }
+
+        html += `
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
+            <i class="fas fa-desktop text-blue-500"></i> Example
+        </div>
+        <div style="background: rgba(255,255,255,0.015); border: 1px solid var(--border-primary); border-radius: 8px; padding: 14px 16px; margin-bottom: 20px;">
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase;">Sample Input</div>
+            <pre class="desc-sample-input">${sampleInput}</pre>
+            
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase;">Sample Output</div>
+            <pre class="desc-sample-output">${sampleOutput}</pre>
+        </div>
+        
+        <!-- Premium Static Constraints & Rules box -->
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
+            <i class="fas fa-circle-exclamation text-rose-500"></i> Constraints & Instructions
+        </div>
+        <ul style="list-style: none; margin-bottom: 24px;">
+            <li style="display: flex; gap: 8px; font-size: 13px; color: var(--text-secondary); padding: 4px 0;">
+                <span style="color: #ef4444; font-weight: bold;">›</span>
+                <span>The query must be valid Standard SQL syntax.</span>
+            </li>
+            <li style="display: flex; gap: 8px; font-size: 13px; color: var(--text-secondary); padding: 4px 0;">
+                <span style="color: #ef4444; font-weight: bold;">›</span>
+                <span>Primary key columns cannot contain duplicate or <code>NULL</code> values.</span>
+            </li>
+            <li style="display: flex; gap: 8px; font-size: 13px; color: var(--text-secondary); padding: 4px 0;">
+                <span style="color: #ef4444; font-weight: bold;">›</span>
+                <span>Date fields must strictly match the <code>YYYY-MM-DD</code> ISO layout.</span>
+            </li>
+        </ul>
+        `;
+        
+        return html;
     }
-    if (line.startsWith('-')) {
-      if (!inList) { html += '<ul style="margin:10px 0;padding-left:0;list-style:none">'; inList = true; }
-      html += `<li style="display:flex;gap:8px;font-size:13px;color:#94a3b8;padding:3px 0"><span style="color:#3b82f6;margin-top:4px">›</span><span>${line.slice(1).trim()}</span></li>`;
-      continue;
+
+    let formattedDesc = formatDesc({{ question.description | tojson }});
+    if (!formattedDesc.includes("Example") && !formattedDesc.includes("Example:")) {
+        formattedDesc = generateDynamicExamplesAndConstraints({{ question.id }}, formattedDesc, expectedSQL);
     }
-    if (inList) { html += '</ul>'; inList = false; }
-    html += `<p style="font-size:14px;color:#94a3b8;line-height:1.8;margin-bottom:10px">${line}</p>`;
-  }
-  if (inList) html += '</ul>';
-  return html;
-}
+    document.getElementById('q-description').innerHTML = formattedDesc;
 
-document.getElementById('q-description').innerHTML = formatDesc({{ question.description | tojson }});
+    // ─── INTELLIGENT QUERY HINT GENERATOR ───
+    function generateHint(expectedSQL) {
+        if (!expectedSQL) return "Study the table schemas and write a standard query matching the required results.";
+        const sql = expectedSQL.toLowerCase();
+        let hints = [];
+        
+        if (sql.includes("join")) {
+            hints.push("This problem requires pulling data from multiple tables. Use an <code>INNER JOIN</code> or <code>LEFT JOIN</code> to connect them using their corresponding ID key field (e.g. <code>table1.id = table2.table1_id</code>).");
+        }
+        if (sql.includes("group by")) {
+            hints.push("You need to aggregate rows. Use a function like <code>COUNT(*)</code>, <code>SUM()</code>, or <code>AVG()</code> and combine it with a <code>GROUP BY</code> clause at the bottom.");
+        }
+        if (sql.includes("having")) {
+            hints.push("To filter aggregated group metrics (like groups with count > 5), use a <code>HAVING</code> clause instead of a <code>WHERE</code> clause since <code>WHERE</code> filters before grouping occurs.");
+        }
+        if (sql.includes("where")) {
+            hints.push("Use a <code>WHERE</code> condition to filter out records that don't meet your criteria before processing aggregates.");
+        }
+        if (sql.includes("like")) {
+            hints.push("Use pattern matching. Combine the <code>LIKE</code> operator with the wildcard percentage sign (<code>%</code>) to match varying character lengths.");
+        }
+        if (sql.includes("order by")) {
+            hints.push("Sort your results with an <code>ORDER BY</code> clause. Sort values ascending (<code>ASC</code>) by default, or add <code>DESC</code> for descending.");
+        }
+        if (sql.includes("coalesce")) {
+            hints.push("Convert null column results to standard values by wrapping them with the <code>COALESCE(column, fallback_value)</code> function.");
+        }
+        if (sql.includes("subquery") || sql.includes("with") || (sql.match(/select/g) || []).length > 1) {
+            hints.push("Consider writing a subquery nested in the WHERE/FROM clauses or define a Common Table Expression (CTE) using the <code>WITH</code> statement to simplify query steps.");
+        }
+        
+        if (hints.length === 0) {
+            hints.push("Write a standard <code>SELECT</code> statement. Verify table column names and make sure the casing matches the schema definitions.");
+        }
+        
+        return hints.join("<br><br>");
+    }
+    
+    // Safely inject dynamically generated query hints
+    const hintPlaceholder = document.getElementById('dynamic-hint-placeholder');
+    if (hintPlaceholder) {
+        const customHints = {{ question.hints | tojson | default('null', true) }};
+        if (customHints && customHints.length > 0) {
+            hintPlaceholder.innerHTML = customHints.map(h => `<div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: flex-start;"><i class="fas fa-lightbulb text-amber-500" style="margin-top: 3px;"></i><span>${h}</span></div>`).join("");
+        } else {
+            hintPlaceholder.innerHTML = generateHint(expectedSQL);
+        }
+    }
 
-// ─── Split.js ────────────────────────────────────────────────────
-const horizSplit = Split(['#left-panel', '#right-panel'], {
-  sizes: [38, 62], minSize: [280, 380], gutterSize: 6,
-  onDrag: () => { if (window.sqlEditor) window.sqlEditor.layout(); }
-});
-const vertSplit = Split(['#editor-pane', '#results-pane'], {
-  direction: 'vertical', sizes: [62, 38], minSize: [150, 80], gutterSize: 6,
-  onDrag: () => { if (window.sqlEditor) window.sqlEditor.layout(); }
-});
+    // Toggles the dynamic hint accordion with a height animation
+    window.toggleHintAccordion = function() {
+        const card = document.querySelector('.hint-accordion-card');
+        const content = document.getElementById('hint-accordion-content');
+        if (!card || !content) return;
+        
+        card.classList.toggle('open');
+        if (card.classList.contains('open')) {
+            content.style.maxHeight = content.scrollHeight + "px";
+        } else {
+            content.style.maxHeight = "0px";
+        }
+    };
 
-// ─── Monaco ──────────────────────────────────────────────────────
-const defaultSQL = {{ question.starter_sql | default('-- Write your SQL here\n', true) | tojson }};
-require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' }});
-require(['vs/editor/editor.main'], function() {
-  window.sqlEditor = monaco.editor.create(document.getElementById('editor'), {
-    value: defaultSQL,
-    language: 'sql',
-    theme: 'vs-dark',
-    fontFamily: "'Fira Code', 'Consolas', monospace",
-    fontSize: 14,
-    minimap: { enabled: false },
-    automaticLayout: true,
-    scrollBeyondLastLine: false,
-    padding: { top: 14, bottom: 14 },
-    lineNumbersMinChars: 3,
-  });
-  window.sqlEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, submitQuery);
-});
+    // ─── CONSOLE toggle ───
+    let consoleExpanded = false; // Collapsed by default!
+    function toggleConsole() {
+        const indicator = document.getElementById('console-indicator');
+        if (consoleExpanded) {
+            // Collapses the second pane (results)
+            vertSplit.setSizes([100, 0]);
+            indicator.className = 'fas fa-chevron-up';
+            consoleExpanded = false;
+        } else {
+            // Restores the split size (giving tall height to editor)
+            vertSplit.setSizes([72, 28]);
+            indicator.className = 'fas fa-chevron-down';
+            consoleExpanded = true;
+        }
+    }
 
-// ─── Query submit ─────────────────────────────────────────────────
-function submitQuery() {
-  if (!window.sqlEditor) return;
-  const sql = window.sqlEditor.getValue();
-  document.getElementById('user_sql_input').value = sql;
-  const btn = document.getElementById('run-btn');
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:11px"></i> Running…';
-  btn.disabled = true;
-  const form = document.getElementById('query-form');
-  htmx.trigger(form, 'submit');
-}
+    // ─── SPLIT.JS GRID LAYOUT ───
+    const horizSplit = Split(['#left-panel', '#right-panel'], {
+        sizes: [35, 65], // Left Panel (exactly 35% width)
+        minSize: [300, 400],
+        gutterSize: 8,
+        onDrag: () => { if (window.sqlEditor) window.sqlEditor.layout(); }
+    });
+    
+    const vertSplit = Split(['#editor-pane', '#results-pane'], {
+        direction: 'vertical',
+        sizes: [100, 0], // Collapsed by default!
+        minSize: [160, 0], // Allows collapse to 0
+        gutterSize: 8,
+        onDrag: () => { if (window.sqlEditor) window.sqlEditor.layout(); }
+    });
 
-function resetEditor() {
-  if (window.sqlEditor) window.sqlEditor.setValue(defaultSQL);
-}
-function clearResults() {
-  document.getElementById('result').innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#334155"><i class="fas fa-vial" style="font-size:28px;margin-bottom:10px;opacity:.4"></i><p style="font-size:13px;font-weight:500">Run your query to see results</p></div>';
-}
+    // ─── MONACO EDITOR INITIALIZATION (DYNAMIC LAZY LOADER) ───
+    let monacoLoading = false;
+    function loadMonaco() {
+        console.log("loadMonaco triggered, current editor:", !!window.sqlEditor, "loading:", monacoLoading);
+        if (window.sqlEditor || monacoLoading) return;
+        monacoLoading = true;
 
-// ─── HTMX hooks ──────────────────────────────────────────────────
-document.body.addEventListener('htmx:configRequest', function(e) {
-  if (window.sqlEditor) e.detail.parameters['user_sql'] = window.sqlEditor.getValue();
-});
-document.body.addEventListener('htmx:afterRequest', function() {
-  const btn = document.getElementById('run-btn');
-  btn.innerHTML = '<i class="fas fa-play" style="font-size:11px"></i> Run Code';
-  btn.disabled = false;
-});
-document.body.addEventListener('htmx:afterSwap', function(e) {
-  if (e.detail.target.id !== 'result') return;
-  try {
-    const json = JSON.parse(e.detail.xhr.response);
-    renderResult(json);
-  } catch(_) {}
-});
+        const script = document.createElement('script');
+        script.src = "https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js";
+        script.onload = () => {
+            console.log("Monaco loader.js loaded successfully");
+            initMonaco();
+        };
+        script.onerror = (err) => {
+            console.error("Failed to load Monaco loader.js:", err);
+            const skeleton = document.getElementById('editor');
+            if (skeleton) skeleton.innerHTML = '<div class="p-4 text-red-500">Failed to load editor. Please check your internet connection.</div>';
+        };
+        document.head.appendChild(script);
+    }
 
-// ─── Pagination state ────────────────────────────────────────────
-let allRows = [], allColumns = [], currentPage = 1;
-const pageSize = 15;
+    function initMonaco() {
+        console.log("initMonaco starting...");
+        if (typeof require === 'undefined') {
+            console.error("require is not defined after loader.js load!");
+            return;
+        }
 
-function renderResult(resp) {
-  const container = document.getElementById('result');
-  if (!resp.result.success) {
-    container.innerHTML = `<div class="slide-up" style="padding:16px;background:#1c0a0a;border-left:3px solid #ef4444;margin:12px;border-radius:6px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><i class="fas fa-exclamation-circle" style="color:#ef4444"></i><span style="color:#fca5a5;font-weight:700;font-size:13px">SQL Error</span></div><pre style="font-size:12px;font-family:'Fira Code',monospace;color:#fecaca;white-space:pre-wrap;line-height:1.6">${resp.result.error || 'Unknown error'}</pre></div>`;
-    return;
-  }
-  allRows = resp.result.rows || [];
-  allColumns = resp.result.columns || [];
-  currentPage = 1;
+        window.MonacoEnvironment = {
+            getWorkerUrl: function(workerId, label) {
+                console.log("Monaco getWorkerUrl triggered for label:", label);
+                return `data:text/javascript;charset=utf-8,${encodeURIComponent(`
+                    self.MonacoEnvironment = {
+                        baseUrl: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/'
+                    };
+                    importScripts('https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/base/worker/workerMain.js');`
+                )}`;
+            }
+        };
 
-  // Badge
-  let badge = '';
-  if (resp.correct === true) {
-    if (typeof confetti === 'function') confetti({ particleCount: 180, spread: 80, origin: { y: 0.6 }, colors: ['#3b82f6','#10b981','#f59e0b','#ec4899'] });
-    badge = `<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:#052e16;color:#4ade80;border-radius:20px;font-size:12px;font-weight:700"><i class="fas fa-check-circle"></i>Correct!</span>`;
-  } else if (resp.correct === false) {
-    badge = `<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:#431407;color:#fb923c;border-radius:20px;font-size:12px;font-weight:700"><i class="fas fa-times-circle"></i>Incorrect</span>`;
-  }
+        console.log("require.config sets. Loading vs/editor/editor.main...");
+        require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' }});
+        
+        require(['vs/editor/editor.main'], function() {
+            console.log("vs/editor/editor.main loaded. Defining custom theme...");
+            // Define Custom Premium theme
+            monaco.editor.defineTheme('sqlPracticeTheme', {
+                base: 'vs-dark',
+                inherit: true,
+                rules: [
+                    { token: 'keyword', foreground: '38bdf8', fontStyle: 'bold' },
+                    { token: 'string', foreground: '34d399' },
+                    { token: 'number', foreground: 'fbbf24' },
+                    { token: 'comment', foreground: '64748b', fontStyle: 'italic' },
+                ],
+                colors: {
+                    'editor.background': '#090d16',
+                    'editor.lineHighlightBackground': '#1e293b33',
+                    'editorLineNumber.foreground': '#475569',
+                    'editorLineNumber.activeForeground': '#3b82f6',
+                    'editor.selectionBackground': '#1e293b88',
+                    'editor.inactiveSelectionBackground': '#1e293b44'
+                }
+            });
 
-  // Expected
-  let expectedBlock = '';
-  if (resp.correct === false && resp.expected) {
-    const safe = resp.expected.replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    expectedBlock = `<details style="margin:8px 12px;background:#1e293b;border:1px solid #334155;border-radius:8px;overflow:hidden"><summary style="padding:10px 14px;cursor:pointer;list-style:none;font-size:12px;font-weight:700;color:#f59e0b;display:flex;align-items:center;gap:8px"><i class="fas fa-lightbulb"></i>See Expected Solution <i class="fas fa-chevron-down" style="margin-left:auto;font-size:10px"></i></summary><div style="padding:0 14px 14px"><pre style="background:#0f172a;border:1px solid #334155;border-radius:6px;padding:12px;font-size:12px;font-family:'Fira Code',monospace;color:#e2e8f0;white-space:pre-wrap;overflow-x:auto;margin-top:10px">${safe}</pre></div></details>`;
-  }
+            console.log("Creating monaco editor instance in '#editor'...");
+            const editorContainer = document.getElementById('editor');
+            if (!editorContainer) {
+                console.error("CRITICAL ERROR: #editor container not found in DOM!");
+                return;
+            }
+            
+            try {
+                window.sqlEditor = monaco.editor.create(editorContainer, {
+                    value: defaultSQL,
+                    language: 'sql',
+                    theme: (localStorage.getItem('appTheme') || 'dark') === 'light' ? 'vs-light' : 'sqlPracticeTheme',
+                    fontFamily: "'Fira Code', 'Consolas', monospace",
+                    fontSize: 14,
+                    minimap: { enabled: false },
+                    automaticLayout: true,
+                    scrollBeyondLastLine: false,
+                    padding: { top: 16, bottom: 16 },
+                    lineNumbersMinChars: 3,
+                    renderLineHighlight: 'all',
+                    cursorBlinking: 'smooth',
+                    cursorSmoothCaretAnimation: 'on'
+                });
+                console.log("Monaco editor instance created successfully!");
+                window.sqlEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, submitQuery);
+                
+                // Force initial layout check
+                setTimeout(() => {
+                    if (window.sqlEditor) window.sqlEditor.layout();
+                }, 100);
+            } catch (e) {
+                console.error("CRITICAL ERROR during monaco.editor.create:", e);
+            }
+        }, function(err) {
+            console.error("Require load failed for vs/editor/editor.main:", err);
+        });
+    }
 
-  container.innerHTML = `<div class="slide-up"><div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #1e293b"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:13px;font-weight:700;color:#e2e8f0">Results</span><span style="font-size:11px;color:#475569">${allRows.length} rows</span></div>${badge}</div>${expectedBlock}<div id="table-wrapper" style="overflow-x:auto"></div><div id="pagination-controls" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;border-top:1px solid #1e293b"></div></div>`;
-  renderPage(1);
-}
+    // Trigger dynamic loading on page load / DOM ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("DOMContentLoaded: triggering loadMonaco");
+            loadMonaco();
+        });
+    } else {
+        console.log("DOM already ready: triggering loadMonaco");
+        loadMonaco();
+    }
 
-window.renderPage = function(page) {
-  const tw = document.getElementById('table-wrapper');
-  const pc = document.getElementById('pagination-controls');
-  if (!tw) return;
-  if (!allRows.length) {
-    tw.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;padding:24px;color:#475569"><i class="fas fa-check-circle" style="font-size:24px;color:#22c55e;margin-bottom:8px"></i><span style="font-size:13px">Query ran successfully · 0 rows</span></div>`;
-    if (pc) pc.innerHTML = '';
-    return;
-  }
-  const total = Math.ceil(allRows.length / pageSize);
-  page = Math.max(1, Math.min(page, total));
-  currentPage = page;
-  const pageRows = allRows.slice((page-1)*pageSize, page*pageSize);
-  tw.innerHTML = `<table><thead><tr>${allColumns.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${pageRows.map(r=>`<tr>${allColumns.map(c=>`<td>${r[c]??'<span style="color:#475569;font-style:italic">NULL</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  if (pc) pc.innerHTML = total > 1 ? `<button onclick="renderPage(${page-1})" ${page===1?'disabled':''} style="padding:4px 10px;background:#1e293b;border:1px solid #334155;color:#94a3b8;border-radius:5px;font-size:12px;cursor:pointer" ${page===1?'style="opacity:.4;cursor:not-allowed"':''}>Prev</button><span style="font-size:12px;color:#475569">Page ${page} / ${total}</span><button onclick="renderPage(${page+1})" ${page===total?'disabled':''} style="padding:4px 10px;background:#1e293b;border:1px solid #334155;color:#94a3b8;border-radius:5px;font-size:12px;cursor:pointer">Next</button>` : '';
-};
+    // Reduced safety fallback
+    setTimeout(() => {
+        if (!monacoLoading) {
+            console.log("Fallback loading triggered after 1.5s");
+            loadMonaco();
+        }
+    }, 1500);
+
+    // ─── CLICK TO INSERT AT CURSOR UTILITY ───
+    window.insertTextAtCursor = function(text) {
+        if (!window.sqlEditor) return;
+        const selection = window.sqlEditor.getSelection();
+        const range = new monaco.Range(
+            selection.startLineNumber,
+            selection.startColumn,
+            selection.endLineNumber,
+            selection.endColumn
+        );
+        const textEdit = { range: range, text: text, forceMoveMarkers: true };
+        window.sqlEditor.executeEdits("schema-insert", [textEdit]);
+        window.sqlEditor.focus();
+        
+        // Dynamic notification toast
+        const badge = document.getElementById('testcase-status-badge');
+        const prevContent = badge.innerHTML;
+        const prevClass = badge.className;
+        badge.className = 'status-badge-ready';
+        badge.innerHTML = `<i class="fas fa-edit"></i> Inserted "${text}"`;
+        setTimeout(() => {
+            badge.className = prevClass;
+            badge.innerHTML = prevContent;
+        }, 1500);
+    };
+
+    // ─── MONACO EDITOR THEME TOGGLER ───
+    let localTheme = 'dark';
+    window.toggleEditorTheme = function() {
+        const btnIcon = document.getElementById('editor-theme-btn-icon');
+        if (localTheme === 'dark') {
+            monaco.editor.setTheme('vs-light');
+            if (btnIcon) btnIcon.className = 'fas fa-adjust text-amber-500';
+            localTheme = 'light';
+        } else {
+            monaco.editor.setTheme('sqlPracticeTheme');
+            if (btnIcon) btnIcon.className = 'fas fa-adjust';
+            localTheme = 'dark';
+        }
+    };
+
+    // ─── PERSISTENT THEME MANAGEMENT ───
+    let appTheme = localStorage.getItem('appTheme') || 'dark';
+
+    // Synchronize current theme state to DOM elements on load
+    (function syncThemeOnLoad() {
+        const icon = document.getElementById('theme-icon');
+        const btnIcon = document.getElementById('editor-theme-btn-icon');
+        if (appTheme === 'light') {
+            document.body.classList.add('light-theme');
+            if (icon) icon.className = 'fas fa-sun text-amber-500';
+            if (btnIcon) btnIcon.className = 'fas fa-adjust text-amber-500';
+            localTheme = 'light';
+        } else {
+            document.body.classList.remove('light-theme');
+            if (icon) icon.className = 'fas fa-moon';
+            if (btnIcon) btnIcon.className = 'fas fa-adjust';
+            localTheme = 'dark';
+        }
+    })();
+
+    window.toggleTheme = function() {
+        const icon = document.getElementById('theme-icon');
+        const btnIcon = document.getElementById('editor-theme-btn-icon');
+        if (appTheme === 'dark') {
+            document.body.classList.add('light-theme');
+            if (icon) icon.className = 'fas fa-sun text-amber-500';
+            if (window.sqlEditor) monaco.editor.setTheme('vs-light');
+            if (btnIcon) btnIcon.className = 'fas fa-adjust text-amber-500';
+            localTheme = 'light';
+            appTheme = 'light';
+            localStorage.setItem('appTheme', 'light');
+        } else {
+            document.body.classList.remove('light-theme');
+            if (icon) icon.className = 'fas fa-moon';
+            if (window.sqlEditor) monaco.editor.setTheme('sqlPracticeTheme');
+            if (btnIcon) btnIcon.className = 'fas fa-adjust';
+            localTheme = 'dark';
+            appTheme = 'dark';
+            localStorage.setItem('appTheme', 'dark');
+        }
+    };
+
+    // ─── QUERY SUBMISSION PROCESSOR ───
+    function submitQuery() {
+        if (!window.sqlEditor) return;
+        const sql = window.sqlEditor.getValue();
+        document.getElementById('user_sql_input').value = sql;
+        
+        // Show loading status in the console & footer status badge
+        const runBtn = document.getElementById('run-btn');
+        runBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running…';
+        runBtn.disabled = true;
+
+        const statusBadge = document.getElementById('testcase-status-badge');
+        statusBadge.className = 'status-badge-running';
+        statusBadge.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Evaluating query...';
+
+        // Auto-expand console pane if collapsed
+        if (!consoleExpanded) {
+            toggleConsole();
+        }
+
+        const form = document.getElementById('query-form');
+        htmx.trigger(form, 'submit');
+    }
+
+    function resetEditor() {
+        if (window.sqlEditor) window.sqlEditor.setValue(defaultSQL);
+    }
+    
+    function clearResults() {
+        document.getElementById('result').innerHTML = `
+            <div class="results-empty-state">
+                <i class="fas fa-terminal"></i>
+                <h3>Console Terminal</h3>
+                <p>Write your query and click "Run Query" (Ctrl + Enter) to see results and testcase validation.</p>
+            </div>`;
+        const statusBadge = document.getElementById('testcase-status-badge');
+        statusBadge.className = 'status-badge-ready';
+        statusBadge.innerHTML = '<i class="fas fa-circle-notch"></i> Ready';
+    }
+
+    // ─── HTMX DYNAMIC HOOKS AND PARSERS ───
+    document.body.addEventListener('htmx:configRequest', function(e) {
+        if (window.sqlEditor) e.detail.parameters['user_sql'] = window.sqlEditor.getValue();
+    });
+
+    document.body.addEventListener('htmx:afterRequest', function() {
+        const runBtn = document.getElementById('run-btn');
+        runBtn.innerHTML = '<i class="fas fa-play"></i> Run Query';
+        runBtn.disabled = false;
+    });
+
+    document.body.addEventListener('htmx:afterSwap', function(e) {
+        if (e.detail.target.id !== 'result') return;
+        try {
+            const json = JSON.parse(e.detail.xhr.response);
+            renderResult(json);
+        } catch(_) {}
+    });
+
+    // ─── PAGINATION / RESULT RENDERING LAYER ───
+    let allRows = [], allColumns = [], currentPage = 1;
+    const pageSize = 15;
+
+    function renderResult(resp) {
+        const container = document.getElementById('result');
+        const statusBadge = document.getElementById('testcase-status-badge');
+        
+        // 1. Check for SQL Syntax Errors
+        if (!resp.result.success) {
+            statusBadge.className = 'status-badge-error';
+            statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> SQL Error';
+
+            container.innerHTML = `
+                <div class="results-container">
+                    <div class="results-error-card">
+                        <div class="results-error-header">
+                            <i class="fas fa-triangle-exclamation"></i>
+                            <span>SQL Compilation/Runtime Error</span>
+                        </div>
+                        <pre class="results-error-pre">${resp.result.error || 'Unknown query parsing error'}</pre>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        allRows = resp.result.rows || [];
+        allColumns = resp.result.columns || [];
+        currentPage = 1;
+
+        // 2. Set correctness indicators
+        let isCorrect = resp.correct === true;
+        let correctnessHeader = '';
+        
+        if (isCorrect) {
+            statusBadge.className = 'status-badge-accepted';
+            statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> Accepted';
+            
+            // Celebration confetti
+            if (typeof confetti === 'function') {
+                confetti({ 
+                    particleCount: 160, 
+                    spread: 80, 
+                    origin: { y: 0.6 },
+                    colors: ['#3b82f6', '#10b981', '#fbbf24', '#6366f1'] 
+                });
+            }
+
+            correctnessHeader = `
+                <div class="results-status-strip correct-strip">
+                    <span><i class="fas fa-circle-check"></i> Correct Solution! All Test Cases Passed.</span>
+                </div>`;
+        } else {
+            statusBadge.className = 'status-badge-failed';
+            statusBadge.innerHTML = '<i class="fas fa-times-circle"></i> Wrong Answer';
+
+            correctnessHeader = `
+                <div class="results-status-strip incorrect-strip">
+                    <span><i class="fas fa-circle-xmark"></i> Incorrect Output. Expected rows/columns do not match.</span>
+                </div>`;
+        }
+
+        // 3. Expected SQL code representation block
+        let solutionBlock = '';
+        if (resp.expected) {
+            const safeSql = resp.expected.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            
+            if (isCorrect) {
+                // Instantly revealed for successful users
+                solutionBlock = `
+                    <div class="solution-card-wrapper">
+                        <div class="solution-card-header">
+                            <span><i class="fas fa-check-double text-emerald-500"></i> Reference SQL Solution</span>
+                            <button class="copy-solution-btn" onclick="copySolution()"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="solution-card-body revealed">
+                            <pre class="solution-code-pre"><code>${safeSql}</code></pre>
+                        </div>
+                    </div>`;
+            } else {
+                // Collapsible under "Show Solution" button for incorrect runs
+                solutionBlock = `
+                    <div class="solution-card-wrapper" style="border-color: rgba(245, 158, 11, 0.2);">
+                        <div class="solution-card-header" style="background: rgba(245, 158, 11, 0.03); color: #fbbf24;">
+                            <span><i class="fas fa-lightbulb"></i> View expected code to learn</span>
+                            <button class="copy-solution-btn" onclick="copySolution()" style="border-color: rgba(245, 158, 11, 0.3); color: #fde68a;"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="solution-card-body" id="incorrect-solution-body">
+                            <pre class="solution-code-pre"><code>${safeSql}</code></pre>
+                        </div>
+                    </div>
+                    <button class="solution-show-btn" id="show-solution-action" onclick="revealIncorrectSolution()">
+                        <i class="fas fa-eye"></i> Show Reference Solution
+                    </button>`;
+            }
+        }
+
+        // 4. Update the actual table rows wrapper inside the results pane
+        container.innerHTML = `
+            <div class="results-container">
+                ${correctnessHeader}
+                ${solutionBlock}
+                
+                <div class="results-table-section">
+                    <div class="results-table-header">
+                        <span>Query Output Results</span>
+                        <span class="row-count">${allRows.length} rows returned</span>
+                    </div>
+                    <div id="table-wrapper" class="results-table-wrapper"></div>
+                    <div id="pagination-controls" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:#0f172a;border-top:1px solid var(--border-primary)"></div>
+                </div>
+            </div>`;
+            
+        renderPage(1);
+    }
+
+    // ─── REVEAL SOLUTION TRIGGERS ───
+    window.revealIncorrectSolution = function() {
+        const body = document.getElementById('incorrect-solution-body');
+        const btn = document.getElementById('show-solution-action');
+        if (body) {
+            body.classList.add('revealed');
+        }
+        if (btn) {
+            btn.style.display = 'none';
+        }
+    };
+
+    window.copySolution = function() {
+        const pre = document.querySelector('.solution-code-pre code');
+        if (!pre) return;
+        
+        navigator.clipboard.writeText(pre.innerText).then(() => {
+            const btn = document.querySelector('.copy-solution-btn');
+            btn.innerHTML = '<i class="fas fa-check text-emerald-500"></i> Copied!';
+            setTimeout(() => {
+                btn.innerHTML = '<i class="far fa-copy"></i> Copy';
+            }, 2000);
+        });
+    };
+
+    // ─── RESULTS TABLE PAGINATION ENGINE ───
+    window.renderPage = function(page) {
+        const tw = document.getElementById('table-wrapper');
+        const pc = document.getElementById('pagination-controls');
+        if (!tw) return;
+        
+        if (!allRows.length) {
+            tw.innerHTML = `
+                <div style="display:flex;flex-direction:column;align-items:center;padding:32px;color:var(--text-muted);text-align:center;">
+                    <i class="fas fa-info-circle" style="font-size:24px;color:var(--accent-blue);margin-bottom:8px;opacity:0.6;"></i>
+                    <span style="font-size:13px;font-weight:500;">Query executed successfully with 0 rows returned.</span>
+                </div>`;
+            if (pc) pc.innerHTML = '';
+            return;
+        }
+
+        const total = Math.ceil(allRows.length / pageSize);
+        page = Math.max(1, Math.min(page, total));
+        currentPage = page;
+        
+        const pageRows = allRows.slice((page-1)*pageSize, page*pageSize);
+        
+        tw.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        ${allColumns.map(c => `<th>${c}</th>`).join('')}
+                    </tr>
+                </thead>
+                <tbody>
+                    ${pageRows.map(r => `
+                        <tr>
+                            ${allColumns.map(c => `<td>${r[c] !== null ? r[c] : '<span style="color:var(--text-muted);font-style:italic">NULL</span>'}</td>`).join('')}
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>`;
+            
+        if (pc) {
+            pc.innerHTML = total > 1 ? `
+                <button onclick="renderPage(${page-1})" ${page === 1 ? 'disabled style="opacity:0.3;cursor:not-allowed;"' : ''} style="padding:6px 12px;background:var(--bg-panel-light);border:1px solid var(--border-primary);color:var(--text-secondary);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;">
+                    <i class="fas fa-chevron-left" style="font-size:9px;"></i> Prev
+                </button>
+                <span style="font-size:12px;color:var(--text-secondary);font-weight:600;padding:0 8px;">Page ${page} of ${total}</span>
+                <button onclick="renderPage(${page+1})" ${page === total ? 'disabled style="opacity:0.3;cursor:not-allowed;"' : ''} style="padding:6px 12px;background:var(--bg-panel-light);border:1px solid var(--border-primary);color:var(--text-secondary);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;">
+                    Next <i class="fas fa-chevron-right" style="font-size:9px;"></i>
+                </button>` : '';
+        }
+    };
 </script>
 </body>
 </html>

@@ -18,9 +18,11 @@ from datetime import datetime
 from pathlib import Path
 from PIL import Image
 import io
+import random
 from dotenv import load_dotenv
 import blog_db
 import questions_db
+import sql75_loader
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -286,9 +288,19 @@ def normalize_sql(sql: str) -> str:
 
 @app.get("/practice", response_class=HTMLResponse)
 async def home_page(request: Request):
+    combined_sets = dict(QUESTION_SETS)
+    combined_sets["sql75"] = sql75_loader.as_question_set()
     return templates.TemplateResponse(request, "home.html", {
         "request": request,
-        "question_sets": QUESTION_SETS
+        "question_sets": combined_sets
+    })
+
+@app.get("/sql75", response_class=HTMLResponse)
+async def sql75_page(request: Request):
+    questions = sql75_loader.get_all_questions()
+    return templates.TemplateResponse(request, "sql75.html", {
+        "request": request,
+        "questions": questions
     })
 
 @app.get("/about", response_class=HTMLResponse)
@@ -312,6 +324,7 @@ async def sitemap():
     static_pages = [
         "/",
         "/practice",
+        "/sql75",
         "/blog"
     ]
     
@@ -336,33 +349,44 @@ async def sitemap():
         """)
     
     # Question Sets
-    for set_id in QUESTION_SETS.keys():
+    combined_sets = dict(QUESTION_SETS)
+    combined_sets["sql75"] = sql75_loader.as_question_set()
+    for set_id in combined_sets.keys():
         urls.append(f"""
         <url>
             <loc>{base_url}/?set={set_id}</loc>
-            <changefreq>weekly</changefreq>
+            <changefreq>daily</changefreq>
             <priority>0.8</priority>
         </url>
         """)
         
-        # Individual Questions - REMOVED from sitemap as per request
-    
-    # Add newly created pages
-    for page in ["/contact", "/question_form", "/about"]:
+    # Individual Questions
+    # Build list of all questions including static, sql75, and db questions
+    all_questions = []
+    for q_set in combined_sets.values():
+        for q in q_set["questions"]:
+            all_questions.append(q)
+    db_qs = questions_db.get_all_questions(active_only=True)
+    for q in db_qs:
+        if not any(x["id"] == q["id"] for x in all_questions):
+            all_questions.append(q)
+            
+    for q in all_questions:
+        q_slug = q.get("slug") or sql75_loader.get_question_slug(q.get("title", ""))
         urls.append(f"""
         <url>
-            <loc>{base_url}{page}</loc>
-            <changefreq>monthly</changefreq>
+            <loc>{base_url}/question/{q_slug}</loc>
+            <changefreq>weekly</changefreq>
             <priority>0.7</priority>
         </url>
         """)
-
-    sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{''.join(urls)}
-</urlset>
-"""
-    return HTMLResponse(content=sitemap_xml, media_type="application/xml")
+        
+    xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        {"".join(urls)}
+    </urlset>
+    """
+    return Response(content=xml_content, media_type="application/xml")
 
 def group_questions_by_topic(questions):
     """Group questions by topic for display."""
@@ -447,21 +471,24 @@ def get_postgres_schema():
                 
                 schema[table] = columns
         return schema
+    except Exception as e:
+        print(f"Error introspecting Postgres schema: {e}")
+        return {}
     finally:
         conn.close()
 
 @app.get("/schema_view")
-async def get_schema_details(request: Request, name: str):
-    try:
-        schema_sql = load_schema(name)
-        db_schema = get_db_schema(name, schema_sql)
-        # Return just the schema list part
-        return templates.TemplateResponse(request, "schema_list.html", {
-            "request": request,
-            "db_schema": db_schema
-        })
-    except FileNotFoundError:
-         return HTMLResponse(f"<div class='p-4 text-red-500'>Schema {name} not found</div>")
+def schema_view(request: Request, name: str = "hospital.sql"):
+     try:
+          sql = load_schema(name)
+          db_schema = get_db_schema(name, sql)
+          return templates.TemplateResponse(request, "schema_list.html", {
+              "request": request,
+              "db_schema": db_schema,
+              "current_schema": name
+          })
+     except FileNotFoundError:
+          return HTMLResponse(f"<div class='p-4 text-red-500'>Schema {name} not found</div>")
 
 def get_available_schemas():
     """List available schema files."""
@@ -469,8 +496,12 @@ def get_available_schemas():
 
 @app.get("/", response_class=HTMLResponse)
 async def editor(request: Request, set: str = "practice"):
-    questions = get_questions(set)
-    set_info = get_question_set_info(set)
+    if set == "sql75":
+        questions = sql75_loader.get_all_questions()
+        set_info = sql75_loader.get_set_info()
+    else:
+        questions = get_questions(set)
+        set_info = get_question_set_info(set)
     grouped_questions = group_questions_by_topic(questions)
     
     # Get schema for the first question (assuming valid for the set)
@@ -483,6 +514,10 @@ async def editor(request: Request, set: str = "practice"):
     db_schema = get_db_schema(default_schema, schema_sql)
     available_schemas = get_available_schemas()
 
+    # Combined sets dictionary
+    combined_sets = dict(QUESTION_SETS)
+    combined_sets["sql75"] = sql75_loader.as_question_set()
+
     return templates.TemplateResponse(request, "index.html", {
         "request": request,
         "questions": questions,
@@ -492,46 +527,109 @@ async def editor(request: Request, set: str = "practice"):
         "db_schema": db_schema,
         "current_schema": default_schema,
         "available_schemas": available_schemas,
-        "question_sets": QUESTION_SETS
+        "question_sets": combined_sets
     })
 
-@app.get("/question/{question_id}", response_class=HTMLResponse)
-async def single_question_view(request: Request, question_id: int):
-    # Build flat ID list: static questions first, then DB questions
-    all_question_ids = []
-    for q_set in QUESTION_SETS.values():
-        for q in q_set["questions"]:
-            all_question_ids.append(q["id"])
-    db_qs = questions_db.get_all_questions(active_only=True)
-    for q in db_qs:
-        if q["id"] not in all_question_ids:
-            all_question_ids.append(q["id"])
+def resolve_question_by_id_or_slug(identifier: str) -> tuple[dict, str]:
+    """
+    Given a string identifier (which could be an integer ID like '1001', a string ID like 'q001',
+    or a slug like 'patient-admission-report'), find and return the question dict and target_set_id.
+    Returns (None, None) if not found.
+    """
+    # 1. Try numeric parsing
+    try:
+        qid = int(identifier)
+    except ValueError:
+        qid = None
 
-    # Find the question — check DB first, then static
-    target_question = questions_db.get_question(question_id)
-    target_set_id = None
-    if not target_question:
+    if qid is not None:
+        # Special case for Playground mode
+        if qid == -1:
+            return None, None
+        q = questions_db.get_question(qid)
+        if q:
+            return q, None
+        q = sql75_loader.get_question(qid)
+        if q:
+            return q, "sql75"
         for set_id, q_set in QUESTION_SETS.items():
             for q in q_set["questions"]:
-                if q["id"] == question_id:
-                    target_question = q
-                    target_set_id = set_id
-                    break
-            if target_question:
-                break
+                if q["id"] == qid:
+                    return q, set_id
+
+    # 2. Try slugified or string-id match
+    for q in sql75_loader.get_all_questions():
+        if q.get("question_id") == identifier or q.get("slug") == identifier:
+            return q, "sql75"
+            
+    for q in questions_db.get_all_questions(active_only=True):
+        q_slug = q.get("slug") or sql75_loader.get_question_slug(q.get("title", ""))
+        if q.get("question_id") == identifier or q_slug == identifier:
+            return q, None
+
+    for set_id, q_set in QUESTION_SETS.items():
+        for q in q_set["questions"]:
+            q_slug = q.get("slug") or sql75_loader.get_question_slug(q.get("title", ""))
+            if q.get("question_id") == identifier or q_slug == identifier:
+                return q, set_id
+
+    return None, None
+
+@app.get("/question/random", response_class=RedirectResponse)
+async def random_question_redirect():
+    questions = sql75_loader.get_all_questions()
+    if not questions:
+        raise HTTPException(status_code=404, detail="No SQL 75 questions found")
+    random_q = random.choice(questions)
+    slug = random_q.get("slug") or sql75_loader.get_question_slug(random_q.get("title", ""))
+    return RedirectResponse(url=f"/question/{slug}", status_code=303)
+
+@app.get("/question/{question_id_or_slug}", response_class=HTMLResponse)
+async def single_question_view(request: Request, question_id_or_slug: str):
+    target_question, target_set_id = resolve_question_by_id_or_slug(question_id_or_slug)
 
     if not target_question:
         raise HTTPException(status_code=404, detail="Question not found")
 
-    # Compute prev/next
-    try:
-        idx = all_question_ids.index(question_id)
-    except ValueError:
-        idx = -1
-    prev_id = all_question_ids[idx - 1] if idx > 0 else None
-    next_id = all_question_ids[idx + 1] if idx >= 0 and idx < len(all_question_ids) - 1 else None
+    # Define the sequence of questions to use for pagination
+    if target_set_id == "sql75":
+        set_questions = sql75_loader.get_all_questions()
+    elif target_set_id:
+        set_questions = QUESTION_SETS[target_set_id]["questions"]
+    else:
+        # DB questions or fallback: build list of all active questions
+        set_questions = []
+        for q_set in QUESTION_SETS.values():
+            set_questions.extend(q_set["questions"])
+        for q in sql75_loader.get_all_questions():
+            if not any(x["id"] == q["id"] for x in set_questions):
+                set_questions.append(q)
+        for q in questions_db.get_all_questions(active_only=True):
+            if not any(x["id"] == q["id"] for x in set_questions):
+                set_questions.append(q)
 
-    set_info = get_question_set_info(target_set_id) if target_set_id else {"title": "SQL Practice", "icon": "fa-database", "schema_locked": False}
+    # Compute prev/next within the determined set sequence
+    try:
+        idx = next(i for i, q in enumerate(set_questions) if q["id"] == target_question["id"])
+    except StopIteration:
+        idx = -1
+
+    prev_slug = None
+    next_slug = None
+    if idx > 0:
+        prev_q = set_questions[idx - 1]
+        prev_slug = prev_q.get("slug") or sql75_loader.get_question_slug(prev_q.get("title", ""))
+    if idx >= 0 and idx < len(set_questions) - 1:
+        next_q = set_questions[idx + 1]
+        next_slug = next_q.get("slug") or sql75_loader.get_question_slug(next_q.get("title", ""))
+
+    if target_set_id == "sql75":
+        set_info = sql75_loader.get_set_info()
+    elif target_set_id:
+        set_info = get_question_set_info(target_set_id)
+    else:
+        set_info = {"title": "SQL Practice", "icon": "fa-database", "schema_locked": False}
+
     schema_name = target_question.get("schema_file", "hospital.sql")
     try:
         schema_sql = load_schema(schema_name)
@@ -541,6 +639,7 @@ async def single_question_view(request: Request, question_id: int):
         db_schema = {}
 
     available_schemas = get_available_schemas()
+    question_slug = target_question.get("slug") or sql75_loader.get_question_slug(target_question.get("title", ""))
 
     return templates.TemplateResponse(request, "single_question.html", {
         "request": request,
@@ -549,16 +648,17 @@ async def single_question_view(request: Request, question_id: int):
         "db_schema": db_schema,
         "current_schema": schema_name,
         "available_schemas": available_schemas,
-        "prev_id": prev_id,
-        "next_id": next_id,
-        "total_questions": len(all_question_ids),
+        "prev_slug": prev_slug,
+        "next_slug": next_slug,
+        "total_questions": len(set_questions),
         "current_index": idx + 1,
+        "question_slug": question_slug,
     })
 
 @app.post("/run")
-async def run_sql(question_id: int = Form(), user_sql: str = Form(default=""), schema_name: str = Form(default=None)):
+async def run_sql(question_id: str = Form(), user_sql: str = Form(default=""), schema_name: str = Form(default=None)):
     # Special Case: Playground Mode (ID = -1)
-    if question_id == -1:
+    if question_id == "-1":
         target_schema_file = schema_name if schema_name else "hospital.sql"
         try:
             schema_sql = load_schema(target_schema_file)
@@ -579,18 +679,8 @@ async def run_sql(question_id: int = Form(), user_sql: str = Form(default=""), s
                 "expected": None,
             }
 
-    # Standard Question Logic — check static sets first, then DB
-    question = None
-    for q_set in QUESTION_SETS.values():
-        for q in q_set["questions"]:
-            if q["id"] == question_id:
-                question = q
-                break
-        if question:
-            break
-
-    if not question:
-        question = questions_db.get_question(question_id)
+    # Standard Question Logic — check static sets, then SQL75 JSON, then DB
+    question, target_set_id = resolve_question_by_id_or_slug(question_id)
 
     if not question:
         return {"result": {"success": False, "error": "Question not found"}, "correct": False}
@@ -816,6 +906,36 @@ async def admin_question_toggle(request: Request, qid: int):
         return RedirectResponse(url="/admin/login")
     questions_db.toggle_active(qid)
     return RedirectResponse(url="/admin/questions", status_code=status.HTTP_303_SEE_OTHER)
+
+# ─── SQL75 JSON Question Management ──────────────────────────────────────────
+
+@app.post("/admin/sql75/reload")
+async def admin_sql75_reload(request: Request):
+    """Invalidate the SQL75 JSON cache so next request re-reads the file.
+    Safe to call after editing data/sql75_questions.json at runtime."""
+    try:
+        get_current_user(request)
+    except HTTPException:
+        return RedirectResponse(url="/admin/login")
+    sql75_loader.invalidate_cache()
+    count = len(sql75_loader.get_all_questions())
+    return JSONResponse({"ok": True, "message": f"SQL75 cache cleared. {count} questions reloaded."})
+
+@app.get("/admin/sql75/questions", response_class=JSONResponse)
+async def admin_sql75_list(request: Request):
+    """List all SQL75 questions (JSON) — useful for admin tooling."""
+    try:
+        get_current_user(request)
+    except HTTPException:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    questions = sql75_loader.get_all_questions()
+    return JSONResponse({"total": len(questions), "questions": [
+        {"id": q["id"], "question_id": q["question_id"], "title": q["title"],
+         "difficulty": q["difficulty"], "topic": q["topic"]}
+        for q in questions
+    ]})
+
+
 
 @app.get("/admin/profile", response_class=HTMLResponse)
 async def admin_profile(request: Request):

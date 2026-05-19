@@ -19,7 +19,7 @@ QUESTION_SETS = {
             },
             {
                 "id": 2,
-                "title": "Filter by Province",
+                "title": "Filter by Province id",
                 "difficulty": "Easy",
                 "description": "Get first_name, last_name and city of patients from Ontario ('ON').",
                 "schema_file": "hospital.sql",
