@@ -35,57 +35,195 @@
       }]
     }
     </script>
+    <style>
+        :root {
+            --bg-main:      #f8fafc; /* Slate-50 Page Background */
+            --bg-card:      #ffffff; /* Card Background */
+            --text-primary: #0f172a; /* Slate-900 Primary Text */
+            --text-secondary:#475569; /* Slate-600 Secondary Text */
+            --border:       #e2e8f0; /* Slate-200 Border */
+            --text-muted:   #64748b; /* Slate-500 Muted Text */
+            --blue:         #2563eb; /* High contrast brand blue */
+            --blue-light:   #3b82f6; 
+            --green:        #10b981;
+            --amber:        #d97706; 
+            --red:          #dc2626;
+            --indigo:       #4f46e5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main) !important;
+            color: var(--text-primary) !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        /* ── NAV ─────────────────────────────────────── */
+        .nav {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: #fff;
+        }
+        .nav-logo-text { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a {
+            font-size: 13px; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; transition: color 0.15s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--blue) !important; }
+        .nav-cta {
+            padding: 7px 16px; background: var(--blue) !important; color: #ffffff !important;
+            border-radius: 8px; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: background 0.15s;
+        }
+        .nav-cta:hover { background: #1d4ed8 !important; color: #ffffff !important; }
+
+        /* SQL 75 Highlight in Navigation */
+        .nav-sql75-highlight {
+            background: rgba(59, 130, 246, 0.06);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #2563eb !important;
+            font-weight: 600 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease !important;
+        }
+        .nav-sql75-highlight:hover {
+            background: rgba(59, 130, 246, 0.12) !important;
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        .hot-badge {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            font-size: 8px !important;
+            font-weight: 800 !important;
+            padding: 2px 6px !important;
+            border-radius: 10px !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1 !important;
+            animation: pulse-glow 2s infinite !important;
+        }
+        @keyframes pulse-glow {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* ── PREMIUM CARDS & CONTAINERS ─────────────── */
+        .premium-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 0 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .premium-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.01);
+        }
+        .premium-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+        
+        /* ── FOOTER ──────────────────────────────────── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 24px;
+            margin-top: auto;
+            background: var(--bg-card);
+        }
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .footer-links a:hover { color: var(--blue); }
+    </style>
 </head>
 
-<body class="bg-gray-50 text-gray-900 min-h-screen font-sans flex flex-col">
+<body>
 
-    <!-- Header -->
-    <header class="bg-white border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between px-6 py-4 sm:h-16 sm:py-0 gap-4 sm:gap-0 shadow-sm">
-        <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
-            <a href="/practice" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                <div class="h-9 w-9 rounded-lg bg-primary-600 text-white flex items-center justify-center shadow-sm">
-                    <i class="fas fa-database text-lg"></i>
-                </div>
-                <h1 class="font-bold text-xl tracking-tight text-gray-800">SQL Practice <span class="hidden sm:inline">Online</span></h1>
-            </a>
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="/practice" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fas fa-database"></i></div>
+            <span class="nav-logo-text">SQL Practice</span>
+        </a>
+        <div class="nav-links">
+            <a href="/practice">Home</a>
+            <a href="/sql75" class="nav-sql75-highlight">SQL 75 <span class="hot-badge">NEW</span></a>
+            <a href="/about">About</a>
+            <a href="/blog">Blog</a>
+            <a href="/contact" class="active">Contact</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/" class="nav-cta">Practice</a>
         </div>
-        <nav class="flex items-center justify-center" style="flex-wrap: wrap; gap: 0.75rem;">
-            <a href="/practice" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Home</a>
-            <a href="/about" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">About</a>
-            <a href="/blog" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Blog</a>
-            <a href="/contact" class="text-sm font-medium text-primary-600">Contact</a>
-            <a href="/privacy" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Privacy</a>
-            <a href="/" class="px-3 py-1.5 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 transition-colors shadow-sm ml-1">Practice</a>
-        </nav>
-    </header>
+    </nav>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-2xl mx-auto px-6 py-12 w-full">
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 sm:p-10">
-            <h1 class="text-3xl font-bold text-gray-900 mb-2">Get in Touch</h1>
-            <p class="text-gray-500 mb-10">Have questions, feedback, or just want to say hello? Fill out the form below
-                and we'll get back to you soon.</p>
+    <main class="premium-container">
+        <div class="premium-card">
+            <h1 class="premium-title">Get in Touch</h1>
+            <p class="text-gray-500 mb-8" style="color: var(--text-muted); margin-bottom: 32px;">Have questions, feedback, or just want to say hello? Fill out the form below and we'll get back to you soon.</p>
 
             {% if success %}
-            <div class="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-lg flex items-center gap-3">
+            <div class="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-lg flex items-center gap-3" style="margin-bottom: 24px; padding: 16px; border-radius: 12px;">
                 <i class="fas fa-check-circle"></i>
                 <p>{{ success }}</p>
             </div>
             {% endif %}
 
             {% if error %}
-            <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg flex items-center gap-3">
+            <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg flex items-center gap-3" style="margin-bottom: 24px; padding: 16px; border-radius: 12px;">
                 <i class="fas fa-exclamation-circle"></i>
                 <p>{{ error }}</p>
             </div>
             {% endif %}
 
-            <form action="/contact" method="POST" class="space-y-6 mt-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <form action="/contact" method="POST" class="space-y-6 mt-4" style="margin-top: 16px;">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6" style="margin-bottom: 24px;">
                     <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1" style="font-weight: 500; font-size: 14px; margin-bottom: 6px;">Your Name</label>
                         <input type="text" id="name" name="name" required
                             class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                            style="border: 1px solid var(--border); background: var(--bg-main); border-radius: 10px; padding: 12px 16px;"
                             placeholder="John Doe">
                     </div>
                     <!-- Honeypot field - hidden from users -->
@@ -94,29 +232,33 @@
                         <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off">
                     </div>
                     <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1" style="font-weight: 500; font-size: 14px; margin-bottom: 6px;">Email Address</label>
                         <input type="email" id="email" name="email" required
                             class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                            style="border: 1px solid var(--border); background: var(--bg-main); border-radius: 10px; padding: 12px 16px;"
                             placeholder="john@example.com">
                     </div>
                 </div>
 
-                <div>
-                    <label for="subject" class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                <div style="margin-bottom: 24px;">
+                    <label for="subject" class="block text-sm font-medium text-gray-700 mb-1" style="font-weight: 500; font-size: 14px; margin-bottom: 6px;">Subject</label>
                     <input type="text" id="subject" name="subject" required
                         class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                        style="border: 1px solid var(--border); background: var(--bg-main); border-radius: 10px; padding: 12px 16px; width: 100%; box-sizing: border-box;"
                         placeholder="Feedback regarding SQL Practice">
                 </div>
 
-                <div>
-                    <label for="message" class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                <div style="margin-bottom: 24px;">
+                    <label for="message" class="block text-sm font-medium text-gray-700 mb-1" style="font-weight: 500; font-size: 14px; margin-bottom: 6px;">Message</label>
                     <textarea id="message" name="message" rows="5" required
                         class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all resize-none"
+                        style="border: 1px solid var(--border); background: var(--bg-main); border-radius: 10px; padding: 12px 16px; width: 100%; box-sizing: border-box; resize: vertical;"
                         placeholder="Your message here..."></textarea>
                 </div>
 
                 <button type="submit"
-                    class="w-full py-4 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                    class="w-full py-4 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                    style="width: 100%; background: var(--blue) !important; border-radius: 12px; padding: 14px; color: #fff !important; font-weight: 600; cursor: pointer; transition: background 0.2s;">
                     <i class="fas fa-paper-plane"></i>
                     Send Message
                 </button>
@@ -125,15 +267,14 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 py-8 mt-auto">
-        <div
-            class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+    <footer class="footer">
+        <div class="footer-content">
             <p>&copy; 2025 SQL Practice Online. All rights reserved.</p>
-            <div class="flex gap-6">
-                <a href="/practice" class="hover:text-gray-900 transition-colors">Home</a>
-                <a href="/about" class="hover:text-gray-900 transition-colors">About</a>
-                <a href="/contact" class="hover:text-gray-900 transition-colors text-gray-900 font-medium">Contact</a>
-                <a href="/privacy" class="hover:text-gray-900 transition-colors">Privacy</a>
+            <div class="footer-links">
+                <a href="/practice">Home</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/privacy">Privacy</a>
             </div>
         </div>
     </footer>

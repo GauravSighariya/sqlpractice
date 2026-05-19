@@ -67,63 +67,201 @@
     <noscript>
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     </noscript>
+    <style>
+        :root {
+            --bg-main:      #f8fafc; /* Slate-50 Page Background */
+            --bg-card:      #ffffff; /* Card Background */
+            --text-primary: #0f172a; /* Slate-900 Primary Text */
+            --text-secondary:#475569; /* Slate-600 Secondary Text */
+            --border:       #e2e8f0; /* Slate-200 Border */
+            --text-muted:   #64748b; /* Slate-500 Muted Text */
+            --blue:         #2563eb; /* High contrast brand blue */
+            --blue-light:   #3b82f6; 
+            --green:        #10b981;
+            --amber:        #d97706; 
+            --red:          #dc2626;
+            --indigo:       #4f46e5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main) !important;
+            color: var(--text-primary) !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        /* ── NAV ─────────────────────────────────────── */
+        .nav {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: #fff;
+        }
+        .nav-logo-text { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a {
+            font-size: 13px; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; transition: color 0.15s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--blue) !important; }
+        .nav-cta {
+            padding: 7px 16px; background: var(--blue) !important; color: #ffffff !important;
+            border-radius: 8px; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: background 0.15s;
+        }
+        .nav-cta:hover { background: #1d4ed8 !important; color: #ffffff !important; }
+
+        /* SQL 75 Highlight in Navigation */
+        .nav-sql75-highlight {
+            background: rgba(59, 130, 246, 0.06);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #2563eb !important;
+            font-weight: 600 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease !important;
+        }
+        .nav-sql75-highlight:hover {
+            background: rgba(59, 130, 246, 0.12) !important;
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        .hot-badge {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            font-size: 8px !important;
+            font-weight: 800 !important;
+            padding: 2px 6px !important;
+            border-radius: 10px !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1 !important;
+            animation: pulse-glow 2s infinite !important;
+        }
+        @keyframes pulse-glow {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* ── PREMIUM CARDS & CONTAINERS ─────────────── */
+        .premium-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .premium-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.01);
+        }
+        .premium-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+            letter-spacing: -0.02em;
+        }
+        
+        /* ── FOOTER ──────────────────────────────────── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 24px;
+            margin-top: auto;
+            background: var(--bg-card);
+        }
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .footer-links a:hover { color: var(--blue); }
+    </style>
 </head>
 
-<body class="bg-gray-50 text-gray-900 min-h-screen font-sans flex flex-col">
+<body>
 
-    <!-- Header -->
-    <header class="bg-white border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between px-6 py-4 sm:h-16 sm:py-0 gap-4 sm:gap-0 shadow-sm">
-        <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
-            <a href="/practice" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                <div class="h-9 w-9 rounded-lg bg-primary-600 text-white flex items-center justify-center shadow-sm">
-                    <i class="fas fa-database text-lg"></i>
-                </div>
-                <h1 class="font-bold text-xl tracking-tight text-gray-800">SQL Practice <span class="hidden sm:inline">Online</span></h1>
-            </a>
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="/practice" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fas fa-database"></i></div>
+            <span class="nav-logo-text">SQL Practice</span>
+        </a>
+        <div class="nav-links">
+            <a href="/practice">Home</a>
+            <a href="/sql75" class="nav-sql75-highlight">SQL 75 <span class="hot-badge">NEW</span></a>
+            <a href="/about">About</a>
+            <a href="/blog">Blog</a>
+            <a href="/contact">Contact</a>
+            <a href="/privacy" class="active">Privacy</a>
+            <a href="/" class="nav-cta">Practice</a>
         </div>
-        <nav class="flex items-center justify-center" style="flex-wrap: wrap; gap: 0.75rem;">
-            <a href="/practice" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Home</a>
-            <a href="/about" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">About</a>
-            <a href="/blog" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Blog</a>
-            <a href="/contact" class="text-sm font-medium text-gray-500 hover:text-primary-600 transition-colors">Contact</a>
-            <a href="/privacy" class="text-sm font-medium text-primary-600">Privacy</a>
-            <a href="/" class="px-3 py-1.5 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 transition-colors shadow-sm ml-1">Practice</a>
-        </nav>
-    </header>
+    </nav>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-3xl mx-auto px-6 py-12 w-full">
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 sm:p-12">
-            <h1 class="text-3xl font-bold text-gray-900 mb-6">Privacy Policy</h1>
+    <main class="premium-container">
+        <div class="premium-card">
+            <h1 class="premium-title">Privacy Policy</h1>
 
             <div class="prose prose-gray max-w-none text-gray-600 space-y-6 leading-relaxed">
-                <p>Last updated: May 2026</p>
+                <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 14px;">Last updated: May 2026</p>
                 <p>
                     At <strong class="text-gray-900">SQL Practice Online</strong>, accessible from sqlpractice.in, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by SQL Practice Online and how we use it.
                 </p>
 
-                <h3 class="text-xl font-bold text-gray-900 mt-8 mb-3">1. Information We Collect</h3>
+                <h3 class="text-xl font-bold text-gray-900 mt-8 mb-3" style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 32px; margin-bottom: 12px;">1. Information We Collect</h3>
                 <p>
                     We do not require users to create an account or provide personal information to use the SQL compiler. We may collect standard log information and use analytics tools (like Google Analytics) to understand how our website is used.
                 </p>
 
-                <h3 class="text-xl font-bold text-gray-900 mt-8 mb-3">2. Cookies and Web Beacons</h3>
+                <h3 class="text-xl font-bold text-gray-900 mt-8 mb-3" style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 32px; margin-bottom: 12px;">2. Cookies and Web Beacons</h3>
                 <p>
                     Like any other website, SQL Practice Online uses 'cookies'. These cookies are used to store information including visitors' preferences, and the pages on the website that the visitor accessed or visited. The information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and/or other information.
                 </p>
 
-                <h3 class="text-xl font-bold text-gray-900 mt-8 mb-3">3. Google DoubleClick DART Cookie</h3>
+                <h3 class="text-xl font-bold text-gray-900 mt-8 mb-3" style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 32px; margin-bottom: 12px;">3. Google DoubleClick DART Cookie</h3>
                 <p>
-                    Google is one of a third-party vendor on our site. It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet. However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL – <a href="https://policies.google.com/technologies/ads" class="text-primary-600 hover:underline">https://policies.google.com/technologies/ads</a>
+                    Google is one of a third-party vendor on our site. It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet. However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL – <a href="https://policies.google.com/technologies/ads" class="text-primary-600 hover:underline" style="color: var(--blue); text-decoration: underline;">https://policies.google.com/technologies/ads</a>
                 </p>
 
-                <h3 class="text-xl font-bold text-gray-900 mt-8 mb-3">4. Third Party Privacy Policies</h3>
+                <h3 class="text-xl font-bold text-gray-900 mt-8 mb-3" style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 32px; margin-bottom: 12px;">4. Third Party Privacy Policies</h3>
                 <p>
                     SQL Practice Online's Privacy Policy does not apply to other advertisers or websites. Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information. It may include their practices and instructions about how to opt-out of certain options.
                 </p>
 
-                <div class="mt-10 pt-8 border-t border-gray-100">
-                    <p class="italic text-sm text-gray-500">
+                <div class="mt-10 pt-8 border-t border-gray-100" style="margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border);">
+                    <p class="italic text-sm text-gray-500" style="font-style: italic; font-size: 14px; color: var(--text-muted);">
                         If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us.
                     </p>
                 </div>
@@ -132,14 +270,14 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 py-8 mt-auto">
-        <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+    <footer class="footer">
+        <div class="footer-content">
             <p>&copy; 2025 SQL Practice Online. All rights reserved.</p>
-            <div class="flex gap-6">
-                <a href="/practice" class="hover:text-gray-900 transition-colors">Home</a>
-                <a href="/about" class="hover:text-gray-900 transition-colors">About</a>
-                <a href="/contact" class="hover:text-gray-900 transition-colors">Contact</a>
-                <a href="/privacy" class="hover:text-gray-900 transition-colors">Privacy</a>
+            <div class="footer-links">
+                <a href="/practice">Home</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/privacy">Privacy</a>
             </div>
         </div>
     </footer>

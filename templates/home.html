@@ -572,6 +572,216 @@
             color: var(--text-muted);
             padding-bottom: 40px;
         }
+
+        /* ── FEATURED TRACK spotlight (SQL 75) ────────────────── */
+        .featured-track-hero {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid #3b82f6;
+            border-radius: 24px;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            align-items: center;
+            box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.25);
+            margin-bottom: 48px;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+        }
+        .featured-track-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+            border-radius: 50%;
+        }
+        .featured-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            z-index: 2;
+        }
+        .featured-badge {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 6px 14px;
+            border-radius: 50px;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+        }
+        .featured-content h2 {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.03em;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+        .featured-desc {
+            font-size: 15px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+        .featured-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .feat-stat {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .feat-stat i {
+            color: #3b82f6;
+        }
+        .featured-cta-btn {
+            background: #3b82f6;
+            color: #ffffff !important;
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 15px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.3);
+        }
+        .featured-cta-btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -5px rgba(37, 99, 235, 0.4);
+        }
+        .featured-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+        .sql75-glow-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, rgba(30, 41, 59, 0.8) 100%);
+            border: 3px dashed #3b82f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+            animation: rotate-dashed 20s linear infinite;
+        }
+        @keyframes rotate-dashed {
+            100% { transform: rotate(360deg); }
+        }
+        .glow-text {
+            font-size: 44px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1;
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            transform: rotate(-360deg); /* keep it upright */
+            animation: unrotate 20s linear infinite;
+        }
+        .glow-sub {
+            font-size: 10px;
+            font-weight: 800;
+            color: #94a3b8;
+            letter-spacing: 0.1em;
+            transform: rotate(-360deg); /* keep it upright */
+            animation: unrotate 20s linear infinite;
+            margin-top: 4px;
+        }
+        @keyframes unrotate {
+            100% { transform: rotate(-360deg); }
+        }
+        .visual-badge-grid {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .vis-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+        .vis-badge.easy { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .vis-badge.medium { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
+        .vis-badge.hard { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+        @media (max-width: 768px) {
+            .featured-track-hero {
+                grid-template-columns: 1fr;
+                padding: 30px;
+                gap: 30px;
+            }
+            .featured-content h2 {
+                font-size: 26px;
+            }
+            .featured-visual {
+                order: -1;
+            }
+        }
+
+        /* ── Navigation Highlighting ────────────────── */
+        .nav-sql75-highlight {
+            position: relative;
+            font-weight: 700 !important;
+            color: #3b82f6 !important; /* Beautiful active blue */
+            background: rgba(59, 130, 246, 0.08) !important;
+            padding: 6px 14px !important;
+            border-radius: 20px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            border: 1px solid rgba(59, 130, 246, 0.2) !important;
+            transition: all 0.3s ease !important;
+            text-decoration: none;
+        }
+        .nav-sql75-highlight:hover {
+            background: rgba(59, 130, 246, 0.15) !important;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.2) !important;
+        }
+        .hot-badge {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            font-size: 8px !important;
+            font-weight: 800 !important;
+            padding: 2px 6px !important;
+            border-radius: 10px !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1 !important;
+            animation: pulse-glow 2s infinite !important;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.95; }
+        }
     </style>
 </head>
 
@@ -585,7 +795,7 @@
         </a>
         <div class="nav-links">
             <a href="/practice" class="active">Home</a>
-            <a href="/sql75">SQL 75</a>
+            <a href="/sql75" class="nav-sql75-highlight">SQL 75 <span class="hot-badge">NEW</span></a>
             <a href="/about">About</a>
             <a href="/blog">Blog</a>
             <a href="/contact">Contact</a>
@@ -673,27 +883,63 @@
         </div>
         {% endif %}
 
-        <!-- Practice Tracks Selection -->
+        <!-- Featured Premium Track (SQL 75) -->
+        {% set sql75_set = question_sets.get('sql75') %}
+        {% if sql75_set %}
+        <section class="grid-section featured-section">
+            <div class="featured-track-hero">
+                <div class="featured-content">
+                    <div class="featured-badge"><i class="fas fa-crown"></i> FEATURED TRACK</div>
+                    <h2>{{ sql75_set.title }} – Scenario-Based Interview Prep</h2>
+                    <p class="featured-desc">
+                        A premium collection of 75 high-quality, senior-level, scenario-based interview problems modeled after real interview questions from Google, Amazon, Meta, and top tech companies. Complete this track to master all SQL topics from basics to advanced window analytics!
+                    </p>
+                    <div class="featured-stats">
+                        <div class="feat-stat"><i class="fas fa-database"></i> 75 Senior Problems</div>
+                        <div class="feat-stat"><i class="fas fa-bolt"></i> 100% Free & Interactive</div>
+                        <div class="feat-stat"><i class="fas fa-building"></i> MAANG Interview Focus</div>
+                    </div>
+                    <a href="/sql75" class="featured-cta-btn">
+                        <span>Start SQL 75 Prep</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="featured-visual">
+                    <div class="visual-badge-grid">
+                        <span class="vis-badge easy">Easy (8)</span>
+                        <span class="vis-badge medium">Medium (47)</span>
+                        <span class="vis-badge hard">Hard (20)</span>
+                    </div>
+                    <div class="sql75-glow-circle">
+                        <span class="glow-text">75</span>
+                        <span class="glow-sub">CURATED</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Standard Tracks Selection -->
         <section class="grid-section">
-            <h2 class="section-title">Select Practice Track</h2>
+            <h2 class="section-title">Standard Practice Tracks</h2>
             <div class="tracks-grid">
-                {% for key, set in question_sets.items() %}
-                {% set set_slug = "/sql75" if key == "sql75" else "/?set=" ~ key %}
-                <a href="{{ set_slug }}" class="track-card">
+                {% set beginner_set = question_sets.get('practice') %}
+                {% if beginner_set %}
+                <a href="/?set=practice" class="track-card">
                     <div class="track-header">
                         <div class="track-icon-box">
-                            <i class="fas {{ set.get('icon', 'fa-database') }}"></i>
+                            <i class="fas fa-graduation-cap"></i>
                         </div>
-                        <span class="track-count">{{ set.questions|length }} Questions</span>
+                        <span class="track-count">{{ beginner_set.questions|length }} Questions</span>
                     </div>
-                    <h3>{{ set.title }}</h3>
-                    <p>{{ set.description }}</p>
+                    <h3>{{ beginner_set.title }}</h3>
+                    <p>Standard practice questions covering basic SELECT statements, aggregations, and simple joins. Perfect for beginners starting their SQL journey.</p>
                     <div class="track-footer">
-                        <span>Start Processing</span>
+                        <span>Start Beginner Track</span>
                         <i class="fas fa-arrow-right"></i>
                     </div>
                 </a>
-                {% endfor %}
+                {% endif %}
             </div>
         </section>
 

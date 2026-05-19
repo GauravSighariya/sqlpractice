@@ -107,221 +107,476 @@
     }
     </script>
 
-    <link href="/static/css/styles.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
     <style>
-        .prose {
-            max-width: 65ch;
-            margin: 0 auto;
-            color: #374151;
+        :root {
+            --bg-main:      #f8fafc; /* Slate-50 Page Background */
+            --bg-card:      #ffffff; /* Card Background */
+            --text-primary: #0f172a; /* Slate-900 Primary Text */
+            --text-secondary:#475569; /* Slate-600 Secondary Text */
+            --border:       #e2e8f0; /* Slate-200 Border */
+            --text-muted:   #64748b; /* Slate-500 Muted Text */
+            --blue:         #2563eb; /* High contrast brand blue */
+            --blue-light:   #3b82f6; 
+            --green:        #10b981;
+            --amber:        #d97706; 
+            --red:          #dc2626;
+            --indigo:       #4f46e5;
         }
 
-        .prose h1 {
-            font-size: 2.25em;
-            font-weight: 800;
-            color: #111827;
-            margin-top: 0;
-            margin-bottom: 0.8em;
-            line-height: 1.1;
-        }
-
-        .prose h2 {
-            font-size: 1.5em;
-            font-weight: 700;
-            color: #1f2937;
-            margin-top: 2em;
-            margin-bottom: 1em;
-            line-height: 1.33;
-        }
-
-        .prose h3 {
-            font-size: 1.25em;
-            font-weight: 600;
-            color: #1f2937;
-            margin-top: 1.6em;
-            margin-bottom: 0.6em;
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main) !important;
+            color: var(--text-primary) !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
             line-height: 1.6;
         }
 
-        .prose p {
-            margin-top: 1.25em;
-            margin-bottom: 1.25em;
-            line-height: 1.75;
+        /* ── NAV ─────────────────────────────────────── */
+        .nav {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: #fff;
+        }
+        .nav-logo-text { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a {
+            font-size: 13px; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; transition: color 0.15s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--blue) !important; }
+        .nav-cta {
+            padding: 7px 16px; background: var(--blue) !important; color: #ffffff !important;
+            border-radius: 8px; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: background 0.15s;
+        }
+        .nav-cta:hover { background: #1d4ed8 !important; color: #ffffff !important; }
+
+        /* SQL 75 Highlight in Navigation */
+        .nav-sql75-highlight {
+            background: rgba(59, 130, 246, 0.06);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #2563eb !important;
+            font-weight: 600 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease !important;
+        }
+        .nav-sql75-highlight:hover {
+            background: rgba(59, 130, 246, 0.12) !important;
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        .hot-badge {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            font-size: 8px !important;
+            font-weight: 800 !important;
+            padding: 2px 6px !important;
+            border-radius: 10px !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1 !important;
+            animation: pulse-glow 2s infinite !important;
+        }
+        @keyframes pulse-glow {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
         }
 
-        .prose ul {
-            margin-top: 1.25em;
-            margin-bottom: 1.25em;
-            list-style-type: disc;
-            padding-left: 1.625em;
+        /* ── ARTICLE CONTAINER ───────────────────────── */
+        .article-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 24px;
+            width: 100%;
+            box-sizing: border-box;
         }
-
-        .prose ol {
-            margin-top: 1.25em;
-            margin-bottom: 1.25em;
-            list-style-type: decimal;
-            padding-left: 1.625em;
+        .article-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 48px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.01);
         }
-
-        .prose li {
-            margin-top: 0.5em;
-            margin-bottom: 0.5em;
+        @media (max-width: 640px) {
+            .article-card {
+                padding: 24px;
+            }
         }
-
+        
+        /* ── PROSE / TYPOGRAPHY ──────────────────────── */
+        .prose {
+            color: var(--text-secondary);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+        .prose h1, .prose h2, .prose h3, .prose h4 {
+            color: var(--text-primary);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-top: 36px;
+            margin-bottom: 16px;
+        }
+        .prose h2 { font-size: 24px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        .prose h3 { font-size: 20px; }
+        .prose p { margin-bottom: 24px; }
+        .prose a { color: var(--blue); text-decoration: none; font-weight: 600; }
+        .prose a:hover { text-decoration: underline; }
+        
+        /* ── CODE BLOCKS (SQL STYLING) ────────────────── */
         .prose pre {
-            color: #e5e7eb;
-            background-color: #1f2937;
+            position: relative;
+            background-color: #0f172a !important;
+            border: 1px solid #1e293b !important;
+            border-radius: 12px !important;
+            padding: 44px 20px 20px 20px !important;
+            margin: 28px 0 !important;
             overflow-x: auto;
-            font-size: 0.875em;
-            line-height: 1.7142857;
-            margin-top: 1.7142857em;
-            margin-bottom: 1.7142857em;
-            border-radius: 0.375rem;
-            padding: 0.8571429em 1.1428571em;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
         }
-
-        .prose code {
-            color: #111827;
-            font-weight: 600;
-            font-size: 0.875em;
-            background-color: #f3f4f6;
-            padding: 0.2rem 0.4rem;
-            border-radius: 0.25rem;
+        .prose pre::before {
+            content: "SQL QUERY";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 32px;
+            background: #1e293b;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            padding-left: 16px;
+            border-top-left-radius: 11px;
+            border-top-right-radius: 11px;
+            border-bottom: 1px solid #0f172a;
         }
-
         .prose pre code {
-            background-color: transparent;
-            border-width: 0;
-            border-radius: 0;
-            padding: 0;
-            font-weight: 400;
+            font-family: 'Fira Code', 'Courier New', Courier, monospace !important;
+            font-size: 14px !important;
+            line-height: 1.6 !important;
+            color: #e2e8f0 !important;
+            background-color: transparent !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+            font-weight: 400 !important;
+            display: block;
+        }
+        .prose code {
+            color: #e11d48;
+            font-weight: 600;
+            font-size: 13px;
+            background-color: #fff1f2;
+            padding: 3px 6px;
+            border-radius: 6px;
+            border: 1px solid #ffe4e6;
+            font-family: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+        
+        /* ── AUTHOR CARD ─────────────────────────────── */
+        .premium-author-card {
+            margin-top: 48px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.02) 0%, rgba(99, 102, 241, 0.02) 100%);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .author-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+            flex-shrink: 0;
+        }
+        .author-info {
+            flex-grow: 1;
+        }
+        .author-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 2px;
+        }
+        .author-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        .author-title {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .author-socials {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .author-socials a {
+            color: var(--text-muted);
+            font-size: 16px;
+            transition: color 0.15s;
+        }
+        .author-socials a:hover {
+            color: var(--blue);
+        }
+
+        /* ── FAQ ACCORDION ───────────────────────────── */
+        .faq-section {
+            max-width: 800px;
+            margin: 48px auto 0;
+            padding: 0 24px;
+        }
+        .faq-section h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+        .faq-accordion {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--bg-card);
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);
+        }
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+        }
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+        .faq-item summary {
+            padding: 18px 24px;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.15s;
+        }
+        .faq-item summary:hover {
+            background: rgba(59, 130, 246, 0.02);
+        }
+        .faq-item summary::-webkit-details-marker {
+            display: none;
+        }
+        .faq-item summary::after {
+            content: "＋";
+            font-size: 16px;
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+        .faq-item[open] summary::after {
+            content: "✕";
+            transform: rotate(90deg);
+        }
+        .faq-item p {
+            padding: 0 24px 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ── READ NEXT ───────────────────────────────── */
+        .read-next-section {
+            margin-top: 64px;
+            border-top: 1px solid var(--border);
+            padding-top: 48px;
+        }
+        .read-next-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 28px;
+            text-align: center;
+            letter-spacing: -0.02em;
+        }
+        .read-next-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .read-next-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            text-decoration: none;
             color: inherit;
-            font-size: inherit;
-            font-family: inherit;
-            line-height: inherit;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.25s ease;
         }
-
-        .prose a {
-            color: #4f46e5;
-            text-decoration: underline;
+        .read-next-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(37, 99, 235, 0.2);
+            box-shadow: 0 12px 20px -8px rgba(0,0,0,0.04);
+        }
+        .read-next-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
             font-weight: 500;
         }
-
-        .prose blockquote {
-            font-weight: 500;
-            font-style: italic;
-            color: #111827;
-            border-left-width: 0.25rem;
-            border-left-color: #e5e7eb;
-            quotes: "\201C" "\201D" "\2018" "\2019";
-            margin-top: 1.6em;
-            margin-bottom: 1.6em;
-            padding-left: 1em;
+        .read-next-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 0 8px 0;
+            line-height: 1.4;
+            transition: color 0.15s;
         }
-
-        .prose img {
-            margin-top: 2em;
-            margin-bottom: 2em;
-            border-radius: 0.5rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        .read-next-card:hover .read-next-card-title {
+            color: var(--blue);
         }
+        .read-next-excerpt {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* ── FOOTER ──────────────────────────────────── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 24px;
+            margin-top: auto;
+            background: var(--bg-card);
+        }
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .footer-links a:hover { color: var(--blue); }
     </style>
 </head>
 
-<body class="bg-gray-50 text-gray-900 font-sans">
-    <header class="bg-white border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between px-6 py-4 sm:h-16 sm:py-0 gap-4 sm:gap-0 shadow-sm sticky top-0 z-50">
-        <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
-            <div class="flex items-center gap-3">
-                <a href="/blog" class="text-gray-500 hover:text-gray-900 transition-colors hidden sm:block mr-2">
-                    <i class="fas fa-arrow-left text-lg"></i>
-                </a>
-                <a href="/" class="flex items-center gap-3">
-                    <div class="h-9 w-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-                        <i class="fas fa-database text-lg"></i>
-                    </div>
-                    <h1 class="font-bold text-xl tracking-tight text-gray-800 hover:text-indigo-600 transition-colors">SQL Practice <span class="hidden sm:inline">Platform</span></h1>
-                </a>
-            </div>
-        </div>
-        <nav class="flex items-center justify-center" style="flex-wrap: wrap; gap: 0.75rem;">
-            <a href="/practice" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Home</a>
-            <a href="/about" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">About</a>
-            <a href="/blog" class="text-sm font-medium text-indigo-600">Blog</a>
-            <a href="/contact" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Contact</a>
-            <a href="/privacy" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Privacy</a>
-            <a href="/" class="px-3 py-1.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm ml-1">Practice</a>
-        </nav>
-    </header>
+<body>
 
-    <main class="max-w-4xl mx-auto px-6 py-12">
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="/practice" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fas fa-database"></i></div>
+            <span class="nav-logo-text">SQL Practice</span>
+        </a>
+        <div class="nav-links">
+            <a href="/practice">Home</a>
+            <a href="/sql75" class="nav-sql75-highlight">SQL 75 <span class="hot-badge">NEW</span></a>
+            <a href="/about">About</a>
+            <a href="/blog" class="active">Blog</a>
+            <a href="/contact">Contact</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/" class="nav-cta">Practice</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="article-container">
         <article>
-            <header class="mb-10 text-center max-w-2xl mx-auto">
-                <div class="flex items-center justify-center gap-2 text-sm text-gray-500 mb-4">
-                    <span class="bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full font-medium">Article</span>
+            <header style="text-align: center; margin-bottom: 32px;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--text-muted); margin-bottom: 12px; font-weight: 500;">
+                    <span style="background: rgba(37, 99, 235, 0.06); color: var(--blue); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">SQL Tutorial</span>
                     <span>&bull;</span>
                     <time datetime="{{ post.created_at }}">{{ post.created_at | format_date }}</time>
+                    <span>&bull;</span>
+                    {% set word_count = post.content | striptags | wordcount %}
+                    {% set read_time = (word_count / 200) | round(0, 'common') | int %}
+                    {% if read_time < 1 %}{% set read_time = 1 %}{% endif %}
+                    <span><i class="far fa-clock" style="margin-right: 2px;"></i> {{ read_time }} min read</span>
                 </div>
-                <h1
-                    class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight mb-6">
+                <h1 style="font-size: 38px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.03em; line-height: 1.25; margin-bottom: 16px;">
                     {{ post.title }}
                 </h1>
             </header>
 
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 sm:p-12">
-                <!-- Render HTML content safely -->
-                <div class="prose prose-lg max-w-none prose-indigo">
+            <div class="article-card">
+                <div class="prose">
                     {{ post.content | safe }}
                 </div>
 
                 <!-- About the Author -->
                 {% if post.full_name or post.job_title %}
-                <div class="mt-12 border-t border-gray-100 pt-8">
-                    <div class="flex items-center space-x-4">
-                        <div class="flex-shrink-0">
-                            <div
-                                class="h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xl shadow-md ring-2 ring-white">
-                                {{ post.full_name[0]|upper if post.full_name else post.author_name[0]|upper }}
-                            </div>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-semibold text-indigo-600 mb-0.5 uppercase tracking-wide">Written by
-                            </p>
-                            <h3 class="text-xl font-bold text-gray-900 capitalize leading-snug">
-                                {{ post.full_name or post.author_name }}
-                            </h3>
-                            {% if post.job_title %}
-                            <p class="text-gray-500 text-sm capitalize">{{ post.job_title }}</p>
+                <div class="premium-author-card">
+                    <div class="author-avatar">
+                        {{ post.full_name[0]|upper if post.full_name else post.author_name[0]|upper }}
+                    </div>
+                    <div class="author-info">
+                        <div class="author-label">Written by</div>
+                        <h3 class="author-name">{{ post.full_name or post.author_name }}</h3>
+                        {% if post.job_title %}
+                        <div class="author-title">{{ post.job_title }}</div>
+                        {% endif %}
+                        
+                        {% if post.linkedin_url or post.website_url %}
+                        <div class="author-socials">
+                            {% if post.linkedin_url %}
+                            <a href="{{ post.linkedin_url }}" target="_blank" title="LinkedIn">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
                             {% endif %}
-
-                            {% if post.linkedin_url or post.website_url %}
-                            <div class="flex space-x-3 mt-2">
-                                {% if post.linkedin_url %}
-                                <a href="{{ post.linkedin_url }}" target="_blank"
-                                    class="text-gray-400 hover:text-[#0077b5] transition-colors duration-200"
-                                    title="LinkedIn">
-                                    <span class="sr-only">LinkedIn</span>
-                                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                                        <path
-                                            d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                                    </svg>
-                                </a>
-                                {% endif %}
-                                {% if post.website_url %}
-                                <a href="{{ post.website_url }}" target="_blank"
-                                    class="text-gray-400 hover:text-gray-900 transition-colors duration-200"
-                                    title="Website">
-                                    <span class="sr-only">Website</span>
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                                    </svg>
-                                </a>
-                                {% endif %}
-                            </div>
+                            {% if post.website_url %}
+                            <a href="{{ post.website_url }}" target="_blank" title="Website">
+                                <i class="fas fa-globe"></i>
+                            </a>
                             {% endif %}
                         </div>
+                        {% endif %}
                     </div>
                 </div>
                 {% endif %}
@@ -329,106 +584,46 @@
         </article>
 
         <!-- FAQ Section -->
-        <section style="max-width:720px;margin:3rem auto 0">
-            <h2 style="font-size:1.25rem;font-weight:700;color:#111827;margin-bottom:1rem">Frequently Asked Questions
-            </h2>
-            <div style="border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff">
-
-                <details style="border-bottom:1px solid #f3f4f6">
-                    <summary
-                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
-                        Is SQL Practice completely free to use?
-                        <span style="font-size:1rem;color:#6b7280">＋</span>
-                    </summary>
-                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">Yes —
-                        <strong>SQL Practice is 100% free</strong> with no sign-up required. Our free online SQL
-                        compiler lets you write, run, and test SQL queries instantly in your browser. No installation
-                        needed.
-                    </p>
+        <section class="faq-section">
+            <h2>Frequently Asked Questions</h2>
+            <div class="faq-accordion">
+                <details class="faq-item">
+                    <summary>Is SQL Practice completely free to use?</summary>
+                    <p>Yes — <strong>SQL Practice is 100% free</strong> with no sign-up required. Our free online SQL compiler lets you write, run, and test SQL queries instantly in your browser. No installation needed.</p>
                 </details>
-
-                <details style="border-bottom:1px solid #f3f4f6">
-                    <summary
-                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
-                        What SQL dialect does the online compiler support?
-                        <span style="font-size:1rem;color:#6b7280">＋</span>
-                    </summary>
-                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">Our
-                        <strong>online SQL compiler</strong> runs SQLite for most practice sets, supporting SELECT,
-                        JOINs, GROUP BY, subqueries, CTEs, and window functions. The Hospital schema also supports live
-                        <strong>PostgreSQL query execution</strong>.
-                    </p>
+                <details class="faq-item">
+                    <summary>What SQL dialect does the online compiler support?</summary>
+                    <p>Our <strong>online SQL compiler</strong> runs SQLite for most practice sets, supporting SELECT, JOINs, GROUP BY, subqueries, CTEs, and window functions. The Hospital schema also supports live <strong>PostgreSQL query execution</strong>.</p>
                 </details>
-
-                <details style="border-bottom:1px solid #f3f4f6">
-                    <summary
-                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
-                        Are the SQL questions suitable for TCS, Infosys and Deloitte interviews?
-                        <span style="font-size:1rem;color:#6b7280">＋</span>
-                    </summary>
-                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">Yes — our
-                        <strong>SQL interview questions 2026</strong> are curated from real hiring rounds at TCS,
-                        Infosys, Deloitte, and more. Questions range from Easy (basic SELECT) to Hard (window functions,
-                        CTEs, correlated subqueries).
-                    </p>
+                <details class="faq-item">
+                    <summary>Are the SQL questions suitable for TCS, Infosys and Deloitte interviews?</summary>
+                    <p>Yes — our <strong>SQL interview questions 2026</strong> are curated from real hiring rounds at TCS, Infosys, Deloitte, and more. Questions range from Easy (basic SELECT) to Hard (window functions, CTEs, correlated subqueries).</p>
                 </details>
-
-                <details style="border-bottom:1px solid #f3f4f6">
-                    <summary
-                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
-                        Can I practice SQL on different databases and schemas?
-                        <span style="font-size:1rem;color:#6b7280">＋</span>
-                    </summary>
-                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">Yes! The
-                        <strong>SQL Playground</strong> lets you switch between Hospital, E-Commerce, Employees, and
-                        more schemas to practice SQL queries online against real-world data models.
-                    </p>
+                <details class="faq-item">
+                    <summary>Can I practice SQL on different databases and schemas?</summary>
+                    <p>Yes! The <strong>SQL Playground</strong> lets you switch between Hospital, E-Commerce, Employees, and more schemas to practice SQL queries online against real-world data models.</p>
                 </details>
-
-                <details>
-                    <summary
-                        style="padding:1rem 1.25rem;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;list-style:none;display:flex;justify-content:space-between;align-items:center">
-                        How does the auto-grader check my SQL query?
-                        <span style="font-size:1rem;color:#6b7280">＋</span>
-                    </summary>
-                    <p style="padding:0 1.25rem 1rem;font-size:0.85rem;color:#6b7280;margin:0;line-height:1.6">The
-                        built-in <strong>SQL auto-grader</strong> runs your query and compares the output against the
-                        expected result set. You instantly see a correct or incorrect verdict — plus the reference
-                        solution to learn the correct SQL syntax.</p>
+                <details class="faq-item">
+                    <summary>How does the auto-grader check my SQL query?</summary>
+                    <p>The built-in <strong>SQL auto-grader</strong> runs your query and compares the output against the expected result set. You instantly see a correct or incorrect verdict — plus the reference solution to learn the correct SQL syntax.</p>
                 </details>
-
             </div>
         </section>
 
         <!-- Related Posts Section -->
         {% if recent_posts %}
-        <section style="margin-top: 4rem; border-top: 1px solid #f3f4f6; padding-top: 3rem;">
-            <h2 style="font-size: 1.5rem; font-weight: 700; color: #111827; margin-bottom: 2rem; text-align: center;">
-                Read Next</h2>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+        <section class="read-next-section">
+            <h2 class="read-next-title">Read Next</h2>
+            <div class="read-next-grid">
                 {% for related in recent_posts %}
-                <a href="/blog/{{ related.slug }}"
-                    style="display: flex; flex-direction: column; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 0.75rem; overflow: hidden; text-decoration: none; transition: box-shadow 0.2s, border-color 0.2s; color: inherit;"
-                    onmouseover="this.style.boxShadow='0 4px 6px -1px rgba(0, 0, 0, 0.1)'; this.style.borderColor='#d1d5db';"
-                    onmouseout="this.style.boxShadow='none'; this.style.borderColor='#e5e7eb';">
-
-                    <div style="padding: 1.5rem; display: flex; flex-direction: column; height: 100%;">
-                        <div
-                            style="font-size: 0.75rem; color: #6b7280; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.375rem;">
-                            <i class="far fa-calendar-alt"></i> {{ related.created_at | format_date }}
-                        </div>
-
-                        <h3
-                            style="font-size: 1.125rem; font-weight: 700; color: #111827; margin: 0 0 0.75rem 0; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
-                            {{ related.title }}
-                        </h3>
-
-                        <p
-                            style="font-size: 0.875rem; color: #4b5563; margin: 0; line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
-                            {{ related.content | striptags | truncate(130) }}
-                        </p>
+                <a href="/blog/{{ related.slug }}" class="read-next-card">
+                    <div class="read-next-meta">
+                        <span><i class="far fa-calendar-alt" style="margin-right: 4px;"></i> {{ related.created_at | format_date }}</span>
                     </div>
+                    <h3 class="read-next-card-title">{{ related.title }}</h3>
+                    <p class="read-next-excerpt">
+                        {{ related.content | striptags | truncate(130) }}
+                    </p>
                 </a>
                 {% endfor %}
             </div>
@@ -437,18 +632,22 @@
 
     </main>
 
-    <footer class="bg-white border-t border-gray-200 mt-20 py-10">
-        <div
-            class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
-            <p>&copy; 2025 SQL Practice Platform. All rights reserved.</p>
-            <div class="flex gap-6">
-                <a href="/practice" class="hover:text-gray-900 transition-colors">Home</a>
-                <a href="/about" class="hover:text-gray-900 transition-colors">About</a>
-                <a href="/contact" class="hover:text-gray-900 transition-colors">Contact</a>
-                <a href="/privacy" class="hover:text-gray-900 transition-colors">Privacy</a>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 SQL Practice Online. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="/practice">Home</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/privacy">Privacy</a>
             </div>
         </div>
     </footer>
+
+</body>
+
+</html>
 </body>
 
 </html>

@@ -51,86 +51,282 @@
     <title>SQL Practice Blog - Tutorials for Online SQL Compiler & Querying</title>
     <meta name="description"
         content="Learn SQL with our SQL Practice blog. Tutorials on using an Online SQL Compiler, SQL queries, and interview preparation.">
-    <link href="/static/css/styles.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main:      #f8fafc; /* Slate-50 Page Background */
+            --bg-card:      #ffffff; /* Card Background */
+            --text-primary: #0f172a; /* Slate-900 Primary Text */
+            --text-secondary:#475569; /* Slate-600 Secondary Text */
+            --border:       #e2e8f0; /* Slate-200 Border */
+            --text-muted:   #64748b; /* Slate-500 Muted Text */
+            --blue:         #2563eb; /* High contrast brand blue */
+            --blue-light:   #3b82f6; 
+            --green:        #10b981;
+            --amber:        #d97706; 
+            --red:          #dc2626;
+            --indigo:       #4f46e5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main) !important;
+            color: var(--text-primary) !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        /* ── NAV ─────────────────────────────────────── */
+        .nav {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: #fff;
+        }
+        .nav-logo-text { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a {
+            font-size: 13px; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; transition: color 0.15s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--blue) !important; }
+        .nav-cta {
+            padding: 7px 16px; background: var(--blue) !important; color: #ffffff !important;
+            border-radius: 8px; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: background 0.15s;
+        }
+        .nav-cta:hover { background: #1d4ed8 !important; color: #ffffff !important; }
+
+        /* SQL 75 Highlight in Navigation */
+        .nav-sql75-highlight {
+            background: rgba(59, 130, 246, 0.06);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #2563eb !important;
+            font-weight: 600 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease !important;
+        }
+        .nav-sql75-highlight:hover {
+            background: rgba(59, 130, 246, 0.12) !important;
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        .hot-badge {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            font-size: 8px !important;
+            font-weight: 800 !important;
+            padding: 2px 6px !important;
+            border-radius: 10px !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1 !important;
+            animation: pulse-glow 2s infinite !important;
+        }
+        @keyframes pulse-glow {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* ── PREMIUM CARDS & CONTAINERS ─────────────── */
+        .blog-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .blog-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .blog-header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.03em;
+            margin-bottom: 8px;
+        }
+        .blog-header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+        .premium-blog-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.01);
+            transition: all 0.25s ease;
+            margin-bottom: 24px;
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+        .premium-blog-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px -8px rgba(0,0,0,0.04), 0 4px 12px -2px rgba(0,0,0,0.02);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+        .post-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .post-meta .tag {
+            background: rgba(37, 99, 235, 0.06);
+            color: var(--blue);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .post-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.35;
+            transition: color 0.15s ease;
+        }
+        .premium-blog-card:hover .post-title {
+            color: var(--blue);
+        }
+        .post-excerpt {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .read-more {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--blue);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .read-more i {
+            transition: transform 0.2s ease;
+        }
+        .premium-blog-card:hover .read-more i {
+            transform: translateX(3px);
+        }
+        
+        /* ── FOOTER ──────────────────────────────────── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 24px;
+            margin-top: auto;
+            background: var(--bg-card);
+        }
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .footer-links a:hover { color: var(--blue); }
+    </style>
 </head>
 
-<body class="bg-gray-50 text-gray-900 font-sans">
-    <header class="bg-white border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between px-6 py-4 sm:h-16 sm:py-0 gap-4 sm:gap-0 shadow-sm">
-        <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
-            <a href="/" class="flex items-center gap-3">
-                <div class="h-9 w-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-                    <i class="fas fa-database text-lg"></i>
-                </div>
-                <h1 class="font-bold text-xl tracking-tight text-gray-800 hover:text-indigo-600 transition-colors">SQL Practice <span class="hidden sm:inline">Platform</span></h1>
-            </a>
-        </div>
-        <nav class="flex items-center justify-center" style="flex-wrap: wrap; gap: 0.75rem;">
-            <a href="/practice" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Home</a>
-            <a href="/about" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">About</a>
-            <a href="/blog" class="text-sm font-medium text-indigo-600">Blog</a>
-            <a href="/contact" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Contact</a>
-            <a href="/privacy" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">Privacy</a>
-            <a href="/" class="px-3 py-1.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm ml-1">Practice</a>
-        </nav>
-    </header>
+<body>
 
-    <main class="max-w-4xl mx-auto px-6 py-12">
-        <div class="text-center mb-12">
-            <h1 class="text-4xl font-bold text-gray-900 mb-4">Latest Insights</h1>
-            <p class="text-xl text-gray-500">Tutorials, tips, and updates from the SQL Practice team.</p>
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="/practice" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fas fa-database"></i></div>
+            <span class="nav-logo-text">SQL Practice</span>
+        </a>
+        <div class="nav-links">
+            <a href="/practice">Home</a>
+            <a href="/sql75" class="nav-sql75-highlight">SQL 75 <span class="hot-badge">NEW</span></a>
+            <a href="/about">About</a>
+            <a href="/blog" class="active">Blog</a>
+            <a href="/contact">Contact</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/" class="nav-cta">Practice</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="blog-container">
+        <div class="blog-header">
+            <h1>Latest Insights</h1>
+            <p>Tutorials, tips, and updates from the SQL Practice team.</p>
         </div>
 
-        <div class="grid gap-10">
+        <div style="display: flex; flex-direction: column;">
             {% for post in posts %}
-            <article
-                class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-300">
-                <div class="p-8">
-                    <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
-                        <span class="flex items-center gap-1">
-                            <i class="far fa-calendar-alt"></i> {{ post.created_at | format_date }}
-                        </span>
-                        <!-- <span class="flex items-center gap-1">
-                            <i class="far fa-user"></i> Admin
-                        </span> -->
-                    </div>
-                    <a href="/blog/{{ post.slug }}" class="block group">
-                        <h2 class="text-2xl font-bold text-gray-900 mb-3 group-hover:text-indigo-600 transition-colors">
-                            {{ post.title }}
-                        </h2>
-                        <p class="text-gray-600 line-clamp-3 mb-4">
-                            <!-- Strip HTML tags for excerpt -->
-                            {{ post.content | striptags | truncate(200) }}
-                        </p>
-                        <div
-                            class="flex items-center text-indigo-600 font-medium group-hover:translate-x-1 transition-transform">
-                            Read Article <i class="fas fa-arrow-right ml-2 text-sm"></i>
-                        </div>
-                    </a>
+            <a href="/blog/{{ post.slug }}" class="premium-blog-card">
+                <div class="post-meta">
+                    <span class="tag">SQL Tutorial</span>
+                    <span>&bull;</span>
+                    <span><i class="far fa-calendar-alt" style="margin-right: 4px;"></i> {{ post.created_at | format_date }}</span>
                 </div>
-            </article>
+                <h2 class="post-title">{{ post.title }}</h2>
+                <p class="post-excerpt">
+                    {{ post.content | striptags | truncate(200) }}
+                </p>
+                <div class="read-more">
+                    Read Article <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
             {% else %}
-            <div class="text-center py-20">
-                <div
-                    class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 text-gray-400 mb-4">
-                    <i class="fas fa-newspaper text-2xl"></i>
+            <div style="text-align: center; padding: 60px 0;">
+                <div style="display: inline-flex; align-items: center; justify-content: center; w-16: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,0.03); color: var(--text-muted); margin-bottom: 16px;">
+                    <i class="fas fa-newspaper" style="font-size: 24px;"></i>
                 </div>
-                <h3 class="text-lg font-medium text-gray-900">No posts yet</h3>
-                <p class="text-gray-500 mt-1">Check back soon for new content!</p>
+                <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary);">No posts yet</h3>
+                <p style="color: var(--text-muted); margin-top: 4px;">Check back soon for new content!</p>
             </div>
             {% endfor %}
         </div>
     </main>
 
-    <footer class="bg-white border-t border-gray-200 mt-20 py-10">
-        <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
-            <p>&copy; 2025 SQL Practice Platform. All rights reserved.</p>
-            <div class="flex gap-6">
-                <a href="/practice" class="hover:text-gray-900 transition-colors">Home</a>
-                <a href="/about" class="hover:text-gray-900 transition-colors">About</a>
-                <a href="/contact" class="hover:text-gray-900 transition-colors">Contact</a>
-                <a href="/privacy" class="hover:text-gray-900 transition-colors">Privacy</a>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 SQL Practice Online. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="/practice">Home</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/privacy">Privacy</a>
             </div>
         </div>
     </footer>

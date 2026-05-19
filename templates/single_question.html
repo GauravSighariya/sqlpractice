@@ -228,7 +228,7 @@
         .dropdown-menu a {
             padding: 8px 12px;
             font-size: 13px;
-            color: var(--text-secondary);
+            color: #94a3b8 !important;
             text-decoration: none;
             border-radius: 6px;
             display: flex;
@@ -237,14 +237,14 @@
             transition: all 0.15s;
         }
         .dropdown-menu a:hover {
-            background: var(--bg-panel-light);
-            color: var(--text-primary);
+            background: #1e293b !important;
+            color: #f8fafc !important;
         }
         .dropdown-header {
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            color: var(--text-muted);
+            color: #64748b !important;
             letter-spacing: 0.05em;
             padding: 6px 12px;
         }
@@ -257,13 +257,16 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
+            flex-shrink: 0;
         }
-        .topic-dot.basics { background: var(--accent-blue); }
-        .topic-dot.aggreg { background: var(--accent-orange); }
-        .topic-dot.joins { background: var(--accent-green); }
-        .topic-dot.left-join { background: #ec4899; }
-        .topic-dot.self-join { background: #8b5cf6; }
+        .topic-dot.basics { background: #3b82f6; }
+        .topic-dot.aggreg { background: #f59e0b; }
+        .topic-dot.joins { background: #10b981; }
         .topic-dot.subqueries { background: #06b6d4; }
+        .topic-dot.ctes { background: #8b5cf6; }
+        .topic-dot.window { background: #ec4899; }
+        .topic-dot.tricky { background: #ef4444; }
+        .topic-dot.schema { background: #a8a29e; }
 
         .nav-link-minimal {
             font-size: 13px;
@@ -1487,15 +1490,15 @@
 <!-- Minimal Top Navigation Bar -->
 <header class="header-nav">
     <div class="nav-left">
-        <a href="/sql75" class="logo-link">
+        <a href="/practice" class="logo-link">
             <div class="logo-icon-box">
                 <i class="fas fa-database"></i>
             </div>
             <span class="logo-text">SQL Practice</span>
         </a>
         <div class="nav-divider"></div>
-        <div class="set-badge">
-            <i class="fas fa-layer-group"></i> SQL 75
+        <div class="set-badge" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%); border-color: rgba(245, 158, 11, 0.25); color: #f59e0b; font-weight: 700;">
+            <i class="fas fa-crown" style="font-size: 10px;"></i> SQL 75
         </div>
         <div class="nav-divider"></div>
         
@@ -1508,12 +1511,14 @@
                 <a href="/sql75"><i class="fas fa-list"></i> All Questions</a>
                 <div class="dropdown-divider"></div>
                 <div class="dropdown-header">Skill Topics</div>
-                <a href="/sql75?topic=Basics %26 Filtering"><span class="topic-dot basics"></span> Basics & Filtering</a>
-                <a href="/sql75?topic=Aggregation Mastery"><span class="topic-dot aggreg"></span> Aggregation Mastery</a>
-                <a href="/sql75?topic=Inner Join Mastery"><span class="topic-dot joins"></span> Inner Join Mastery</a>
-                <a href="/sql75?topic=Left Join"><span class="topic-dot left-join"></span> Left Join</a>
-                <a href="/sql75?topic=Self Join"><span class="topic-dot self-join"></span> Self Join</a>
-                <a href="/sql75?topic=Subqueries %26 CTEs"><span class="topic-dot subqueries"></span> Subqueries & CTEs</a>
+                <a href="/sql75?topic=Basics%20%26%20Filtering"><span class="topic-dot basics"></span> Basics & Filtering</a>
+                <a href="/sql75?topic=Aggregation%20%26%20Grouping"><span class="topic-dot aggreg"></span> Aggregation & Grouping</a>
+                <a href="/sql75?topic=Joins%20(All%20Types)"><span class="topic-dot joins"></span> Joins (All Types)</a>
+                <a href="/sql75?topic=Subqueries%20%26%20Correlated"><span class="topic-dot subqueries"></span> Subqueries & Correlated</a>
+                <a href="/sql75?topic=CTEs%20%26%20Advanced%20Subqueries"><span class="topic-dot ctes"></span> CTEs & Adv. Subqueries</a>
+                <a href="/sql75?topic=Window%20Functions"><span class="topic-dot window"></span> Window Functions</a>
+                <a href="/sql75?topic=Advanced%20%26%20Tricky%20Problems"><span class="topic-dot tricky"></span> Advanced & Tricky</a>
+                <a href="/sql75?topic=Schema%20Design%20%26%20Optimization"><span class="topic-dot schema"></span> Schema Design & Opt.</a>
             </div>
         </div>
         

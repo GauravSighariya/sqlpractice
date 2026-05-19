@@ -279,6 +279,41 @@
         }
         .progress-text { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
         .progress-text strong { color: #15803d; }
+
+        /* ── Navigation Highlighting ────────────────── */
+        .nav-sql75-highlight {
+            position: relative;
+            font-weight: 700 !important;
+            color: #3b82f6 !important; /* Beautiful active blue */
+            background: rgba(59, 130, 246, 0.08) !important;
+            padding: 6px 14px !important;
+            border-radius: 20px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            border: 1px solid rgba(59, 130, 246, 0.2) !important;
+            transition: all 0.3s ease !important;
+            text-decoration: none;
+        }
+        .nav-sql75-highlight:hover {
+            background: rgba(59, 130, 246, 0.15) !important;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.2) !important;
+        }
+        .hot-badge {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            font-size: 8px !important;
+            font-weight: 800 !important;
+            padding: 2px 6px !important;
+            border-radius: 10px !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1 !important;
+            animation: pulse-glow 2s infinite !important;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.95; }
+        }
     </style>
 </head>
 <body>
@@ -291,7 +326,7 @@
     </a>
     <div class="nav-links">
         <a href="/practice">Home</a>
-        <a href="/sql75" class="active">SQL 75</a>
+        <a href="/sql75" class="nav-sql75-highlight active">SQL 75 <span class="hot-badge">NEW</span></a>
         <a href="/about">About</a>
         <a href="/blog">Blog</a>
         <a href="/contact">Contact</a>
@@ -471,7 +506,7 @@
         const topicParam = urlParams.get('topic');
         if (topicParam) {
             const btn = Array.from(document.querySelectorAll('.filter-btn[data-filter-topic]'))
-                .find(b => b.textContent.trim() === topicParam);
+                .find(b => b.dataset.filterTopic === topicParam || b.textContent.trim() === topicParam);
             if (btn) {
                 filterByTopic(topicParam, btn);
             }
