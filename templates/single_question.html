@@ -222,7 +222,7 @@
             max-height: 300px;
             overflow-y: auto;
         }
-        .dropdown-container:hover .dropdown-menu {
+        .dropdown-container.show-menu .dropdown-menu {
             display: flex;
         }
         .dropdown-menu a {
@@ -2651,6 +2651,23 @@
                 </button>` : '';
         }
     };
+
+    // ─── TOPICS DROPDOWN TOGGLE SYSTEM ───
+    document.addEventListener('DOMContentLoaded', () => {
+        const container = document.querySelector('.dropdown-container');
+        const btn = document.querySelector('.dropdown-btn');
+        if (container && btn) {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                container.classList.toggle('show-menu');
+            });
+            document.addEventListener('click', (e) => {
+                if (!container.contains(e.target)) {
+                    container.classList.remove('show-menu');
+                }
+            });
+        }
+    });
 </script>
 </body>
 </html>
