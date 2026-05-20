@@ -1153,6 +1153,20 @@
             overflow-x: auto;
             line-height: 1.5;
         }
+        .sql-keyword {
+            color: #fb923c;
+            font-weight: 700;
+        }
+        .sql-string {
+            color: #34d399;
+            font-weight: 600;
+        }
+        body.light-theme .sql-keyword {
+            color: #d97706;
+        }
+        body.light-theme .sql-string {
+            color: #16a34a;
+        }
         .solution-show-btn {
             background: linear-gradient(135deg, var(--accent-indigo), #4f46e5);
             color: #fff;
@@ -1568,6 +1582,9 @@
             <button id="tab-btn-schema" class="left-panel-tab" onclick="switchLeftTab('schema')">
                 <i class="fas fa-database"></i> Schema
             </button>
+            <button id="tab-btn-solution" class="left-panel-tab" onclick="switchLeftTab('solution')">
+                <i class="fas fa-lightbulb"></i> Solution
+            </button>
         </div>
 
         <!-- Tab Description Content -->
@@ -1663,6 +1680,25 @@
                 {% endfor %}
             </div>
         </div>
+
+        <!-- Tab Solution Content -->
+        <div id="left-tab-content-solution" class="left-tab-content scrollbar-dark">
+            <div class="panel-content-wrapper">
+                <h4 style="margin: 0 0 16px 0; color: var(--text-primary); font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-lightbulb text-amber-500"></i> Reference Solution
+                </h4>
+                
+                <div class="solution-card-wrapper" style="border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.25); overflow: hidden;">
+                    <div class="solution-card-header" style="background: rgba(245, 158, 11, 0.03); color: #fbbf24; border-bottom: 1px solid rgba(245, 158, 11, 0.1); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; user-select: none;">
+                        <span style="font-weight: 600; font-size: 12px;"><i class="fas fa-code"></i> Expected SQL</span>
+                        <button class="copy-solution-btn" onclick="copySolutionTab()" style="background: transparent; border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 4px; color: #fde68a; font-size: 11px; padding: 2px 8px; cursor: pointer; transition: all 0.2s; outline: none;"><i class="far fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="solution-card-body revealed" style="padding: 14px;">
+                        <pre class="solution-code-pre" style="margin: 0; overflow-x: auto;"><code id="solution-tab-code" style="font-family: 'Fira Code', 'Consolas', monospace; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: normal; font-weight: 500;">{{ question.expected_sql }}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Right Panels (Monaco Editor & Console Results) -->
@@ -1756,10 +1792,62 @@
         // Toggle tab button active classes
         document.getElementById('tab-btn-description').classList.toggle('active', tabName === 'description');
         document.getElementById('tab-btn-schema').classList.toggle('active', tabName === 'schema');
+        document.getElementById('tab-btn-solution').classList.toggle('active', tabName === 'solution');
 
         // Toggle tab content visibility
         document.getElementById('left-tab-content-description').classList.toggle('active', tabName === 'description');
         document.getElementById('left-tab-content-schema').classList.toggle('active', tabName === 'schema');
+        document.getElementById('left-tab-content-solution').classList.toggle('active', tabName === 'solution');
+    };
+
+    window.highlightSQL = function(sql) {
+        if (!sql) return "";
+        let html = sql
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        
+        // 1. Extract strings
+        const strings = [];
+        html = html.replace(/('[^']*')/g, (match) => {
+            strings.push(match);
+            return `__SQL_STR_${strings.length - 1}__`;
+        });
+        
+        // 2. Highlight keywords
+        const keywords = [
+            "SELECT", "FROM", "WHERE", "JOIN", "ON", "GROUP BY", "ORDER BY", "HAVING", 
+            "LIMIT", "AND", "OR", "IN", "NOT", "IS NULL", "IS NOT NULL", "LIKE", 
+            "COUNT", "SUM", "AVG", "MIN", "MAX", "AS", "INNER JOIN", "LEFT JOIN", 
+            "RIGHT JOIN", "OUTER JOIN", "CROSS JOIN", "UNION", "ALL", "DISTINCT",
+            "CASE", "WHEN", "THEN", "ELSE", "END", "WITH", "BY"
+        ];
+        
+        keywords.sort((a, b) => b.length - a.length);
+        
+        keywords.forEach(keyword => {
+            const regex = new RegExp(`\\b(${keyword})\\b`, 'gi');
+            html = html.replace(regex, '<span class="sql-keyword">$1</span>');
+        });
+        
+        // 3. Restore strings
+        strings.forEach((str, idx) => {
+            html = html.replace(`__SQL_STR_${idx}__`, `<span class="sql-string">${str}</span>`);
+        });
+        return html;
+    };
+
+    window.copySolutionTab = function() {
+        const codeElement = document.getElementById('solution-tab-code');
+        if (!codeElement) return;
+        
+        navigator.clipboard.writeText(codeElement.textContent).then(() => {
+            const btn = document.querySelector('#left-tab-content-solution .copy-solution-btn');
+            btn.innerHTML = '<i class="fas fa-check text-emerald-400"></i> Copied!';
+            setTimeout(() => {
+                btn.innerHTML = '<i class="far fa-copy"></i> Copy';
+            }, 2000);
+        });
     };
 
     window.toggleSchemaTable = function(tableName) {
@@ -2666,6 +2754,12 @@
                     container.classList.remove('show-menu');
                 }
             });
+        }
+
+        // Auto highlight solution SQL on load
+        const solutionCodeEl = document.getElementById('solution-tab-code');
+        if (solutionCodeEl) {
+            solutionCodeEl.innerHTML = highlightSQL(solutionCodeEl.textContent);
         }
     });
 </script>
