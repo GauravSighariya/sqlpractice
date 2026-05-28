@@ -77,7 +77,7 @@ async def favicon():
 
 @app.get("/ads.txt", include_in_schema=False)
 async def ads_txt():
-    return RedirectResponse("https://srv.adstxtmanager.com/19390/sqlpractice.in", status_code=301)
+    return FileResponse("static/ads.txt")
 
 @app.get("/robots.txt", include_in_schema=False)
 async def robots_txt():
