@@ -12,9 +12,9 @@ QUESTION_SETS = {
                 "id": 1,
                 "title": "Select All Patients",
                 "difficulty": "Easy",
-                "description": "Retrieve all columns from the patients table.",
+                "description": "Retrieve all columns from the patients table use limit 1.",
                 "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM patients;",
+                "expected_sql": "SELECT * FROM patients limit 1;",
                 "topic": "Basics & Filtering"
             },
             {
