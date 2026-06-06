@@ -18,6 +18,7 @@ HC_PORT = "5432"
 HC_DBNAME = "postgres"
 # ---------------------------------------------
 
+
 # Helper to check if we are using Postgres (dynamic check)
 def use_postgres():
     # Force Postgres if USE_SUPABASE is set to True, or if host/user are present (likely production)
