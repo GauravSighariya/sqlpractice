@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build:css": "tailwindcss -i input.css -o static/css/styles.css --minify",
-    "watch:css": "tailwindcss -i input.css -o static/css/styles.css --watch"
+    "watch:css": "tailwindcss -i input.css -o static/css/styles.css --watch",
+    "vendor:sql-formatter": "cp node_modules/sql-formatter/dist/sql-formatter.min.js static/js/sql-formatter.min.js"
   },
   "repository": {
     "type": "git",
@@ -22,6 +23,7 @@
   "homepage": "https://github.com/GauravSighariya/sqlpractice#readme",
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.18",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "sql-formatter": "^15.8.2"
   }
 }

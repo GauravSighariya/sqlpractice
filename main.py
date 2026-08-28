@@ -315,6 +315,12 @@ async def privacy_page(request: Request):
         "request": request
     })
 
+@app.get("/sql-query-formatter", response_class=HTMLResponse)
+async def sql_formatter_page(request: Request):
+    return templates.TemplateResponse(request, "sql_query_formatter.html", {
+        "request": request
+    })
+
 @app.get("/sitemap.xml", response_class=HTMLResponse)
 async def sitemap():
     base_url = "https://www.sqlpractice.in"
@@ -325,6 +331,7 @@ async def sitemap():
         "/",
         "/practice",
         "/sql75",
+        "/sql-query-formatter",
         "/blog"
     ]
     

@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script type="text/javascript" async="async" data-noptimize="1" data-cfasync="false" src="//scripts.scriptwrapper.com/tags/f8183c76-21d0-4558-b361-13aa38090539.js"></script>
+    <!-- Microsoft Clarity -->
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "wsjo1v8r4e");
+    </script>
+
+    <!-- Google tag (gtag.js) - Lazy Loaded -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                var script = document.createElement('script');
+                script.async = true;
+                script.src = "https://www.googletagmanager.com/gtag/js?id=G-FCVPR942GF";
+                document.head.appendChild(script);
+
+                gtag('config', 'G-FCVPR942GF');
+            }, 2000);
+        });
+    </script>
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
+    <meta charset="UTF-8">
+    <link rel="icon" href="/static/favicon.png" sizes="32x32">
+    <link rel="icon" href="/static/favicon.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/static/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://www.sqlpractice.in/sql-query-formatter" />
+    <title>SQL Query Formatter Online - Free SQL Beautifier | SQL Practice</title>
+    <meta name="description"
+        content="Free online SQL query formatter and beautifier. Format messy SQL for MySQL, PostgreSQL, SQL Server, Oracle and more - instantly, in your browser.">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SQL Query Formatter Online - Free SQL Beautifier">
+    <meta property="og:description"
+        content="Instantly format and beautify messy SQL queries online. Supports MySQL, PostgreSQL, SQL Server, Oracle PL/SQL, BigQuery, Snowflake and more.">
+    <meta property="og:image" content="/static/social_preview.png">
+    <meta property="og:url" content="https://www.sqlpractice.in/sql-query-formatter">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="SQL Query Formatter Online - Free SQL Beautifier">
+    <meta property="twitter:description"
+        content="Instantly format and beautify messy SQL queries online. Supports MySQL, PostgreSQL, SQL Server, Oracle PL/SQL, BigQuery, Snowflake and more.">
+    <meta property="twitter:image" content="/static/social_preview.png">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.sqlpractice.in/"
+      },{
+        "@type": "ListItem",
+        "position": 2,
+        "name": "SQL Query Formatter",
+        "item": "https://www.sqlpractice.in/sql-query-formatter"
+      }]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["WebApplication", "SoftwareApplication"],
+      "name": "SQL Query Formatter",
+      "url": "https://www.sqlpractice.in/sql-query-formatter",
+      "description": "Free online SQL query formatter and beautifier that instantly cleans up messy SQL for MySQL, PostgreSQL, SQL Server, Oracle PL/SQL, BigQuery, Snowflake, Redshift and more.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Database Tool",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript. Works in Chrome, Firefox, Safari, Edge.",
+      "featureList": [
+        "Free online SQL formatter",
+        "SQL beautifier for 12+ dialects",
+        "Keyword case and indentation control",
+        "Runs entirely client-side - no data leaves your browser"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+      }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is this SQL formatter free to use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. This SQL query formatter is completely free, with no signup, no usage limits, and no watermarking on the output."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between a SQL formatter and a SQL beautifier?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They mean the same thing. Both terms describe a tool that reformats SQL - fixing indentation, capitalization, and line breaks - without changing what the query does."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which SQL dialects does this formatter support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Standard SQL, MySQL, PostgreSQL, MariaDB, SQLite, SQL Server (T-SQL), Oracle PL/SQL, Google BigQuery, Snowflake, Amazon Redshift, IBM Db2, and Spark SQL."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my SQL query uploaded to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Formatting happens entirely in your browser using JavaScript. Your query is never sent to our servers, so it works even with sensitive or proprietary SQL."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I format stored procedures or multiple statements at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, you can paste multiple semicolon-separated statements and they will all be formatted together, with clear spacing between each query."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does formatting change what my query returns?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Formatting only changes whitespace, capitalization, and line breaks. The query's logic and its results stay exactly the same."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can this formatter handle INSERT, UPDATE, and DELETE statements?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Alongside SELECT queries, it also formats INSERT, UPDATE, DELETE, and DDL statements like CREATE TABLE."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the best indentation style for SQL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There's no single official standard, but 2 or 4 spaces with one clause per line is the most widely used convention - and the default this tool uses."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <link href="/static/css/styles.css" rel="stylesheet">
+
+    <link rel="preload" as="style"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"
+        media="print" onload="this.media='all'">
+
+    <style>
+        :root {
+            --bg-main:      #f8fafc;
+            --bg-card:      #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary:#475569;
+            --border:       #e2e8f0;
+            --text-muted:   #64748b;
+            --blue:         #2563eb;
+            --blue-light:   #3b82f6;
+            --green:        #10b981;
+            --amber:        #d97706;
+            --red:          #dc2626;
+            --indigo:       #4f46e5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main) !important;
+            color: var(--text-primary) !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        /* ── NAV ─────────────────────────────────────── */
+        .nav {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: #fff;
+        }
+        .nav-logo-text { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a {
+            font-size: 13px; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; transition: color 0.15s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--blue) !important; }
+        .nav-cta {
+            padding: 7px 16px; background: var(--blue) !important; color: #ffffff !important;
+            border-radius: 8px; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: background 0.15s;
+        }
+        .nav-cta:hover { background: #1d4ed8 !important; color: #ffffff !important; }
+
+        .nav-sql75-highlight {
+            background: rgba(59, 130, 246, 0.06);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #2563eb !important;
+            font-weight: 600 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease !important;
+        }
+        .nav-sql75-highlight:hover {
+            background: rgba(59, 130, 246, 0.12) !important;
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        .hot-badge {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            font-size: 8px !important;
+            font-weight: 800 !important;
+            padding: 2px 6px !important;
+            border-radius: 10px !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1 !important;
+        }
+
+        /* ── HERO ───────────────────────────────────── */
+        .hero {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 48px 24px 8px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+        .hero p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 640px;
+            margin: 0 auto;
+        }
+        .quick-links {
+            display: flex; justify-content: center; flex-wrap: wrap;
+            gap: 8px 20px; margin-top: 20px;
+        }
+        .quick-links a {
+            font-size: 13px; font-weight: 600; color: var(--blue);
+            text-decoration: none;
+        }
+        .quick-links a:hover { text-decoration: underline; }
+
+        /* ── TOOL ───────────────────────────────────── */
+        .tool-container {
+            max-width: 1180px;
+            margin: 32px auto 48px;
+            padding: 0 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.01);
+            overflow: hidden;
+        }
+        .tool-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #fafbfc;
+        }
+        .tool-field { display: flex; flex-direction: column; gap: 4px; }
+        .tool-field label {
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.04em; color: var(--text-muted);
+        }
+        .tool-field select {
+            font-size: 13px; font-family: 'Inter', sans-serif; color: var(--text-primary);
+            background: #fff; border: 1px solid var(--border); border-radius: 8px;
+            padding: 7px 10px; cursor: pointer;
+        }
+        .tool-field select:focus { outline: 2px solid var(--blue-light); outline-offset: 1px; }
+        .tool-actions { margin-left: auto; display: flex; gap: 8px; align-items: flex-end; }
+
+        .btn {
+            font-size: 13px; font-weight: 600; border-radius: 8px; padding: 9px 16px;
+            border: 1px solid transparent; cursor: pointer; display: inline-flex;
+            align-items: center; gap: 6px; text-decoration: none; transition: all 0.15s;
+        }
+        .btn-primary { background: var(--blue); color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #fff; color: var(--text-secondary); border-color: var(--border); }
+        .btn-secondary:hover { background: #f1f5f9; color: var(--text-primary); }
+
+        .tool-panes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px;
+            background: var(--border);
+        }
+        @media (max-width: 860px) {
+            .tool-panes { grid-template-columns: 1fr; }
+        }
+        .pane { background: var(--bg-card); display: flex; flex-direction: column; }
+        .pane-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 20px; font-size: 12px; font-weight: 700;
+            color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--border);
+        }
+        .pane-note { font-weight: 400; text-transform: none; }
+        @media (max-width: 480px) { .pane-note { display: none; } }
+        .pane textarea {
+            width: 100%;
+            min-height: 380px;
+            border: none;
+            resize: vertical;
+            padding: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-card);
+        }
+        .pane textarea:focus { outline: none; }
+        .pane textarea[readonly] { background: #fbfcfd; color: #1e293b; }
+        .pane textarea::placeholder { color: #94a3b8; }
+
+        .copy-mini-btn {
+            font-size: 11px; font-weight: 600; color: var(--blue); background: none;
+            border: none; cursor: pointer; padding: 2px 4px;
+        }
+        .copy-mini-btn:hover { text-decoration: underline; }
+
+        .format-error {
+            margin: 0 20px 16px;
+            padding: 10px 14px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: var(--red);
+            font-size: 13px;
+            border-radius: 8px;
+        }
+        .format-error.hidden { display: none; }
+
+        /* ── CONTENT ────────────────────────────────── */
+        .premium-container {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            padding: 0 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .premium-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.01);
+        }
+        .premium-card h2 {
+            font-size: 22px; font-weight: 800; color: var(--text-primary);
+            margin: 32px 0 12px;
+        }
+        .premium-card h2:first-child { margin-top: 0; }
+        .premium-card ul, .premium-card ol { padding-left: 20px; }
+        .premium-card ul { list-style: disc; }
+        .premium-card ol { list-style: decimal; }
+        .premium-card ul li, .premium-card ol li { margin-bottom: 8px; }
+        .dialect-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 8px; margin: 16px 0 8px; list-style: none; padding: 0;
+        }
+        .dialect-grid li {
+            font-size: 13px; padding: 8px 12px; background: #f1f5f9;
+            border-radius: 8px; color: var(--text-secondary); font-weight: 500;
+        }
+        .premium-card code {
+            font-family: 'Fira Code', monospace; font-size: 0.9em;
+            background: #f1f5f9; padding: 2px 5px; border-radius: 4px; color: #334155;
+        }
+
+        .example-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 8px;
+        }
+        @media (max-width: 640px) { .example-grid { grid-template-columns: 1fr; } }
+        .example-block {
+            border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+        }
+        .example-block-label {
+            font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+            padding: 8px 12px; border-bottom: 1px solid var(--border);
+        }
+        .example-block.before .example-block-label { background: #fef2f2; color: var(--red); }
+        .example-block.after .example-block-label { background: #f0fdf4; color: var(--green); }
+        .example-block pre {
+            margin: 0; padding: 14px; font-family: 'Fira Code', monospace; font-size: 12.5px;
+            line-height: 1.6; color: var(--text-primary); overflow-x: auto; background: var(--bg-card);
+        }
+
+        .checklist { list-style: none; padding-left: 0; }
+        .checklist li { position: relative; padding-left: 26px; margin-bottom: 10px; }
+        .checklist li::before {
+            content: "\2713"; position: absolute; left: 0; top: 0;
+            color: var(--green); font-weight: 700;
+        }
+        .mistake-list { list-style: none; padding-left: 0; }
+        .mistake-list li { position: relative; padding-left: 26px; margin-bottom: 10px; }
+        .mistake-list li::before {
+            content: "\2715"; position: absolute; left: 0; top: 0;
+            color: var(--red); font-weight: 700;
+        }
+
+        details.faq-item {
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+        }
+        details.faq-item summary {
+            font-weight: 600; cursor: pointer; color: var(--text-primary);
+            list-style: none; display: flex; justify-content: space-between; align-items: center;
+        }
+        details.faq-item summary h3 {
+            font-size: inherit; font-weight: inherit; color: inherit; margin: 0;
+        }
+        details.faq-item summary::-webkit-details-marker { display: none; }
+        details.faq-item summary::after { content: "+"; font-size: 20px; color: var(--text-muted); }
+        details.faq-item[open] summary::after { content: "\2212"; }
+        details.faq-item p { margin-top: 10px; color: var(--text-secondary); }
+
+        .cta-banner {
+            margin-top: 8px; padding: 24px; border-radius: 12px;
+            background: linear-gradient(135deg, #eef2ff, #eff6ff);
+            border: 1px solid #e0e7ff; text-align: center;
+        }
+        .cta-banner a {
+            display: inline-block; margin-top: 12px; padding: 10px 20px;
+            background: var(--indigo); color: #fff !important; border-radius: 8px;
+            font-weight: 600; font-size: 14px; text-decoration: none;
+        }
+
+        /* ── FOOTER ──────────────────────────────────── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 24px;
+            margin-top: auto;
+            background: var(--bg-card);
+        }
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .footer-links a:hover { color: var(--blue); }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="/practice" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fas fa-database" aria-hidden="true"></i></div>
+            <span class="nav-logo-text">SQL Practice</span>
+        </a>
+        <div class="nav-links">
+            <a href="/practice">Home</a>
+            <a href="/sql75" class="nav-sql75-highlight">SQL 75 <span class="hot-badge">NEW</span></a>
+            <a href="/sql-query-formatter" class="active">SQL Formatter</a>
+            <a href="/about">About</a>
+            <a href="/blog">Blog</a>
+            <a href="/contact">Contact</a>
+            <a href="/" class="nav-cta">Practice</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <h1>Free Online SQL Query Formatter &amp; Beautifier</h1>
+        <p>
+            Paste messy SQL and get a clean, readable query back instantly. This SQL query formatter online tool
+            supports 12+ database dialects and runs entirely in your browser - nothing you paste is ever uploaded.
+        </p>
+        <nav class="quick-links" aria-label="On this page">
+            <a href="#what-is-a-sql-formatter">What is it?</a>
+            <a href="#example">Example</a>
+            <a href="#how-to-use">How to use</a>
+            <a href="#best-practices">Best practices</a>
+            <a href="#supported-dialects">Dialects</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+    </header>
+
+    <!-- Tool -->
+    <div class="tool-container">
+        <div class="tool-card">
+            <div class="tool-toolbar">
+                <div class="tool-field">
+                    <label for="dialect-select">Dialect</label>
+                    <select id="dialect-select">
+                        <option value="sql">Standard SQL</option>
+                        <option value="mysql">MySQL</option>
+                        <option value="postgresql" selected>PostgreSQL</option>
+                        <option value="mariadb">MariaDB</option>
+                        <option value="sqlite">SQLite</option>
+                        <option value="transactsql">SQL Server (T-SQL)</option>
+                        <option value="plsql">Oracle PL/SQL</option>
+                        <option value="bigquery">Google BigQuery</option>
+                        <option value="snowflake">Snowflake</option>
+                        <option value="redshift">Amazon Redshift</option>
+                        <option value="db2">IBM Db2</option>
+                        <option value="spark">Spark SQL</option>
+                    </select>
+                </div>
+                <div class="tool-field">
+                    <label for="case-select">Keyword Case</label>
+                    <select id="case-select">
+                        <option value="upper" selected>UPPERCASE</option>
+                        <option value="lower">lowercase</option>
+                        <option value="preserve">Preserve</option>
+                    </select>
+                </div>
+                <div class="tool-field">
+                    <label for="indent-select">Indentation</label>
+                    <select id="indent-select">
+                        <option value="2" selected>2 spaces</option>
+                        <option value="4">4 spaces</option>
+                        <option value="tab">Tab</option>
+                    </select>
+                </div>
+                <div class="tool-field">
+                    <label for="andor-select">AND / OR</label>
+                    <select id="andor-select">
+                        <option value="before" selected>Newline before</option>
+                        <option value="after">Newline after</option>
+                    </select>
+                </div>
+                <div class="tool-actions">
+                    <button type="button" class="btn btn-secondary" id="sample-btn">Load Example</button>
+                    <button type="button" class="btn btn-secondary" id="clear-btn">Clear</button>
+                    <button type="button" class="btn btn-primary" id="format-btn">
+                        <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Format SQL
+                    </button>
+                </div>
+            </div>
+
+            <div id="format-error" class="format-error hidden"></div>
+
+            <div class="tool-panes">
+                <div class="pane">
+                    <div class="pane-header">
+                        <span>Input SQL <span class="pane-note">(sample - edit or paste your own)</span></span>
+                    </div>
+                    <textarea id="sql-input" spellcheck="false"
+                        placeholder="Paste your unformatted SQL query here, e.g. select id,name,email from users where status='active' order by created_at desc">select u.id, u.name, u.email, count(o.id) as total_orders from users u left join orders o on o.user_id=u.id where u.status='active' and u.created_at &gt;= '2025-01-01' group by u.id,u.name,u.email having count(o.id) &gt; 0 order by total_orders desc limit 20;</textarea>
+                </div>
+                <div class="pane">
+                    <div class="pane-header">
+                        <span>Formatted Output</span>
+                        <button type="button" class="copy-mini-btn" id="copy-btn">Copy</button>
+                    </div>
+                    <textarea id="sql-output" spellcheck="false" readonly
+                        placeholder="Your beautified SQL will appear here.">SELECT
+  u.id,
+  u.name,
+  u.email,
+  count(o.id) AS total_orders
+FROM
+  users u
+  LEFT JOIN orders o ON o.user_id = u.id
+WHERE
+  u.status = 'active'
+  AND u.created_at &gt;= '2025-01-01'
+GROUP BY
+  u.id,
+  u.name,
+  u.email
+HAVING
+  count(o.id) &gt; 0
+ORDER BY
+  total_orders DESC
+LIMIT
+  20;</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEO Content -->
+    <main class="premium-container">
+        <div class="premium-card">
+            <h2 id="what-is-a-sql-formatter">What is a SQL Formatter?</h2>
+            <p>
+                A SQL formatter (also called a SQL beautifier) is a tool that takes a SQL script or query as input
+                and rewrites it into a clean, consistently indented, readable format - without changing what the
+                query actually does. It fixes inconsistent capitalization, cramped one-line queries, and messy
+                indentation from exported reports, ORMs, or copy-pasted code.
+            </p>
+
+            <h2 id="example">Example: Before and After Formatting</h2>
+            <p>
+                Here's the same query before and after running it through this SQL beautifier, using uppercase
+                keywords and 2-space indentation:
+            </p>
+            <div class="example-grid">
+                <div class="example-block before">
+                    <div class="example-block-label">Before</div>
+                    <pre>select id,name,email from users where status='active' and created_at&gt;'2024-01-01' order by name;</pre>
+                </div>
+                <div class="example-block after">
+                    <div class="example-block-label">After</div>
+                    <pre>SELECT
+  id,
+  name,
+  email
+FROM
+  users
+WHERE
+  status = 'active'
+  AND created_at &gt; '2024-01-01'
+ORDER BY
+  name;</pre>
+                </div>
+            </div>
+            <p>
+                Notice what changed: keywords are capitalized, each selected column gets its own line, and the
+                <code>AND</code> condition drops to a new line under <code>WHERE</code> instead of trailing off the
+                end of a long line. The query itself - what it selects and how it filters - is completely unchanged.
+            </p>
+
+            <h2 id="why-format">Why Format Your SQL Queries?</h2>
+            <ul>
+                <li><strong>Readability:</strong> Deeply nested joins and subqueries become easy to scan at a glance.</li>
+                <li><strong>Code review:</strong> Consistent formatting makes it faster for teammates to spot logic issues.</li>
+                <li><strong>Debugging:</strong> Clear indentation makes it obvious which clause a condition belongs to.</li>
+                <li><strong>Consistency:</strong> Enforce one keyword case and indent style across a whole codebase.</li>
+            </ul>
+
+            <h2 id="how-to-use">How to Use This SQL Query Formatter Online</h2>
+            <ol>
+                <li>Paste your raw SQL into the input box on the left (or click "Load Example").</li>
+                <li>Choose your database dialect, keyword case, and indentation style.</li>
+                <li>Click <strong>Format SQL</strong> - the beautified query appears instantly on the right.</li>
+                <li>Click <strong>Copy</strong> to grab the formatted SQL for your editor or documentation.</li>
+            </ol>
+
+            <h2 id="best-practices">SQL Formatting Best Practices</h2>
+            <p>Whether you use this tool or format by hand, these conventions make SQL easier for anyone to read:</p>
+            <ul class="checklist">
+                <li><strong>Uppercase keywords.</strong> <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>JOIN</code> and similar stand out from table and column names at a glance.</li>
+                <li><strong>One column per line</strong> in <code>SELECT</code>, <code>GROUP BY</code> and <code>ORDER BY</code> once you have more than two or three.</li>
+                <li><strong>Indent consistently</strong> - pick 2 or 4 spaces and stick to it; never mix tabs and spaces in the same file.</li>
+                <li><strong>Keep join conditions with their join.</strong> Put the <code>ON</code> clause right after the table it joins, not on a separate unrelated line.</li>
+                <li><strong>Start a new line for each <code>AND</code> / <code>OR</code></strong> in a long <code>WHERE</code> clause so every condition is easy to scan.</li>
+                <li><strong>Use meaningful aliases</strong> (<code>u</code> for <code>users</code>, <code>o</code> for <code>orders</code>) instead of arbitrary single letters once a query has multiple joins.</li>
+            </ul>
+
+            <h2 id="common-mistakes">Common SQL Formatting Mistakes to Avoid</h2>
+            <ul class="mistake-list">
+                <li><strong>Mixing tabs and spaces.</strong> The query looks fine in your editor but misaligns everywhere else.</li>
+                <li><strong>Inconsistent keyword casing</strong> - <code>Select</code>, <code>select</code> and <code>SELECT</code> scattered across the same script.</li>
+                <li><strong>Cramming multi-join queries onto one line</strong>, which hides missing or duplicate <code>ON</code> conditions.</li>
+                <li><strong>Unindented subqueries</strong>, making it hard to tell which <code>SELECT</code> belongs to which nesting level.</li>
+                <li><strong>Trailing conditions</strong> - burying a second <code>AND</code> at the end of an already-long line instead of on its own.</li>
+            </ul>
+
+            <h2 id="supported-dialects">Supported SQL Dialects</h2>
+            <p>Our SQL beautifier understands dialect-specific syntax for:</p>
+            <ul class="dialect-grid">
+                <li>Standard SQL</li>
+                <li>MySQL</li>
+                <li>PostgreSQL</li>
+                <li>MariaDB</li>
+                <li>SQLite</li>
+                <li>SQL Server (T-SQL)</li>
+                <li>Oracle PL/SQL</li>
+                <li>Google BigQuery</li>
+                <li>Snowflake</li>
+                <li>Amazon Redshift</li>
+                <li>IBM Db2</li>
+                <li>Spark SQL</li>
+            </ul>
+
+            <h2 id="faq">Frequently Asked Questions</h2>
+
+            <details class="faq-item" open>
+                <summary><h3>Is this SQL formatter free to use?</h3></summary>
+                <p>Yes. This SQL query formatter is completely free, with no signup, no usage limits, and no watermarking on the output.</p>
+            </details>
+            <details class="faq-item">
+                <summary><h3>What is the difference between a SQL formatter and a SQL beautifier?</h3></summary>
+                <p>They mean the same thing. Both terms describe a tool that reformats SQL - fixing indentation, capitalization, and line breaks - without changing what the query does.</p>
+            </details>
+            <details class="faq-item">
+                <summary><h3>Which SQL dialects does this formatter support?</h3></summary>
+                <p>Standard SQL, MySQL, PostgreSQL, MariaDB, SQLite, SQL Server (T-SQL), Oracle PL/SQL, Google BigQuery, Snowflake, Amazon Redshift, IBM Db2, and Spark SQL - pick one from the Dialect dropdown above.</p>
+            </details>
+            <details class="faq-item">
+                <summary><h3>Is my SQL query uploaded to a server?</h3></summary>
+                <p>No. Formatting happens entirely in your browser using JavaScript. Your query is never sent to our servers, so it's safe to use with sensitive or proprietary SQL.</p>
+            </details>
+            <details class="faq-item">
+                <summary><h3>Can I format stored procedures or multiple statements at once?</h3></summary>
+                <p>Yes, you can paste multiple semicolon-separated statements and they will all be formatted together, with clear spacing between each query.</p>
+            </details>
+            <details class="faq-item">
+                <summary><h3>Does formatting change what my query returns?</h3></summary>
+                <p>No. Formatting only changes whitespace, capitalization, and line breaks. The query's logic and its results stay exactly the same.</p>
+            </details>
+            <details class="faq-item">
+                <summary><h3>Can this formatter handle INSERT, UPDATE, and DELETE statements?</h3></summary>
+                <p>Yes. Alongside <code>SELECT</code> queries, it also formats <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, and DDL statements like <code>CREATE TABLE</code>.</p>
+            </details>
+            <details class="faq-item">
+                <summary><h3>What is the best indentation style for SQL?</h3></summary>
+                <p>There's no single official standard, but 2 or 4 spaces with one clause per line is the most widely used convention - and the default this tool uses.</p>
+            </details>
+
+            <div class="cta-banner">
+                <p style="margin:0; color: var(--text-secondary);">Want to get better at writing SQL, not just formatting it?</p>
+                <a href="/practice">Practice SQL Interview Questions &rarr;</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 SQL Practice Online. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="/practice">Home</a>
+                <a href="/sql-query-formatter">SQL Formatter</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/privacy">Privacy</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            // The formatted panes already contain a real, server-rendered example
+            // (see the textarea contents above), so this library only needs to
+            // load once the visitor actually starts using the tool - same lazy
+            // pattern as the Monaco editor on the practice page.
+            var SAMPLE_SQL = "select u.id, u.name, u.email, count(o.id) as total_orders from users u left join orders o on o.user_id=u.id where u.status='active' and u.created_at >= '2025-01-01' group by u.id,u.name,u.email having count(o.id) > 0 order by total_orders desc limit 20;";
+
+            var input = document.getElementById('sql-input');
+            var output = document.getElementById('sql-output');
+            var errorBox = document.getElementById('format-error');
+            var dialectSelect = document.getElementById('dialect-select');
+            var caseSelect = document.getElementById('case-select');
+            var indentSelect = document.getElementById('indent-select');
+            var andorSelect = document.getElementById('andor-select');
+
+            var formatterReady = false;
+            var formatterLoading = false;
+            var pendingCallbacks = [];
+
+            function loadFormatter(callback) {
+                if (formatterReady) { callback(); return; }
+                pendingCallbacks.push(callback);
+                if (formatterLoading) return;
+                formatterLoading = true;
+
+                var script = document.createElement('script');
+                script.src = '/static/js/sql-formatter.min.js';
+                script.onload = function () {
+                    formatterReady = true;
+                    formatterLoading = false;
+                    pendingCallbacks.forEach(function (cb) { cb(); });
+                    pendingCallbacks = [];
+                };
+                script.onerror = function () {
+                    formatterLoading = false;
+                    showError('Could not load the formatter. Please check your connection and try again.');
+                };
+                document.head.appendChild(script);
+            }
+
+            function showError(message) {
+                errorBox.textContent = message;
+                errorBox.classList.remove('hidden');
+            }
+
+            function clearError() {
+                errorBox.textContent = '';
+                errorBox.classList.add('hidden');
+            }
+
+            function runFormat() {
+                var sql = input.value;
+                clearError();
+
+                if (!sql.trim()) {
+                    output.value = '';
+                    return;
+                }
+
+                var indentValue = indentSelect.value;
+                var options = {
+                    language: dialectSelect.value,
+                    keywordCase: caseSelect.value,
+                    useTabs: indentValue === 'tab',
+                    tabWidth: indentValue === 'tab' ? 1 : parseInt(indentValue, 10),
+                    logicalOperatorNewline: andorSelect.value,
+                    linesBetweenQueries: 2
+                };
+
+                try {
+                    output.value = sqlFormatter.format(sql, options);
+                } catch (e) {
+                    showError('Could not format this SQL: ' + e.message);
+                }
+            }
+
+            function formatSql() {
+                loadFormatter(runFormat);
+            }
+
+            // Warm the formatter as soon as the visitor engages with the tool,
+            // so it is usually already loaded by the time they click Format.
+            input.addEventListener('focus', function () { loadFormatter(function () {}); }, { once: true });
+
+            document.getElementById('format-btn').addEventListener('click', formatSql);
+            [dialectSelect, caseSelect, indentSelect, andorSelect].forEach(function (el) {
+                el.addEventListener('change', function () {
+                    if (output.value.trim()) formatSql();
+                });
+            });
+
+            document.getElementById('sample-btn').addEventListener('click', function () {
+                input.value = SAMPLE_SQL;
+                formatSql();
+            });
+
+            document.getElementById('clear-btn').addEventListener('click', function () {
+                input.value = '';
+                output.value = '';
+                clearError();
+                input.focus();
+            });
+
+            document.getElementById('copy-btn').addEventListener('click', function () {
+                if (!output.value) return;
+                navigator.clipboard.writeText(output.value).then(function () {
+                    var btn = document.getElementById('copy-btn');
+                    var original = btn.textContent;
+                    btn.textContent = 'Copied!';
+                    setTimeout(function () { btn.textContent = original; }, 1500);
+                });
+            });
+
+            input.addEventListener('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    formatSql();
+                }
+            });
+        })();
+    </script>
+
+</body>
+
+</html>
