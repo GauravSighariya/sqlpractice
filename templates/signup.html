@@ -180,7 +180,6 @@
         <div class="nav-links">
             <a href="/practice">Home</a>
             <a href="/sql75" class="nav-sql75-highlight">SQL 75 <span class="hot-badge">NEW</span></a>
-            <a href="/sql-query-formatter">SQL Formatter</a>
             <a href="/about">About</a>
             <a href="/blog">Blog</a>
             <a href="/contact">Contact</a>
@@ -194,7 +193,7 @@
     <main class="auth-container">
         <div class="premium-card">
             <h1 class="premium-title">Create your account</h1>
-            <p class="auth-subtitle">Track your progress and pick up where you left off.</p>
+            <p class="auth-subtitle">Track your progress and pick up where you left off. We'll email you a quick verification code.</p>
 
             {% if error %}
             <div class="alert-banner error"><i class="fas fa-exclamation-circle"></i><p>{{ error }}</p></div>
@@ -204,6 +203,10 @@
                 <div class="form-group">
                     <label class="form-label" for="username">Username</label>
                     <input class="form-input" type="text" id="username" name="username" required minlength="3" maxlength="50" placeholder="e.g. sql_wizard" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-input" type="email" id="email" name="email" required placeholder="you@example.com" autocomplete="email">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="password">Password</label>

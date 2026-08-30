@@ -27,6 +27,7 @@ import sql75_loader
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+import pyotp
 
 # Load environment variables from .env
 load_dotenv()
@@ -144,16 +145,20 @@ def sum_string_chars(s: str) -> int:
 templates.env.filters["sum_string_chars"] = sum_string_chars
 templates.env.filters["format_date"] = format_date
 
-async def send_email(subject: str, body: str, reply_to: str = None):
-    """Helper to send email via SMTP."""
+async def send_email(subject: str, body: str, reply_to: str = None, to_email: str = None):
+    """Helper to send email via SMTP. Defaults to ADMIN_EMAIL (contact/question
+    form notifications); pass to_email to send to an arbitrary recipient (e.g.
+    an OTP verification code)."""
     smtp_server = os.getenv("SMTP_SERVER")
     smtp_port = os.getenv("SMTP_PORT")
     smtp_user = os.getenv("SMTP_USERNAME")
     smtp_password = os.getenv("SMTP_PASSWORD")
     admin_email = os.getenv("ADMIN_EMAIL", "grvrao007@gmail.com")
+    recipient = to_email or admin_email
 
     if not all([smtp_server, smtp_port, smtp_user, smtp_password]):
         print("WARNING: SMTP not configured. Email NOT sent.")
+        print(f"To: {recipient}")
         print(f"Subject: {subject}")
         print(f"Body: {body}")
         return False
@@ -161,7 +166,7 @@ async def send_email(subject: str, body: str, reply_to: str = None):
     try:
         msg = MIMEMultipart()
         msg['From'] = smtp_user
-        msg['To'] = admin_email
+        msg['To'] = recipient
         msg['Subject'] = subject
         if reply_to:
             msg['Reply-To'] = reply_to
@@ -839,6 +844,23 @@ def _safe_next(next: str) -> str:
         return next
     return "/dashboard"
 
+# --- Email OTP verification (pyotp: time-based codes, no OTP table/expiry bookkeeping needed) ---
+OTP_INTERVAL_SECONDS = 300  # each code is valid ~5-10 min (with valid_window=1 below)
+
+async def _send_otp_email(email: str, otp_secret: str) -> bool:
+    code = pyotp.TOTP(otp_secret, interval=OTP_INTERVAL_SECONDS).now()
+    subject = "Your SQL Practice verification code"
+    body = f"Your verification code is: {code}\n\nThis code expires in about 10 minutes.\nIf you didn't request this, you can ignore this email."
+    return await send_email(subject, body, to_email=email)
+
+def _mask_email(email: str) -> str:
+    try:
+        local, domain = email.split("@", 1)
+        visible = local[:2]
+        return f"{visible}{'*' * max(len(local) - 2, 1)}@{domain}"
+    except ValueError:
+        return email
+
 @app.get("/signup", response_class=HTMLResponse)
 async def signup_page(request: Request):
     if request.state.user:
@@ -849,13 +871,18 @@ async def signup_page(request: Request):
 async def signup_submit(
     request: Request,
     username: str = Form(...),
+    email: str = Form(...),
     password: str = Form(...),
     confirm_password: str = Form(...),
 ):
     username = username.strip()
+    email = email.strip().lower()
     if not re.match(r'^[A-Za-z0-9_.-]{3,50}$', username):
         return templates.TemplateResponse(request, "signup.html",
             {"request": request, "error": "Username must be 3-50 characters (letters, numbers, _ . -)."})
+    if not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email):
+        return templates.TemplateResponse(request, "signup.html",
+            {"request": request, "error": "Please enter a valid email address."})
     if len(password) < 8:
         return templates.TemplateResponse(request, "signup.html",
             {"request": request, "error": "Password must be at least 8 characters."})
@@ -865,16 +892,63 @@ async def signup_submit(
     if blog_db.get_user_by_username(username):
         return templates.TemplateResponse(request, "signup.html",
             {"request": request, "error": "That username is already taken."})
+    if blog_db.get_user_by_email(email):
+        return templates.TemplateResponse(request, "signup.html",
+            {"request": request, "error": "An account with that email already exists."})
 
-    success = blog_db.create_user(username, password, is_admin=False)
+    otp_secret = pyotp.random_base32()
+    success = blog_db.create_user_pending_verification(username, email, password, otp_secret)
     if not success:
         return templates.TemplateResponse(request, "signup.html",
-            {"request": request, "error": "That username is already taken, or something went wrong."})
+            {"request": request, "error": "That username or email is already taken, or something went wrong."})
 
     user = blog_db.get_user_by_username(username)
+    await _send_otp_email(email, otp_secret)
+    return RedirectResponse(url=f"/verify-email?u={user['id']}", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@app.get("/verify-email", response_class=HTMLResponse)
+async def verify_email_page(request: Request, u: int):
+    if request.state.user:
+        return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    user = blog_db.get_user_by_id(u)
+    if not user or user["email_verified"]:
+        return RedirectResponse(url="/login", status_code=status.HTTP_303_SEE_OTHER)
+    return templates.TemplateResponse(request, "verify_email.html",
+        {"request": request, "user_id": u, "masked_email": _mask_email(user["email"])})
+
+@app.post("/verify-email", response_class=HTMLResponse)
+async def verify_email_submit(request: Request, user_id: int = Form(...), code: str = Form(...)):
+    user = blog_db.get_user_by_id(user_id)
+    if not user or user["email_verified"]:
+        return RedirectResponse(url="/login", status_code=status.HTTP_303_SEE_OTHER)
+
+    totp = pyotp.TOTP(user["otp_secret"], interval=OTP_INTERVAL_SECONDS)
+    if not totp.verify(code.strip(), valid_window=1):
+        return templates.TemplateResponse(request, "verify_email.html",
+            {"request": request, "user_id": user_id, "masked_email": _mask_email(user["email"]),
+             "error": "That code is incorrect or has expired. Request a new one below."})
+
+    blog_db.mark_email_verified(user_id)
     response = RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
-    set_session_cookie(response, user["id"])
+    set_session_cookie(response, user_id)
     return response
+
+@app.post("/verify-email/resend", response_class=HTMLResponse)
+async def verify_email_resend(request: Request, user_id: int = Form(...)):
+    user = blog_db.get_user_by_id(user_id)
+    if not user or user["email_verified"]:
+        return RedirectResponse(url="/login", status_code=status.HTTP_303_SEE_OTHER)
+
+    otp_secret = pyotp.random_base32()
+    blog_db.set_otp_secret(user_id, otp_secret)
+    sent = await _send_otp_email(user["email"], otp_secret)
+    context = {"request": request, "user_id": user_id, "masked_email": _mask_email(user["email"])}
+    if sent:
+        context["success"] = "A new code has been sent."
+    else:
+        context["error"] = "Couldn't send an email right now - please try again shortly."
+    return templates.TemplateResponse(request, "verify_email.html", context)
 
 
 @app.get("/login", response_class=HTMLResponse)
@@ -894,6 +968,14 @@ async def login_submit(
     if not user or not blog_db.verify_password(password, user["password_hash"]):
         return templates.TemplateResponse(request, "login.html",
             {"request": request, "error": "Invalid username or password.", "next": next})
+
+    if not user["email_verified"]:
+        # Account was created but never finished OTP verification - pick that back up
+        # instead of silently refusing to log in.
+        otp_secret = pyotp.random_base32()
+        blog_db.set_otp_secret(user["id"], otp_secret)
+        await _send_otp_email(user["email"], otp_secret)
+        return RedirectResponse(url=f"/verify-email?u={user['id']}", status_code=status.HTTP_303_SEE_OTHER)
 
     response = RedirectResponse(url=_safe_next(next), status_code=status.HTTP_303_SEE_OTHER)
     set_session_cookie(response, user["id"])

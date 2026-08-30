@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script type="text/javascript" async="async" data-noptimize="1" data-cfasync="false" src="//scripts.scriptwrapper.com/tags/f8183c76-21d0-4558-b361-13aa38090539.js"></script>
+    <!-- Microsoft Clarity -->
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "wsjo1v8r4e");
+    </script>
+
+    <meta charset="UTF-8">
+    <link rel="icon" href="/static/favicon.png" sizes="32x32">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Email - SQL Practice Online</title>
+    <meta name="description" content="Enter the verification code we emailed you to finish setting up your SQL Practice account.">
+    <meta name="robots" content="noindex">
+    <link href="/static/css/styles.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main:      #f8fafc;
+            --bg-card:      #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary:#475569;
+            --border:       #e2e8f0;
+            --text-muted:   #64748b;
+            --blue:         #2563eb;
+            --blue-light:   #3b82f6;
+            --green:        #10b981;
+            --amber:        #d97706;
+            --red:          #dc2626;
+            --indigo:       #4f46e5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main) !important;
+            color: var(--text-primary) !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        /* ── NAV ─────────────────────────────────────── */
+        .nav {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: #fff;
+        }
+        .nav-logo-text { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+
+        /* ── AUTH CARD ──────────────────────────────── */
+        .auth-container { max-width: 440px; margin: 60px auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+        .premium-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.01);
+        }
+        .premium-title { font-size: 28px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; letter-spacing: -0.02em; }
+        .auth-subtitle { color: var(--text-muted); margin-bottom: 24px; }
+        .auth-subtitle strong { color: var(--text-primary); }
+
+        .form-group { margin-bottom: 20px; }
+        .form-label { display:block; font-size:14px; font-weight:500; color:var(--text-secondary); margin-bottom:6px; }
+        .form-input {
+            width:100%; box-sizing:border-box; border:1px solid var(--border); background:var(--bg-main);
+            border-radius:10px; padding:12px 16px; font-size:14px; font-family:'Inter',sans-serif;
+            outline:none; transition:border-color .15s;
+        }
+        .otp-input {
+            text-align: center; font-size: 24px; letter-spacing: 0.5em; font-family: 'Fira Code', monospace;
+            padding-left: 8px;
+        }
+        .form-input:focus { border-color: var(--blue); }
+        .btn-primary {
+            width:100%; background:var(--blue); border:none; border-radius:12px; padding:14px;
+            color:#fff; font-weight:600; font-size:15px; cursor:pointer; transition:background .2s;
+            display:flex; align-items:center; justify-content:center; gap:8px;
+        }
+        .btn-primary:hover { background:#1d4ed8; }
+        .btn-link {
+            width: 100%; background: none; border: none; color: var(--blue); font-weight: 600;
+            font-size: 13px; cursor: pointer; padding: 12px; text-align: center;
+        }
+        .btn-link:hover { text-decoration: underline; }
+        .alert-banner {
+            margin-bottom:24px; padding:16px; border-radius:12px; display:flex;
+            align-items:center; gap:12px; font-size:14px;
+        }
+        .alert-banner.error { background:#fef2f2; border:1px solid #fecaca; color:var(--red); }
+        .alert-banner.success { background:#f0fdf4; border:1px solid #bbf7d0; color: var(--green); }
+
+        /* ── FOOTER ──────────────────────────────────── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 24px;
+            margin-top: auto;
+            background: var(--bg-card);
+        }
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .footer-links a:hover { color: var(--blue); }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="/practice" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fas fa-database" aria-hidden="true"></i></div>
+            <span class="nav-logo-text">SQL Practice</span>
+        </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="auth-container">
+        <div class="premium-card">
+            <h1 class="premium-title">Verify your email</h1>
+            <p class="auth-subtitle">We sent a 6-digit code to <strong>{{ masked_email }}</strong>. Enter it below to finish setting up your account.</p>
+
+            {% if error %}
+            <div class="alert-banner error"><i class="fas fa-exclamation-circle"></i><p>{{ error }}</p></div>
+            {% endif %}
+            {% if success %}
+            <div class="alert-banner success"><i class="fas fa-check-circle"></i><p>{{ success }}</p></div>
+            {% endif %}
+
+            <form action="/verify-email" method="POST">
+                <input type="hidden" name="user_id" value="{{ user_id }}">
+                <div class="form-group">
+                    <label class="form-label" for="code">Verification Code</label>
+                    <input class="form-input otp-input" type="text" id="code" name="code" required
+                        inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code" autofocus>
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-shield-halved"></i> Verify</button>
+            </form>
+
+            <form action="/verify-email/resend" method="POST">
+                <input type="hidden" name="user_id" value="{{ user_id }}">
+                <button type="submit" class="btn-link">Didn't get a code? Resend</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 SQL Practice Online. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="/practice">Home</a>
+                <a href="/sql-query-formatter">SQL Formatter</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/privacy">Privacy</a>
+            </div>
+            <a href="https://www.buymeacoffee.com/sqlpractice" target="_blank" rel="noopener noreferrer"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+        </div>
+    </footer>
+
+</body>
+
+</html>

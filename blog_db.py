@@ -189,6 +189,21 @@ def init_db_sqlite():
         except sqlite3.OperationalError:
              pass
 
+    # Migration for email verification (public signup)
+    try:
+        conn.execute('SELECT email_verified FROM users LIMIT 1')
+    except sqlite3.OperationalError:
+        try:
+            conn.execute('ALTER TABLE users ADD COLUMN email TEXT')
+            conn.execute('ALTER TABLE users ADD COLUMN email_verified BOOLEAN DEFAULT 0')
+            conn.execute('ALTER TABLE users ADD COLUMN otp_secret TEXT')
+            # Accounts that existed before this feature predate email verification -
+            # grandfather them in as verified so nobody gets locked out.
+            conn.execute('UPDATE users SET email_verified = 1 WHERE email IS NULL')
+        except sqlite3.OperationalError:
+            pass
+    conn.commit()
+
     # Create User Progress Table (per-user question-solving tracker for the public dashboard)
     conn.execute('''
         CREATE TABLE IF NOT EXISTS user_progress (
@@ -305,6 +320,25 @@ def init_db_postgres():
                 # DuplicateColumn is specific. generic Exception might be "relation does not exist" if previous rollback got us.
                 print(f"PG Migrations Error ({col}): {e}")
 
+        # Email verification columns (public signup)
+        for col_def in ['email TEXT', 'email_verified BOOLEAN DEFAULT FALSE', 'otp_secret TEXT']:
+            try:
+                cur.execute(f'ALTER TABLE users ADD COLUMN {col_def}')
+                conn.commit()
+            except psycopg2.errors.DuplicateColumn:
+                conn.rollback()
+            except Exception as e:
+                conn.rollback()
+                print(f"PG Migrations Error ({col_def}): {e}")
+        try:
+            # Accounts that existed before this feature predate email verification -
+            # grandfather them in as verified so nobody gets locked out.
+            cur.execute('UPDATE users SET email_verified = TRUE WHERE email IS NULL')
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            print(f"PG Migration Error (backfill email_verified): {e}")
+
         # User Progress Table (per-user question-solving tracker for the public dashboard)
         cur.execute('''
             CREATE TABLE IF NOT EXISTS user_progress (
@@ -410,6 +444,29 @@ def create_user(username, password, is_admin=False):
     hashed = get_password_hash(password)
     sql = 'INSERT INTO users (username, password_hash, is_admin) VALUES (?, ?, ?)'
     return query_db(sql, (username, hashed, is_admin), commit=True)
+
+def create_user_pending_verification(username, email, password, otp_secret):
+    """Public signup: creates the account with email_verified=False until the
+    OTP emailed to them is confirmed via /verify-email."""
+    hashed = get_password_hash(password)
+    sql = '''
+        INSERT INTO users (username, email, password_hash, is_admin, email_verified, otp_secret)
+        VALUES (?, ?, ?, ?, ?, ?)
+    '''
+    return query_db(sql, (username, email, hashed, False, False, otp_secret), commit=True)
+
+def get_user_by_email(email):
+    sql = 'SELECT * FROM users WHERE email = ?'
+    return query_db(sql, (email,), one=True)
+
+def set_otp_secret(user_id, otp_secret):
+    """Used both at signup and to issue a fresh code on resend (invalidates the old one)."""
+    sql = 'UPDATE users SET otp_secret = ? WHERE id = ?'
+    return query_db(sql, (otp_secret, user_id), commit=True)
+
+def mark_email_verified(user_id):
+    sql = 'UPDATE users SET email_verified = ?, otp_secret = NULL WHERE id = ?'
+    return query_db(sql, (True, user_id), commit=True)
 
 def update_user_profile(user_id, full_name, job_title, linkedin_url, website_url):
     sql = '''

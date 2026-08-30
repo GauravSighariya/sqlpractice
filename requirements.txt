@@ -12,3 +12,4 @@ aiofiles
 gunicorn
 bcrypt
 itsdangerous
+pyotp
