@@ -16,4 +16,5 @@ dependencies = [
   "aiofiles",
   "gunicorn",
   "bcrypt",
+  "itsdangerous",
 ]
