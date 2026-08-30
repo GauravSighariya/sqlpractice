@@ -724,7 +724,7 @@ QUESTION_SETS = {
                 "difficulty": "Medium",
                 "company": "Infosys",
                 "description": "Find the second highest salary from the employees table using a subquery.",
-                "schema_file": "hospital.sql",
+                "schema_file": "employees.sql",
                 "expected_sql": "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);",
                 "topic": "Subqueries & CTEs"
             },
@@ -734,7 +734,7 @@ QUESTION_SETS = {
                 "difficulty": "Medium",
                 "company": "TCS",
                 "description": "Find all employees whose salary is above the overall average salary.",
-                "schema_file": "hospital.sql",
+                "schema_file": "employees.sql",
                 "expected_sql": "SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);",
                 "topic": "Subqueries & CTEs"
             },
@@ -744,8 +744,8 @@ QUESTION_SETS = {
                 "difficulty": "Medium",
                 "company": "Infosys",
                 "description": "Find all departments that have at least one employee using EXISTS.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM departments d WHERE EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id);",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM departments d WHERE EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.dept_id);",
                 "topic": "Subqueries & CTEs"
             },
             {
@@ -753,9 +753,9 @@ QUESTION_SETS = {
                 "title": "IN Subquery for Multiple Departments",
                 "difficulty": "Medium",
                 "company": "Deloitte",
-                "description": "Find all employees who work in departments located in 'New York' or 'Boston' using IN with a subquery.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM employees WHERE dept_id IN (SELECT id FROM departments WHERE location IN ('New York', 'Boston'));",
+                "description": "Find all employees who work in departments located in 'Ahmedabad' or 'Danapur' using IN with a subquery.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees WHERE dept_id IN (SELECT d.dept_id FROM departments d JOIN locations l ON d.location_id = l.location_id WHERE l.city IN ('Ahmedabad', 'Danapur'));",
                 "topic": "Subqueries & CTEs"
             },
             {
@@ -764,7 +764,7 @@ QUESTION_SETS = {
                 "difficulty": "Medium",
                 "company": "TCS",
                 "description": "Use a derived table to find the average salary per department, then filter for departments with avg salary > 50000.",
-                "schema_file": "hospital.sql",
+                "schema_file": "employees.sql",
                 "expected_sql": "SELECT dept_id, avg_salary FROM (SELECT dept_id, AVG(salary) as avg_salary FROM employees GROUP BY dept_id) AS dept_avg WHERE avg_salary > 50000;",
                 "topic": "Subqueries & CTEs"
             },
@@ -774,8 +774,8 @@ QUESTION_SETS = {
                 "difficulty": "Hard",
                 "company": "Deloitte",
                 "description": "Find all employees whose salary equals the maximum salary in their department using a correlated subquery.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM employees e WHERE salary = (SELECT MAX(salary) FROM employees WHERE department = e.department);",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees e WHERE salary = (SELECT MAX(salary) FROM employees WHERE dept_id = e.dept_id);",
                 "topic": "Subqueries & CTEs"
             },
             {
@@ -784,8 +784,8 @@ QUESTION_SETS = {
                 "difficulty": "Hard",
                 "company": "Infosys",
                 "description": "Find employees whose salary is greater than ALL salaries in the 'Sales' department.",
-                "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM employees WHERE salary > ALL (SELECT salary FROM employees WHERE department = 'Sales');",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT * FROM employees WHERE salary > (SELECT MAX(salary) FROM employees WHERE dept_id IN (SELECT dept_id FROM departments WHERE dept_name = 'Sales'));",
                 "topic": "Subqueries & CTEs"
             },
             {
@@ -794,8 +794,8 @@ QUESTION_SETS = {
                 "difficulty": "Hard",
                 "company": "TCS",
                 "description": "Use a recursive CTE to display the employee hierarchy starting from top-level managers (where manager_id IS NULL).",
-                "schema_file": "hospital.sql",
-                "expected_sql": "WITH RECURSIVE hierarchy AS (SELECT id, name, manager_id FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id, e.name, e.manager_id FROM employees e JOIN hierarchy h ON e.manager_id = h.id) SELECT * FROM hierarchy;",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH RECURSIVE hierarchy AS (SELECT emp_id, name, manager_id FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.emp_id, e.name, e.manager_id FROM employees e JOIN hierarchy h ON e.manager_id = h.emp_id) SELECT * FROM hierarchy;",
                 "topic": "Subqueries & CTEs"
             },
             {
@@ -804,7 +804,7 @@ QUESTION_SETS = {
                 "difficulty": "Hard",
                 "company": "Infosys",
                 "description": "Use a CTE with window functions to calculate the median salary across all employees.",
-                "schema_file": "hospital.sql",
+                "schema_file": "employees.sql",
                 "expected_sql": "WITH ranked_salaries AS (SELECT salary, ROW_NUMBER() OVER (ORDER BY salary) as rn, COUNT(*) OVER() as total_count FROM employees) SELECT AVG(salary) as median_salary FROM ranked_salaries WHERE rn IN ((total_count + 1) / 2, (total_count + 2) / 2);",
                 "topic": "Subqueries & CTEs"
             },
@@ -1557,9 +1557,9 @@ ORDER BY total_admissions DESC;""",
             "title": "IN Subquery for Multiple Departments",
             "difficulty": "Medium",
             "company": "Deloitte",
-            "description": "Find all employees who work in departments located in 'New York' or 'Boston' using IN with a subquery.",
+            "description": "Find all employees who work in departments located in 'Ahmedabad' or 'Danapur' using IN with a subquery.",
             "schema_file": "employees.sql",
-            "expected_sql": "SELECT * FROM employees WHERE dept_id IN (SELECT dept_id FROM departments WHERE location IN ('New York', 'Boston'));",
+            "expected_sql": "SELECT * FROM employees WHERE dept_id IN (SELECT d.dept_id FROM departments d JOIN locations l ON d.location_id = l.location_id WHERE l.city IN ('Ahmedabad', 'Danapur'));",
             "topic": "Subqueries & CTEs"
         },
         {
@@ -1569,7 +1569,7 @@ ORDER BY total_admissions DESC;""",
             "company": "Infosys",
             "description": "Find employees whose salary is greater than ALL salaries in the 'Sales' department.",
             "schema_file": "employees.sql",
-            "expected_sql": "SELECT * FROM employees WHERE salary > ALL (SELECT salary FROM employees WHERE dept_id = (SELECT dept_id FROM departments WHERE dept_name = 'Sales'));",
+            "expected_sql": "SELECT * FROM employees WHERE salary > (SELECT MAX(salary) FROM employees WHERE dept_id = (SELECT dept_id FROM departments WHERE dept_name = 'Sales'));",
             "topic": "Subqueries & CTEs"
         },
         {
@@ -1747,39 +1747,39 @@ ORDER BY total_admissions DESC;""",
             "title": "Find Islands (Consecutive Dates)",
             "difficulty": "Hard",
             "company": "Infosys",
-            "description": "Identify consecutive date ranges (islands) in an admissions table.",
-            "schema_file": "employees.sql",
-            "expected_sql": "WITH gaps AS (SELECT *, LAG(admission_date) OVER (ORDER BY admission_date) AS prev FROM admissions) SELECT * FROM gaps WHERE admission_date > DATE(prev, '+1 day');",
+            "description": "Identify consecutive date ranges (islands) of admission dates in the admissions table.",
+            "schema_file": "hospital.sql",
+            "expected_sql": "WITH distinct_dates AS (SELECT DISTINCT admission_date FROM admissions), grp AS (SELECT admission_date, DATE(admission_date, '-' || ROW_NUMBER() OVER (ORDER BY admission_date) || ' days') AS grp_key FROM distinct_dates) SELECT MIN(admission_date) AS island_start, MAX(admission_date) AS island_end, COUNT(*) AS days_in_island FROM grp GROUP BY grp_key ORDER BY island_start;",
             "topic": "Advanced & Tricky"
         },
         {
             "id": 357,
-            "title": "Find Missing Dates in Sales",
+            "title": "Find Missing Dates in Orders",
             "difficulty": "Hard",
             "company": "TCS",
-            "description": "Generate a list of dates for January 2025 and find dates with no sales records.",
+            "description": "Generate every date across the full range of order dates and find which date(s) have no orders at all.",
             "schema_file": "employees.sql",
-            "expected_sql": "WITH all_dates AS (SELECT date FROM generate_series('2025-01-01'::date, '2025-01-31', '1 day') AS date) SELECT d.date FROM all_dates d LEFT JOIN sales s ON d.date = s.date WHERE s.date IS NULL;",
+            "expected_sql": "WITH RECURSIVE date_range(d) AS (SELECT MIN(order_date) FROM orders UNION ALL SELECT DATE(d, '+1 day') FROM date_range WHERE d < (SELECT MAX(order_date) FROM orders)) SELECT d AS missing_date FROM date_range WHERE d NOT IN (SELECT DISTINCT order_date FROM orders);",
             "topic": "Real-World Scenarios"
         },
         {
             "id": 358,
-            "title": "Consecutive Login Streaks",
+            "title": "Consecutive Order-Day Streaks (per Employee)",
             "difficulty": "Hard",
             "company": "Deloitte",
-            "description": "Calculate the longest consecutive login streak per user.",
+            "description": "Calculate each employee's longest streak of consecutive calendar days with at least one order, keeping only employees whose longest streak is 2 or more days.",
             "schema_file": "employees.sql",
-            "expected_sql": "SELECT user_id, MAX(streak) FROM (SELECT user_id, login_date - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp, COUNT(*) AS streak FROM logins GROUP BY user_id, grp) t GROUP BY user_id;",
+            "expected_sql": "WITH grp AS (SELECT emp_id, order_date, DATE(order_date, '-' || ROW_NUMBER() OVER (PARTITION BY emp_id ORDER BY order_date) || ' days') AS grp_key FROM orders), streaks AS (SELECT emp_id, COUNT(*) AS streak_length FROM grp GROUP BY emp_id, grp_key) SELECT emp_id, MAX(streak_length) AS longest_streak FROM streaks GROUP BY emp_id HAVING MAX(streak_length) >= 2 ORDER BY longest_streak DESC, emp_id;",
             "topic": "Real-World Scenarios"
         },
         {
             "id": 359,
-            "title": "Top 3 Products per Category",
+            "title": "Top 3 Highest-Value Orders per Category",
             "difficulty": "Medium",
             "company": "Infosys",
-            "description": "Show the top three products by sales within each category.",
+            "description": "Show the top three highest-value orders within each product category.",
             "schema_file": "employees.sql",
-            "expected_sql": "SELECT product, category, sales FROM (SELECT product, category, sales, ROW_NUMBER() OVER (PARTITION BY category ORDER BY sales DESC) AS rn FROM products) sub WHERE rn <= 3;",
+            "expected_sql": "SELECT order_id, product_category, amount FROM (SELECT order_id, product_category, amount, ROW_NUMBER() OVER (PARTITION BY product_category ORDER BY amount DESC) AS rn FROM orders) sub WHERE rn <= 3 ORDER BY product_category, amount DESC;",
             "topic": "Real-World Scenarios"
         }
         ]
@@ -1889,6 +1889,136 @@ ORDER BY total_admissions DESC;""",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT customer_name, MAX(order_date) as last_order FROM orders GROUP BY customer_name HAVING last_order < date('2025-12-11', '-6 months');",
                 "topic": "Retention & Churn"
+            },
+            {
+                "id": 411,
+                "title": "Cohort Retention Analysis",
+                "difficulty": "Hard",
+                "company": "SaaS",
+                "description": "For each customer, find their 'cohort month' (the calendar month of their first-ever order). Then, for each cohort, count how many distinct customers from that cohort placed at least one more order in a later month.",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH first_order AS (SELECT customer_name, MIN(strftime('%Y-%m', order_date)) AS cohort_month FROM orders GROUP BY customer_name), repeat_customers AS (SELECT DISTINCT o.customer_name, f.cohort_month FROM orders o JOIN first_order f ON o.customer_name = f.customer_name WHERE strftime('%Y-%m', o.order_date) > f.cohort_month) SELECT f.cohort_month, COUNT(DISTINCT f.customer_name) AS cohort_size, COUNT(DISTINCT r.customer_name) AS retained_customers FROM first_order f LEFT JOIN repeat_customers r ON f.customer_name = r.customer_name AND f.cohort_month = r.cohort_month GROUP BY f.cohort_month ORDER BY f.cohort_month;",
+                "topic": "Cohort Analysis"
+            },
+            {
+                "id": 412,
+                "title": "Department Headcount Growth",
+                "difficulty": "Medium",
+                "company": "HR Analytics",
+                "description": "For each year, show how many employees were hired that year and the cumulative company headcount by the end of that year.",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH yearly_hires AS (SELECT strftime('%Y', hire_date) AS hire_year, COUNT(*) AS new_hires FROM employees GROUP BY hire_year) SELECT hire_year, new_hires, SUM(new_hires) OVER (ORDER BY hire_year) AS cumulative_headcount FROM yearly_hires ORDER BY hire_year;",
+                "topic": "Workforce Analytics"
+            },
+            {
+                "id": 413,
+                "title": "RFM Customer Segmentation",
+                "difficulty": "Medium",
+                "company": "E-Commerce",
+                "description": "Calculate Recency (days since last order, relative to 2025-12-11), Frequency (total number of orders), and Monetary (total amount spent) for each customer.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT customer_name, CAST(JULIANDAY('2025-12-11') - JULIANDAY(MAX(order_date)) AS INTEGER) AS recency_days, COUNT(*) AS frequency, SUM(amount) AS monetary FROM orders GROUP BY customer_name ORDER BY monetary DESC;",
+                "topic": "Customer Segmentation"
+            },
+            {
+                "id": 414,
+                "title": "Customer Lifecycle Stage",
+                "difficulty": "Medium",
+                "company": "Retail",
+                "description": "Classify each customer as 'New' (exactly 1 order), 'Repeat' (2+ orders with the most recent one within the last 6 months of 2025-12-11), or 'Lapsed' (2+ orders but none in the last 6 months).",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT customer_name, CASE WHEN COUNT(*) = 1 THEN 'New' WHEN MAX(order_date) >= DATE('2025-12-11', '-6 months') THEN 'Repeat' ELSE 'Lapsed' END AS lifecycle_stage FROM orders GROUP BY customer_name ORDER BY customer_name;",
+                "topic": "Retention & Churn"
+            },
+            {
+                "id": 415,
+                "title": "Employee Tenure Buckets",
+                "difficulty": "Easy",
+                "company": "HR Analytics",
+                "description": "Bucket each employee's tenure (as of 2025-12-11) into '<1 year', '1-3 years', '3-5 years', or '5+ years', and count employees in each bucket.",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH tenure AS (SELECT emp_id, (JULIANDAY('2025-12-11') - JULIANDAY(hire_date)) / 365.0 AS years_tenure FROM employees) SELECT CASE WHEN years_tenure < 1 THEN '<1 year' WHEN years_tenure < 3 THEN '1-3 years' WHEN years_tenure < 5 THEN '3-5 years' ELSE '5+ years' END AS tenure_bucket, COUNT(*) AS employee_count FROM tenure GROUP BY tenure_bucket ORDER BY employee_count DESC;",
+                "topic": "Workforce Analytics"
+            },
+            {
+                "id": 416,
+                "title": "Manager Span of Control",
+                "difficulty": "Easy",
+                "company": "Consulting",
+                "description": "For each manager, count how many employees directly report to them. Only include managers with 3 or more direct reports.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT manager_id, COUNT(*) AS direct_reports FROM employees WHERE manager_id IS NOT NULL GROUP BY manager_id HAVING COUNT(*) >= 3 ORDER BY direct_reports DESC;",
+                "topic": "Organizational Analytics"
+            },
+            {
+                "id": 417,
+                "title": "Salary Bands per Department",
+                "difficulty": "Medium",
+                "company": "Finance",
+                "description": "For each department, count how many employees fall into each salary band: 'Under 75k', '75k-125k', '125k-175k', or 'Over 175k'.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT dept_id, CASE WHEN salary < 75000 THEN 'Under 75k' WHEN salary < 125000 THEN '75k-125k' WHEN salary < 175000 THEN '125k-175k' ELSE 'Over 175k' END AS salary_band, COUNT(*) AS employee_count FROM employees GROUP BY dept_id, salary_band ORDER BY dept_id, salary_band;",
+                "topic": "Compensation Analytics"
+            },
+            {
+                "id": 418,
+                "title": "Reporting Chain Depth",
+                "difficulty": "Hard",
+                "company": "Startup",
+                "description": "Using a recursive CTE, calculate how many levels below the top-level manager(s) (manager_id IS NULL) each employee sits, and count employees at each level.",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH RECURSIVE hierarchy AS (SELECT emp_id, manager_id, 0 AS level FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.emp_id, e.manager_id, h.level + 1 FROM employees e JOIN hierarchy h ON e.manager_id = h.emp_id) SELECT level, COUNT(*) AS employee_count FROM hierarchy GROUP BY level ORDER BY level;",
+                "topic": "Organizational Analytics"
+            },
+            {
+                "id": 419,
+                "title": "Average Order Value by Quarter",
+                "difficulty": "Medium",
+                "company": "FinTech",
+                "description": "Calculate the average order value (AOV) for each year-quarter combination.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT strftime('%Y', order_date) AS year, ((CAST(strftime('%m', order_date) AS INTEGER) - 1) / 3) + 1 AS quarter, AVG(amount) AS avg_order_value FROM orders GROUP BY year, quarter ORDER BY year, quarter;",
+                "topic": "Time Series Analysis"
+            },
+            {
+                "id": 420,
+                "title": "Top Customer per Product Category",
+                "difficulty": "Medium",
+                "company": "Marketing",
+                "description": "Find the single highest-spending customer within each product category.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT product_category, customer_name, total_spent FROM (SELECT product_category, customer_name, SUM(amount) AS total_spent, ROW_NUMBER() OVER (PARTITION BY product_category ORDER BY SUM(amount) DESC) AS rn FROM orders GROUP BY product_category, customer_name) sub WHERE rn = 1 ORDER BY product_category;",
+                "topic": "Customer Segmentation"
+            },
+            {
+                "id": 421,
+                "title": "Department Salary Variance vs Company Average",
+                "difficulty": "Medium",
+                "company": "HR Analytics",
+                "description": "For each department, show its average salary and how much higher or lower it is than the company-wide average salary.",
+                "schema_file": "employees.sql",
+                "expected_sql": "SELECT dept_id, AVG(salary) AS dept_avg_salary, AVG(salary) - (SELECT AVG(salary) FROM employees) AS variance_from_company_avg FROM employees GROUP BY dept_id ORDER BY variance_from_company_avg DESC;",
+                "topic": "Compensation Analytics"
+            },
+            {
+                "id": 422,
+                "title": "Average Days Between Orders per Customer",
+                "difficulty": "Hard",
+                "company": "E-Commerce",
+                "description": "For customers with at least 2 orders, calculate the average number of days between their consecutive orders.",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH ordered AS (SELECT customer_name, order_date, LAG(order_date) OVER (PARTITION BY customer_name ORDER BY order_date) AS prev_order_date FROM orders) SELECT customer_name, AVG(JULIANDAY(order_date) - JULIANDAY(prev_order_date)) AS avg_days_between_orders FROM ordered WHERE prev_order_date IS NOT NULL GROUP BY customer_name ORDER BY avg_days_between_orders;",
+                "topic": "Advanced Analytics"
+            },
+            {
+                "id": 423,
+                "title": "New vs Returning Customer Revenue Split",
+                "difficulty": "Hard",
+                "company": "Growth",
+                "description": "For each month, split total revenue between 'New' customers (placing their first-ever order that month) and 'Returning' customers (who had ordered before).",
+                "schema_file": "employees.sql",
+                "expected_sql": "WITH first_order AS (SELECT customer_name, MIN(strftime('%Y-%m', order_date)) AS first_month FROM orders GROUP BY customer_name) SELECT strftime('%Y-%m', o.order_date) AS month, SUM(CASE WHEN strftime('%Y-%m', o.order_date) = f.first_month THEN o.amount ELSE 0 END) AS new_customer_revenue, SUM(CASE WHEN strftime('%Y-%m', o.order_date) != f.first_month THEN o.amount ELSE 0 END) AS returning_customer_revenue FROM orders o JOIN first_order f ON o.customer_name = f.customer_name GROUP BY month ORDER BY month;",
+                "topic": "Business Intelligence"
             }
         ]
     },

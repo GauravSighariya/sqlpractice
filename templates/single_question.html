@@ -1576,6 +1576,8 @@
             <span>Practice Mode</span>
         </div>
         <div class="nav-divider"></div>
+        {% if request.state.user %}<a href="/dashboard" class="nav-link-minimal">Dashboard</a>{% else %}<a href="/login" class="nav-link-minimal">Login</a>{% endif %}
+        <div class="nav-divider"></div>
         <button onclick="toggleTheme()" class="theme-toggle-btn" title="Toggle Editor Theme">
             <i class="fas fa-moon" id="theme-icon"></i>
         </button>
@@ -2242,7 +2244,7 @@
     // Safely inject dynamically generated query hints
     const hintPlaceholder = document.getElementById('dynamic-hint-placeholder');
     if (hintPlaceholder) {
-        const customHints = {{ question.hints | tojson | default('null', true) }};
+        const customHints = {{ (question.hints or []) | tojson }};
         if (customHints && customHints.length > 0) {
             hintPlaceholder.innerHTML = customHints.map(h => `<div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: flex-start;"><i class="fas fa-lightbulb text-amber-500" style="margin-top: 3px;"></i><span>${h}</span></div>`).join("");
         } else {

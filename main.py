@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from questions import QUESTION_SETS, get_questions, get_question_set_info
 import os
+import re
 import shutil
 import uuid
 import hashlib
@@ -32,6 +33,9 @@ load_dotenv()
 
 USE_SUPABASE = os.getenv("USE_SUPABASE", "False").lower() == "true"
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
+
+SESSION_COOKIE_NAME = "session_token"
+IS_PRODUCTION = os.getenv("VERCEL") == "1" or USE_SUPABASE
 
 # In-memory store for rate limiting (email+content hash -> timestamp)
 SUBMISSION_CACHE = {}
@@ -66,6 +70,43 @@ app = FastAPI()
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.mount("/static", CacheControlStaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
+
+
+def get_optional_user(request: Request):
+    """Never raises. Returns the logged-in public user dict, or None.
+    Separate from the admin `get_current_user` below - this is for the
+    optional public signup/login system, not the admin panel."""
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    if not token:
+        return None
+    user_id = blog_db.verify_session_cookie(token)
+    if user_id is None:
+        return None
+    return blog_db.get_user_by_id(user_id)
+
+
+@app.middleware("http")
+async def attach_optional_user(request: Request, call_next):
+    """Makes request.state.user available in every template (Starlette
+    auto-injects `request` into the Jinja context), with zero changes needed
+    to any existing route. Costs nothing for anonymous requests (no cookie ->
+    no DB call)."""
+    request.state.user = None
+    if not request.url.path.startswith("/static"):
+        request.state.user = await run_in_threadpool(get_optional_user, request)
+    return await call_next(request)
+
+
+def set_session_cookie(response: Response, user_id: int):
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=blog_db.create_session_cookie(user_id),
+        max_age=blog_db.SESSION_MAX_AGE_SECONDS,
+        httponly=True,
+        samesite="lax",
+        secure=IS_PRODUCTION,
+        path="/",
+    )
 
 # Ensure static/uploads exists
 UPLOAD_DIR = Path("static/uploads")
@@ -663,7 +704,7 @@ async def single_question_view(request: Request, question_id_or_slug: str):
     })
 
 @app.post("/run")
-async def run_sql(question_id: str = Form(), user_sql: str = Form(default=""), schema_name: str = Form(default=None)):
+async def run_sql(request: Request, question_id: str = Form(), user_sql: str = Form(default=""), schema_name: str = Form(default=None)):
     # Special Case: Playground Mode (ID = -1)
     if question_id == "-1":
         target_schema_file = schema_name if schema_name else "hospital.sql"
@@ -731,17 +772,34 @@ async def run_sql(question_id: str = Form(), user_sql: str = Form(default=""), s
         
         user_set = [tuple(row.values()) if isinstance(row, dict) else tuple(row) for row in user_rows]
         expected_set = [tuple(row.values()) if isinstance(row, dict) else tuple(row) for row in expected_rows]
-        
-        # Normalize column names for comparison to ignore casing (e.g. COUNT(*) vs count(*))
-        user_columns_lower = [c.lower() for c in user_columns]
-        expected_columns_lower = [c.lower() for c in expected_columns]
-        
-        # Sort sets to ignore order unless ORDER BY is strict (simplification)
-        # But we need row order for some questions. Let's compare list equality.
-        correct = (user_set == expected_set) and (user_columns_lower == expected_columns_lower)
+
+        # Compare values only, not column aliases. Question prompts don't dictate what
+        # to name computed/aggregate columns, so a user's own alias choice (e.g.
+        # "maximum_weight" instead of "max_weight") shouldn't fail an otherwise-correct
+        # query. Row order still matters (no sorting) since some questions require it.
+        correct = (user_set == expected_set) and (len(user_columns) == len(expected_columns))
     except Exception as e:
         print(f"Expected SQL failed: {e}")
         correct = False
+
+    current_user = request.state.user
+    if current_user:
+        # Record every graded attempt (right or wrong) so the dashboard can show
+        # both "attempted" and "solved" counts. Never lets a tracking failure
+        # break grading for the user.
+        slug = question.get("slug") or sql75_loader.get_question_slug(question.get("title", ""))
+        try:
+            await run_in_threadpool(
+                blog_db.record_progress,
+                current_user["id"],
+                slug,
+                question.get("title", ""),
+                question.get("topic"),
+                question.get("difficulty"),
+                correct,
+            )
+        except Exception as e:
+            print(f"Failed to record progress: {e}")
 
     return {
         "result": result,
@@ -771,6 +829,93 @@ async def http_exception_handler(request: Request, exc: HTTPException):
          if request.url.path.startswith("/admin"):
              return RedirectResponse(url="/admin/login", status_code=status.HTTP_303_SEE_OTHER)
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+
+# --- Public User Accounts (optional signup/login, never required) ---
+
+def _safe_next(next: str) -> str:
+    """Only allow redirecting within the app - never to an absolute/external/protocol-relative URL."""
+    if next and next.startswith("/") and not next.startswith("//"):
+        return next
+    return "/dashboard"
+
+@app.get("/signup", response_class=HTMLResponse)
+async def signup_page(request: Request):
+    if request.state.user:
+        return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    return templates.TemplateResponse(request, "signup.html", {"request": request})
+
+@app.post("/signup", response_class=HTMLResponse)
+async def signup_submit(
+    request: Request,
+    username: str = Form(...),
+    password: str = Form(...),
+    confirm_password: str = Form(...),
+):
+    username = username.strip()
+    if not re.match(r'^[A-Za-z0-9_.-]{3,50}$', username):
+        return templates.TemplateResponse(request, "signup.html",
+            {"request": request, "error": "Username must be 3-50 characters (letters, numbers, _ . -)."})
+    if len(password) < 8:
+        return templates.TemplateResponse(request, "signup.html",
+            {"request": request, "error": "Password must be at least 8 characters."})
+    if password != confirm_password:
+        return templates.TemplateResponse(request, "signup.html",
+            {"request": request, "error": "Passwords do not match."})
+    if blog_db.get_user_by_username(username):
+        return templates.TemplateResponse(request, "signup.html",
+            {"request": request, "error": "That username is already taken."})
+
+    success = blog_db.create_user(username, password, is_admin=False)
+    if not success:
+        return templates.TemplateResponse(request, "signup.html",
+            {"request": request, "error": "That username is already taken, or something went wrong."})
+
+    user = blog_db.get_user_by_username(username)
+    response = RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    set_session_cookie(response, user["id"])
+    return response
+
+
+@app.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request, next: str = "/dashboard"):
+    if request.state.user:
+        return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    return templates.TemplateResponse(request, "login.html", {"request": request, "next": next})
+
+@app.post("/login", response_class=HTMLResponse)
+async def login_submit(
+    request: Request,
+    username: str = Form(...),
+    password: str = Form(...),
+    next: str = Form(default="/dashboard"),
+):
+    user = blog_db.get_user_by_username(username.strip())
+    if not user or not blog_db.verify_password(password, user["password_hash"]):
+        return templates.TemplateResponse(request, "login.html",
+            {"request": request, "error": "Invalid username or password.", "next": next})
+
+    response = RedirectResponse(url=_safe_next(next), status_code=status.HTTP_303_SEE_OTHER)
+    set_session_cookie(response, user["id"])
+    return response
+
+
+@app.get("/logout")
+async def logout():
+    response = RedirectResponse(url="/", status_code=status.HTTP_303_SEE_OTHER)
+    response.delete_cookie(SESSION_COOKIE_NAME)
+    return response
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+async def dashboard(request: Request):
+    user = request.state.user
+    if not user:
+        return RedirectResponse(url="/login?next=/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    stats = await run_in_threadpool(blog_db.get_user_stats, user["id"])
+    attempts = await run_in_threadpool(blog_db.get_user_progress, user["id"])
+    return templates.TemplateResponse(request, "dashboard.html",
+        {"request": request, "user": user, "stats": stats, "attempts": attempts})
 
 
 

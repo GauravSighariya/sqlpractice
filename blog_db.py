@@ -4,9 +4,30 @@ import psycopg2.extras
 import os
 from datetime import datetime
 from passlib.context import CryptContext
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
 DB_FILE = "blogs.db"
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
+
+# --- Public user sessions (separate from admin's cookie-based auth) ---
+SESSION_SECRET_KEY = os.getenv("SESSION_SECRET_KEY", "dev-insecure-session-secret-change-me")
+SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30  # 30 days
+_session_serializer = URLSafeTimedSerializer(SESSION_SECRET_KEY, salt="sqlpractice-user-session")
+
+if os.getenv("VERCEL") == "1" and SESSION_SECRET_KEY == "dev-insecure-session-secret-change-me":
+    print("WARNING: SESSION_SECRET_KEY not set in production - sessions are forgeable!")
+
+def create_session_cookie(user_id: int) -> str:
+    return _session_serializer.dumps({"uid": user_id})
+
+def verify_session_cookie(token: str):
+    if not token:
+        return None
+    try:
+        data = _session_serializer.loads(token, max_age=SESSION_MAX_AGE_SECONDS)
+        return data.get("uid")
+    except (BadSignature, SignatureExpired):
+        return None
 
 # --- SUPABASE HARDCODED CONFIG (Fallback) ---
 # Replace these with your actual Supabase details if env vars are not working on Vercel.
@@ -168,6 +189,24 @@ def init_db_sqlite():
         except sqlite3.OperationalError:
              pass
 
+    # Create User Progress Table (per-user question-solving tracker for the public dashboard)
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS user_progress (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id),
+            slug TEXT NOT NULL,
+            title TEXT NOT NULL,
+            topic TEXT,
+            difficulty TEXT,
+            is_correct BOOLEAN DEFAULT 0,
+            first_attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            last_attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(user_id, slug)
+        )
+    ''')
+    conn.execute('CREATE INDEX IF NOT EXISTS idx_user_progress_user_id ON user_progress(user_id)')
+    conn.commit()
+
     # Create Posts Table
     try:
         conn.execute('SELECT author_id FROM posts LIMIT 1')
@@ -266,6 +305,29 @@ def init_db_postgres():
                 # DuplicateColumn is specific. generic Exception might be "relation does not exist" if previous rollback got us.
                 print(f"PG Migrations Error ({col}): {e}")
 
+        # User Progress Table (per-user question-solving tracker for the public dashboard)
+        cur.execute('''
+            CREATE TABLE IF NOT EXISTS user_progress (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id),
+                slug TEXT NOT NULL,
+                title TEXT NOT NULL,
+                topic TEXT,
+                difficulty TEXT,
+                is_correct BOOLEAN DEFAULT FALSE,
+                first_attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                last_attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(user_id, slug)
+            )
+        ''')
+        conn.commit()
+        try:
+            cur.execute('CREATE INDEX IF NOT EXISTS idx_user_progress_user_id ON user_progress(user_id)')
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            print(f"PG Index Error (user_progress): {e}")
+
         # Posts Table
         cur.execute('''
             CREATE TABLE IF NOT EXISTS posts (
@@ -361,9 +423,43 @@ def get_user_by_username(username):
     sql = 'SELECT * FROM users WHERE username = ?'
     return query_db(sql, (username,), one=True)
 
+def get_user_by_id(user_id):
+    sql = 'SELECT * FROM users WHERE id = ?'
+    return query_db(sql, (user_id,), one=True)
+
 def get_all_users():
     sql = 'SELECT * FROM users ORDER BY created_at DESC'
     return query_db(sql)
+
+# --- Progress Tracking (public dashboard) ---
+
+def record_progress(user_id, slug, title, topic, difficulty, is_correct):
+    """One row per (user, question), upserted on every graded attempt (not just
+    correct ones) so 'attempted' is derivable. is_correct only ever flips
+    False -> True (never back), so a question once solved stays solved."""
+    sql = '''
+        INSERT INTO user_progress (user_id, slug, title, topic, difficulty, is_correct, first_attempted_at, last_attempted_at)
+        VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        ON CONFLICT (user_id, slug) DO UPDATE SET
+            title = excluded.title,
+            topic = excluded.topic,
+            difficulty = excluded.difficulty,
+            is_correct = (user_progress.is_correct OR excluded.is_correct),
+            last_attempted_at = CURRENT_TIMESTAMP
+    '''
+    return query_db(sql, (user_id, slug, title, topic, difficulty, is_correct), commit=True)
+
+def get_user_progress(user_id):
+    sql = 'SELECT * FROM user_progress WHERE user_id = ? ORDER BY last_attempted_at DESC'
+    return query_db(sql, (user_id,))
+
+def get_user_stats(user_id):
+    attempted_row = query_db('SELECT COUNT(*) as c FROM user_progress WHERE user_id = ?', (user_id,), one=True)
+    solved_row = query_db('SELECT COUNT(*) as c FROM user_progress WHERE user_id = ? AND is_correct = ?', (user_id, True), one=True)
+    attempted = attempted_row["c"] if attempted_row else 0
+    solved = solved_row["c"] if solved_row else 0
+    success_rate = round((solved / attempted) * 100) if attempted else 0
+    return {"attempted": attempted, "solved": solved, "success_rate": success_rate}
 
 # --- Post Operations ---
 

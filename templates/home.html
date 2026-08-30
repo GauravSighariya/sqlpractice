@@ -789,6 +789,7 @@
             <a href="/blog">Blog</a>
             <a href="/contact">Contact</a>
             <a href="/privacy">Privacy</a>
+            {% if request.state.user %}<a href="/dashboard">Dashboard</a>{% else %}<a href="/login">Login</a>{% endif %}
             <a href="/" class="nav-cta">Practice</a>
         </div>
     </nav>
@@ -995,6 +996,9 @@
         <!-- Footer -->
         <footer class="footer">
             Built for developers · Free forever · No login required
+            <div style="margin-top:16px;">
+                <a href="https://www.buymeacoffee.com/sqlpractice" target="_blank" rel="noopener noreferrer"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+            </div>
         </footer>
 
     </main>

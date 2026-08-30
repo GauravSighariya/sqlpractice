@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script type="text/javascript" async="async" data-noptimize="1" data-cfasync="false" src="//scripts.scriptwrapper.com/tags/f8183c76-21d0-4558-b361-13aa38090539.js"></script>
+    <!-- Microsoft Clarity -->
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "wsjo1v8r4e");
+    </script>
+
+    <meta charset="UTF-8">
+    <link rel="icon" href="/static/favicon.png" sizes="32x32">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://www.sqlpractice.in/dashboard" />
+    <title>Dashboard - SQL Practice Online</title>
+    <meta name="description" content="Track which SQL Practice questions you've solved and attempted.">
+    <meta name="robots" content="noindex">
+    <link href="/static/css/styles.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main:      #f8fafc;
+            --bg-panel:     #ffffff;
+            --bg-card:      #ffffff;
+            --bg-card-hover:#ffffff;
+            --border:       #e2e8f0;
+            --border-hover: rgba(59,130,246,0.4);
+            --text-primary: #0f172a;
+            --text-secondary:#475569;
+            --text-muted:   #64748b;
+            --blue:         #2563eb;
+            --blue-light:   #3b82f6;
+            --green:        #10b981;
+            --green-dark:   #047857;
+            --amber:        #d97706;
+            --red:          #dc2626;
+            --indigo:       #4f46e5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main) !important;
+            color: var(--text-primary) !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        /* ── NAV ─────────────────────────────────────── */
+        .nav {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: #fff;
+        }
+        .nav-logo-text { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a {
+            font-size: 13px; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; transition: color 0.15s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--blue) !important; }
+        .nav-cta {
+            padding: 7px 16px; background: var(--blue) !important; color: #ffffff !important;
+            border-radius: 8px; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: background 0.15s;
+        }
+        .nav-cta:hover { background: #1d4ed8 !important; color: #ffffff !important; }
+
+        .nav-sql75-highlight {
+            background: rgba(59, 130, 246, 0.06);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #2563eb !important;
+            font-weight: 600 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease !important;
+        }
+        .nav-sql75-highlight:hover {
+            background: rgba(59, 130, 246, 0.12) !important;
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        .hot-badge {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            font-size: 8px !important;
+            font-weight: 800 !important;
+            padding: 2px 6px !important;
+            border-radius: 10px !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1 !important;
+        }
+
+        /* ── PAGE ──────────────────────────────────── */
+        .premium-container { max-width: 800px; margin: 40px auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+
+        .dash-header { margin-bottom: 32px; }
+        .dash-welcome { font-size: 28px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
+        .dash-subtext { color: var(--text-muted); margin-top: 6px; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; }
+        .stat-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+        .stat-value { font-size: 28px; font-weight: 800; color: var(--text-primary); }
+        .stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
+        .stat-tile.solved .stat-value { color: var(--green); }
+        .stat-tile.rate .stat-value { color: var(--blue); }
+
+        .section-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; }
+
+        /* ── QUESTION ROW (reused from sql75.html) ────── */
+        .question-list { display: flex; flex-direction: column; gap: 6px; }
+        .question-row {
+            display: flex; align-items: center; gap: 16px;
+            padding: 12px 16px; border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            text-decoration: none; color: inherit;
+            transition: all 0.15s; cursor: pointer;
+            box-shadow: 0 1px 2px 0 rgba(0,0,0,0.01);
+        }
+        .question-row:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+            transform: translateX(2px);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+        }
+        .q-status { font-size: 14px; min-width: 16px; text-align: center; }
+        .q-status.correct { color: var(--green); }
+        .q-status.pending { color: var(--text-muted); }
+        .q-title { flex: 1; font-size: 14px; font-weight: 500; color: var(--text-primary); transition: color 0.15s; }
+        .question-row:hover .q-title { color: var(--blue); }
+        .q-topic {
+            font-size: 11px; color: var(--text-secondary);
+            background: rgba(0,0,0,0.03);
+            border: 1px solid var(--border);
+            padding: 2px 8px; border-radius: 4px;
+            white-space: nowrap; display: none;
+        }
+        @media (min-width: 700px) { .q-topic { display: inline; } }
+        .q-diff { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 12px; white-space: nowrap; min-width: 52px; text-align: center; }
+        .q-diff.easy   { background: #dcfce7; color: #15803d; }
+        .q-diff.medium { background: #fef3c7; color: #b45309; }
+        .q-diff.hard   { background: #fee2e2; color: #b91c1c; }
+        .q-arrow { font-size: 11px; color: var(--text-muted); opacity: 0; transition: opacity 0.15s; }
+        .question-row:hover .q-arrow { opacity: 1; color: var(--blue); }
+
+        .empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+        .empty-state i { font-size: 32px; margin-bottom: 12px; display: block; color: var(--border); }
+
+        /* ── FOOTER ──────────────────────────────────── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 24px;
+            margin-top: auto;
+            background: var(--bg-card);
+        }
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .footer-links a:hover { color: var(--blue); }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="/practice" class="nav-logo">
+            <div class="nav-logo-icon"><i class="fas fa-database" aria-hidden="true"></i></div>
+            <span class="nav-logo-text">SQL Practice</span>
+        </a>
+        <div class="nav-links">
+            <a href="/practice">Home</a>
+            <a href="/sql75" class="nav-sql75-highlight">SQL 75 <span class="hot-badge">NEW</span></a>
+            <a href="/sql-query-formatter">SQL Formatter</a>
+            <a href="/about">About</a>
+            <a href="/blog">Blog</a>
+            <a href="/contact">Contact</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/" class="nav-cta">Practice</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="premium-container">
+        <div class="dash-header">
+            <h1 class="dash-welcome">Welcome back, {{ user.full_name or user.username }}</h1>
+            <p class="dash-subtext">Here's how your SQL practice is going.</p>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-tile solved">
+                <div class="stat-value">{{ stats.solved }}</div>
+                <div class="stat-label">Solved</div>
+            </div>
+            <div class="stat-tile">
+                <div class="stat-value">{{ stats.attempted }}</div>
+                <div class="stat-label">Attempted</div>
+            </div>
+            <div class="stat-tile rate">
+                <div class="stat-value">{{ stats.success_rate }}%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Your Attempts</h2>
+
+        {% if attempts %}
+        <div class="question-list">
+            {% for a in attempts %}
+            <a href="/question/{{ a.slug }}" class="question-row">
+                <span class="q-status {{ 'correct' if a.is_correct else 'pending' }}">
+                    <i class="fas {{ 'fa-circle-check' if a.is_correct else 'fa-circle-dot' }}" aria-hidden="true"></i>
+                </span>
+                <span class="q-title">{{ a.title }}</span>
+                {% if a.topic %}<span class="q-topic">{{ a.topic }}</span>{% endif %}
+                {% if a.difficulty %}<span class="q-diff {{ a.difficulty | lower }}">{{ a.difficulty }}</span>{% endif %}
+                <i class="fas fa-chevron-right q-arrow" aria-hidden="true"></i>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-flask" aria-hidden="true"></i>
+            <p>You haven't attempted any questions yet - start practicing!</p>
+            <a href="/practice" class="nav-cta" style="display:inline-block; margin-top:16px;">Start Practicing</a>
+        </div>
+        {% endif %}
+
+        <p style="margin-top:32px;"><a href="/logout" style="color:var(--text-muted); font-size:13px;">Log out</a></p>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 SQL Practice Online. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="/practice">Home</a>
+                <a href="/sql-query-formatter">SQL Formatter</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/privacy">Privacy</a>
+            </div>
+            <a href="https://www.buymeacoffee.com/sqlpractice" target="_blank" rel="noopener noreferrer"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+        </div>
+    </footer>
+
+</body>
+
+</html>

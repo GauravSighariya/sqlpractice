@@ -332,6 +332,7 @@
         <a href="/blog">Blog</a>
         <a href="/contact">Contact</a>
         <a href="/privacy">Privacy</a>
+        {% if request.state.user %}<a href="/dashboard">Dashboard</a>{% else %}<a href="/login">Login</a>{% endif %}
         <a href="/" class="nav-cta">Practice</a>
     </div>
 </nav>
