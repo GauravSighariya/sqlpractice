@@ -222,6 +222,17 @@ def init_db_sqlite():
     conn.execute('CREATE INDEX IF NOT EXISTS idx_user_progress_user_id ON user_progress(user_id)')
     conn.commit()
 
+    # Migration: which QUESTION_SETS key (or "sql75") a solved question belongs to,
+    # for per-set completion tracking on the dashboard.
+    try:
+        conn.execute('SELECT source_set FROM user_progress LIMIT 1')
+    except sqlite3.OperationalError:
+        try:
+            conn.execute('ALTER TABLE user_progress ADD COLUMN source_set TEXT')
+        except sqlite3.OperationalError:
+            pass
+    conn.commit()
+
     # Create Posts Table
     try:
         conn.execute('SELECT author_id FROM posts LIMIT 1')
@@ -362,6 +373,15 @@ def init_db_postgres():
             conn.rollback()
             print(f"PG Index Error (user_progress): {e}")
 
+        try:
+            cur.execute('ALTER TABLE user_progress ADD COLUMN source_set TEXT')
+            conn.commit()
+        except psycopg2.errors.DuplicateColumn:
+            conn.rollback()
+        except Exception as e:
+            conn.rollback()
+            print(f"PG Migration Error (user_progress.source_set): {e}")
+
         # Posts Table
         cur.execute('''
             CREATE TABLE IF NOT EXISTS posts (
@@ -490,25 +510,36 @@ def get_all_users():
 
 # --- Progress Tracking (public dashboard) ---
 
-def record_progress(user_id, slug, title, topic, difficulty, is_correct):
+def record_progress(user_id, slug, title, topic, difficulty, is_correct, source_set=None):
     """One row per (user, question), upserted on every graded attempt (not just
     correct ones) so 'attempted' is derivable. is_correct only ever flips
     False -> True (never back), so a question once solved stays solved."""
     sql = '''
-        INSERT INTO user_progress (user_id, slug, title, topic, difficulty, is_correct, first_attempted_at, last_attempted_at)
-        VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        INSERT INTO user_progress (user_id, slug, title, topic, difficulty, is_correct, source_set, first_attempted_at, last_attempted_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
         ON CONFLICT (user_id, slug) DO UPDATE SET
             title = excluded.title,
             topic = excluded.topic,
             difficulty = excluded.difficulty,
             is_correct = (user_progress.is_correct OR excluded.is_correct),
+            source_set = excluded.source_set,
             last_attempted_at = CURRENT_TIMESTAMP
     '''
-    return query_db(sql, (user_id, slug, title, topic, difficulty, is_correct), commit=True)
+    return query_db(sql, (user_id, slug, title, topic, difficulty, is_correct, source_set), commit=True)
 
 def get_user_progress(user_id):
     sql = 'SELECT * FROM user_progress WHERE user_id = ? ORDER BY last_attempted_at DESC'
     return query_db(sql, (user_id,))
+
+def get_next_unsolved(user_id):
+    """Most recently-attempted question that isn't solved yet, for a
+    'continue where you left off' link. None if there isn't one."""
+    sql = '''
+        SELECT * FROM user_progress
+        WHERE user_id = ? AND is_correct = ?
+        ORDER BY last_attempted_at DESC LIMIT 1
+    '''
+    return query_db(sql, (user_id, False), one=True)
 
 def get_user_stats(user_id):
     attempted_row = query_db('SELECT COUNT(*) as c FROM user_progress WHERE user_id = ?', (user_id,), one=True)
@@ -516,7 +547,51 @@ def get_user_stats(user_id):
     attempted = attempted_row["c"] if attempted_row else 0
     solved = solved_row["c"] if solved_row else 0
     success_rate = round((solved / attempted) * 100) if attempted else 0
-    return {"attempted": attempted, "solved": solved, "success_rate": success_rate}
+
+    def _with_pct(row_attempted, row_solved):
+        return round((row_solved / row_attempted) * 100) if row_attempted else 0
+
+    by_difficulty_rows = query_db('''
+        SELECT difficulty,
+               COUNT(*) as attempted,
+               SUM(CASE WHEN is_correct THEN 1 ELSE 0 END) as solved
+        FROM user_progress WHERE user_id = ? AND difficulty IS NOT NULL
+        GROUP BY difficulty
+    ''', (user_id,))
+    by_difficulty = {}
+    for r in by_difficulty_rows:
+        solved_n = int(r["solved"] or 0)
+        by_difficulty[r["difficulty"]] = {"attempted": r["attempted"], "solved": solved_n, "pct": _with_pct(r["attempted"], solved_n)}
+
+    by_topic_rows = query_db('''
+        SELECT topic,
+               COUNT(*) as attempted,
+               SUM(CASE WHEN is_correct THEN 1 ELSE 0 END) as solved
+        FROM user_progress WHERE user_id = ? AND topic IS NOT NULL
+        GROUP BY topic ORDER BY attempted DESC
+    ''', (user_id,))
+    by_topic = []
+    for r in by_topic_rows:
+        solved_n = int(r["solved"] or 0)
+        by_topic.append({"topic": r["topic"], "attempted": r["attempted"], "solved": solved_n, "pct": _with_pct(r["attempted"], solved_n)})
+
+    return {
+        "attempted": attempted, "solved": solved, "success_rate": success_rate,
+        "by_difficulty": by_difficulty, "by_topic": by_topic,
+    }
+
+def get_set_progress(user_id):
+    """Solved/attempted counts per source_set (e.g. 'practice', 'sql75'), for
+    per-set completion bars. Rows recorded before source_set existed are
+    grouped under None and simply excluded by the caller."""
+    rows = query_db('''
+        SELECT source_set,
+               COUNT(*) as attempted,
+               SUM(CASE WHEN is_correct THEN 1 ELSE 0 END) as solved
+        FROM user_progress WHERE user_id = ? AND source_set IS NOT NULL
+        GROUP BY source_set
+    ''', (user_id,))
+    return {r["source_set"]: {"attempted": r["attempted"], "solved": int(r["solved"] or 0)} for r in rows}
 
 # --- Post Operations ---
 

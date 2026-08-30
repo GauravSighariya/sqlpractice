@@ -802,6 +802,7 @@ async def run_sql(request: Request, question_id: str = Form(), user_sql: str = F
                 question.get("topic"),
                 question.get("difficulty"),
                 correct,
+                target_set_id,
             )
         except Exception as e:
             print(f"Failed to record progress: {e}")
@@ -989,6 +990,20 @@ async def logout():
     return response
 
 
+QUESTION_SET_DISPLAY = {
+    "practice":             {"title": "SQL Practice",         "url": "/"},
+    "super-hard-10":        {"title": "Super Hard 10",         "url": "/?set=super-hard-10"},
+    "super-70-pack":        {"title": "Super 70 Pack",         "url": "/?set=super-70-pack"},
+    "data-analyst-toolkit": {"title": "Data Analyst Toolkit",  "url": "/?set=data-analyst-toolkit"},
+    "master-inner-join":    {"title": "Master Inner Join",     "url": "/?set=master-inner-join"},
+    "sql75":                {"title": "SQL 75",                "url": "/sql75"},
+}
+
+def _get_set_totals():
+    totals = {set_id: len(q_set["questions"]) for set_id, q_set in QUESTION_SETS.items()}
+    totals["sql75"] = len(sql75_loader.get_all_questions())
+    return totals
+
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request):
     user = request.state.user
@@ -996,8 +1011,26 @@ async def dashboard(request: Request):
         return RedirectResponse(url="/login?next=/dashboard", status_code=status.HTTP_303_SEE_OTHER)
     stats = await run_in_threadpool(blog_db.get_user_stats, user["id"])
     attempts = await run_in_threadpool(blog_db.get_user_progress, user["id"])
-    return templates.TemplateResponse(request, "dashboard.html",
-        {"request": request, "user": user, "stats": stats, "attempts": attempts})
+    continue_question = await run_in_threadpool(blog_db.get_next_unsolved, user["id"])
+    set_progress_raw = await run_in_threadpool(blog_db.get_set_progress, user["id"])
+
+    totals = _get_set_totals()
+    set_progress = []
+    for set_id, display in QUESTION_SET_DISPLAY.items():
+        total = totals.get(set_id, 0)
+        if not total:
+            continue
+        solved = set_progress_raw.get(set_id, {}).get("solved", 0)
+        set_progress.append({
+            "title": display["title"], "url": display["url"],
+            "solved": solved, "total": total,
+            "pct": round((solved / total) * 100) if total else 0,
+        })
+
+    return templates.TemplateResponse(request, "dashboard.html", {
+        "request": request, "user": user, "stats": stats, "attempts": attempts,
+        "continue_question": continue_question, "set_progress": set_progress,
+    })
 
 
 
