@@ -86,6 +86,12 @@
             text-decoration: none; transition: background 0.15s;
         }
         .nav-cta:hover { background: #1d4ed8 !important; color: #ffffff !important; }
+        .nav-cta-outline {
+            padding: 6px 14px; background: transparent; color: var(--blue) !important;
+            border: 1.5px solid var(--blue); border-radius: 8px; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: all 0.15s;
+        }
+        .nav-cta-outline:hover { background: var(--blue) !important; color: #ffffff !important; }
 
         .nav-sql75-highlight {
             background: rgba(59, 130, 246, 0.06);
@@ -262,7 +268,7 @@
             <a href="/blog">Blog</a>
             <a href="/contact">Contact</a>
             <a href="/privacy">Privacy</a>
-            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/dashboard" class="nav-cta-outline">Dashboard</a>
             <a href="/" class="nav-cta">Practice</a>
         </div>
     </nav>
