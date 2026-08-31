@@ -848,10 +848,14 @@ def _safe_next(next: str) -> str:
 # --- Email OTP verification (pyotp: time-based codes, no OTP table/expiry bookkeeping needed) ---
 OTP_INTERVAL_SECONDS = 300  # each code is valid ~5-10 min (with valid_window=1 below)
 
-async def _send_otp_email(email: str, otp_secret: str) -> bool:
+async def _send_otp_email(email: str, otp_secret: str, purpose: str = "verify") -> bool:
     code = pyotp.TOTP(otp_secret, interval=OTP_INTERVAL_SECONDS).now()
-    subject = "Your SQL Practice verification code"
-    body = f"Your verification code is: {code}\n\nThis code expires in about 10 minutes.\nIf you didn't request this, you can ignore this email."
+    if purpose == "reset":
+        subject = "Your SQL Practice password reset code"
+        body = f"Your password reset code is: {code}\n\nThis code expires in about 10 minutes.\nIf you didn't request this, you can ignore this email - your password won't change."
+    else:
+        subject = "Your SQL Practice verification code"
+        body = f"Your verification code is: {code}\n\nThis code expires in about 10 minutes.\nIf you didn't request this, you can ignore this email."
     return await send_email(subject, body, to_email=email)
 
 def _mask_email(email: str) -> str:
@@ -981,6 +985,84 @@ async def login_submit(
     response = RedirectResponse(url=_safe_next(next), status_code=status.HTTP_303_SEE_OTHER)
     set_session_cookie(response, user["id"])
     return response
+
+
+@app.get("/forgot-password", response_class=HTMLResponse)
+async def forgot_password_page(request: Request):
+    if request.state.user:
+        return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    return templates.TemplateResponse(request, "forgot_password.html", {"request": request})
+
+@app.post("/forgot-password", response_class=HTMLResponse)
+async def forgot_password_submit(request: Request, identifier: str = Form(...)):
+    identifier = identifier.strip()
+    user = blog_db.get_user_by_username(identifier) or blog_db.get_user_by_email(identifier.lower())
+    if not user or not user["email"]:
+        return templates.TemplateResponse(request, "forgot_password.html",
+            {"request": request, "error": "No account found with that username or email."})
+
+    otp_secret = pyotp.random_base32()
+    blog_db.set_otp_secret(user["id"], otp_secret)
+    await _send_otp_email(user["email"], otp_secret, purpose="reset")
+    return RedirectResponse(url=f"/reset-password?u={user['id']}", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@app.get("/reset-password", response_class=HTMLResponse)
+async def reset_password_page(request: Request, u: int):
+    user = blog_db.get_user_by_id(u)
+    if not user or not user["otp_secret"]:
+        return RedirectResponse(url="/forgot-password", status_code=status.HTTP_303_SEE_OTHER)
+    return templates.TemplateResponse(request, "reset_password.html",
+        {"request": request, "user_id": u, "masked_email": _mask_email(user["email"] or "")})
+
+@app.post("/reset-password", response_class=HTMLResponse)
+async def reset_password_submit(
+    request: Request,
+    user_id: int = Form(...),
+    code: str = Form(...),
+    password: str = Form(...),
+    confirm_password: str = Form(...),
+):
+    user = blog_db.get_user_by_id(user_id)
+    if not user or not user["otp_secret"]:
+        return RedirectResponse(url="/forgot-password", status_code=status.HTTP_303_SEE_OTHER)
+    masked_email = _mask_email(user["email"] or "")
+
+    if len(password) < 8:
+        return templates.TemplateResponse(request, "reset_password.html",
+            {"request": request, "user_id": user_id, "masked_email": masked_email,
+             "error": "Password must be at least 8 characters."})
+    if password != confirm_password:
+        return templates.TemplateResponse(request, "reset_password.html",
+            {"request": request, "user_id": user_id, "masked_email": masked_email,
+             "error": "Passwords do not match."})
+
+    totp = pyotp.TOTP(user["otp_secret"], interval=OTP_INTERVAL_SECONDS)
+    if not totp.verify(code.strip(), valid_window=1):
+        return templates.TemplateResponse(request, "reset_password.html",
+            {"request": request, "user_id": user_id, "masked_email": masked_email,
+             "error": "That code is incorrect or has expired. Request a new one below."})
+
+    blog_db.reset_password(user_id, password)
+    response = RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
+    set_session_cookie(response, user_id)
+    return response
+
+@app.post("/reset-password/resend", response_class=HTMLResponse)
+async def reset_password_resend(request: Request, user_id: int = Form(...)):
+    user = blog_db.get_user_by_id(user_id)
+    if not user or not user["email"]:
+        return RedirectResponse(url="/forgot-password", status_code=status.HTTP_303_SEE_OTHER)
+
+    otp_secret = pyotp.random_base32()
+    blog_db.set_otp_secret(user_id, otp_secret)
+    sent = await _send_otp_email(user["email"], otp_secret, purpose="reset")
+    context = {"request": request, "user_id": user_id, "masked_email": _mask_email(user["email"])}
+    if sent:
+        context["success"] = "A new code has been sent."
+    else:
+        context["error"] = "Couldn't send an email right now - please try again shortly."
+    return templates.TemplateResponse(request, "reset_password.html", context)
 
 
 @app.get("/logout")

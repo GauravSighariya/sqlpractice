@@ -488,6 +488,14 @@ def mark_email_verified(user_id):
     sql = 'UPDATE users SET email_verified = ?, otp_secret = NULL WHERE id = ?'
     return query_db(sql, (True, user_id), commit=True)
 
+def reset_password(user_id, new_password):
+    """Sets a new password after OTP verification (forgot-password flow).
+    Also marks the account verified - proving you received the code at that
+    address is at least as strong a proof of email ownership as signup's check."""
+    hashed = get_password_hash(new_password)
+    sql = 'UPDATE users SET password_hash = ?, otp_secret = NULL, email_verified = ? WHERE id = ?'
+    return query_db(sql, (hashed, True, user_id), commit=True)
+
 def update_user_profile(user_id, full_name, job_title, linkedin_url, website_url):
     sql = '''
         UPDATE users 
