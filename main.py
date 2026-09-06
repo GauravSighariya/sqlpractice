@@ -28,6 +28,8 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import pyotp
+import dns.resolver
+import httpx
 
 # Load environment variables from .env
 load_dotenv()
@@ -858,6 +860,41 @@ async def _send_otp_email(email: str, otp_secret: str, purpose: str = "verify") 
         body = f"Your verification code is: {code}\n\nThis code expires in about 10 minutes.\nIf you didn't request this, you can ignore this email."
     return await send_email(subject, body, to_email=email)
 
+async def _validate_email_deliverable(email: str) -> tuple[bool, str]:
+    """Best-effort check that an email can actually receive mail.
+    Fails open (allows signup) on any lookup error, timeout, or missing API
+    key - our own infrastructure hiccups should never block a real user."""
+    domain = email.rsplit("@", 1)[-1]
+
+    def _has_mx() -> bool:
+        try:
+            return len(dns.resolver.resolve(domain, "MX")) > 0
+        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.resolver.NoNameservers):
+            return False
+        except Exception:
+            return True  # DNS hiccup - don't block signup on our own infra issues
+
+    if not await run_in_threadpool(_has_mx):
+        return False, "This email's domain doesn't appear to accept mail. Please check for typos."
+
+    api_key = os.getenv("ABSTRACT_EMAIL_API_KEY")
+    if not api_key:
+        return True, ""  # no API key configured - MX check is all we can do
+
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.get(
+                "https://emailvalidation.abstractapi.com/v1/",
+                params={"api_key": api_key, "email": email},
+            )
+            data = resp.json()
+        if data.get("deliverability") == "UNDELIVERABLE":
+            return False, "This email address doesn't appear to exist. Please double-check it."
+    except Exception:
+        pass  # verification API hiccup/timeout - fail open, don't block signup
+
+    return True, ""
+
 def _mask_email(email: str) -> str:
     try:
         local, domain = email.split("@", 1)
@@ -888,6 +925,10 @@ async def signup_submit(
     if not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email):
         return templates.TemplateResponse(request, "signup.html",
             {"request": request, "error": "Please enter a valid email address."})
+    deliverable, reason = await _validate_email_deliverable(email)
+    if not deliverable:
+        return templates.TemplateResponse(request, "signup.html",
+            {"request": request, "error": reason})
     if len(password) < 8:
         return templates.TemplateResponse(request, "signup.html",
             {"request": request, "error": "Password must be at least 8 characters."})
