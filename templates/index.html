@@ -993,6 +993,34 @@
     </div>
   </dialog>
 
+  <!-- Welcome Popup (first-time visitors only) -->
+  <dialog id="welcome-modal"
+    class="backdrop:bg-gray-900/60 backdrop:backdrop-blur-sm fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-0 w-[90vw] max-w-sm overflow-hidden focus:outline-none ring-1 ring-gray-200 m-0">
+    <div class="flex flex-col">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-indigo-50 to-white">
+        <h3 class="font-bold text-gray-800 text-sm">👋 Welcome to SQL Practice</h3>
+        <button onclick="dismissWelcomeModal()"
+          class="w-7 h-7 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+          aria-label="Close">
+          <i class="fas fa-times text-sm"></i>
+        </button>
+      </div>
+      <div class="px-5 py-4 space-y-2 text-sm text-gray-600">
+        <p class="flex items-start gap-2"><i class="fas fa-code text-indigo-500 mt-0.5"></i> Free online SQL editor &
+          compiler</p>
+        <p class="flex items-start gap-2"><i class="fas fa-briefcase text-indigo-500 mt-0.5"></i> Real interview
+          questions from TCS, Infosys &amp; Deloitte</p>
+        <p class="flex items-start gap-2"><i class="fas fa-bolt text-indigo-500 mt-0.5"></i> Instant auto-grading, no
+          sign-up needed</p>
+      </div>
+      <div class="shrink-0 border-t border-gray-100 px-5 py-3 bg-gray-50 flex justify-end">
+        <button onclick="dismissWelcomeModal()"
+          class="px-4 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-lg transition-colors">Got
+          it!</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Timer Modal -->
   <div id="timer-modal"
     class="hidden fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
@@ -1035,6 +1063,28 @@
     <script src="/static/app.js?v=17"></script>
 
     <script>
+      // Welcome popup — shown once ever per browser, stays dismissed after close
+      const WELCOME_SEEN_KEY = 'sqlpractice_welcome_seen';
+      function dismissWelcomeModal() {
+        const modal = document.getElementById('welcome-modal');
+        if (modal && modal.open) modal.close();
+        try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (e) { /* storage unavailable, skip */ }
+      }
+      document.addEventListener('DOMContentLoaded', () => {
+        let alreadySeen = false;
+        try { alreadySeen = localStorage.getItem(WELCOME_SEEN_KEY) === '1'; } catch (e) { /* storage unavailable */ }
+        const modal = document.getElementById('welcome-modal');
+        if (modal && !alreadySeen) {
+          modal.showModal();
+          modal.addEventListener('click', (e) => {
+            if (e.target.id === 'welcome-modal') dismissWelcomeModal();
+          });
+          modal.addEventListener('close', () => {
+            try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (e) { /* storage unavailable */ }
+          });
+        }
+      });
+
       // Duplicate ticker content for seamless loop
       (function () {
         const inner = document.getElementById('ticker-inner');
