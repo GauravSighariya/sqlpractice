@@ -1,4 +1,4 @@
--- Hospital Schema Refactored (Generated)
+-- Hospital Schema Refactored 
 
 DROP TABLE IF EXISTS admissions;
 DROP TABLE IF EXISTS patients;
