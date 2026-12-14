@@ -103,3 +103,4 @@ output.append('# Temporary backward compatibility')
 output.append('QUESTIONS = QUESTION_SETS["practice"]["questions"]')
 
 print("\n".join(output))
+
