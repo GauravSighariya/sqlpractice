@@ -337,15 +337,13 @@ window._loadQuestionContent = function (el) {
 
 window.updateSchemaImage = function (schemaName) {
   const img = document.getElementById('schema-diagram-img');
-  if (!img) return;
+  const link = document.getElementById('schema-diagram-link');
+  const src = schemaName === 'employees.sql'
+    ? '/static/employees_schema.png'
+    : '/static/hospital_schema.png';
 
-  // Simple mapping based on filename
-  if (schemaName === 'employees.sql') {
-    img.src = '/static/employees_schema.png';
-  } else {
-    // Default to hospital
-    img.src = '/static/hospital_schema.png';
-  }
+  if (img) img.src = src;
+  if (link) link.href = src;
 };
 
 window.enterPlayground = function () {

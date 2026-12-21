@@ -56,7 +56,7 @@ QUESTION_SETS = {
                 "id": 7,
                 "title": "Age Range with BETWEEN",
                 "difficulty": "Easy",
-                "description": "Find patients born between 1980 and 1990 (inclusive).",
+                "description": "Find patients born between 1980 and 1990 (inclusive). Birth date is stored in the format YYYY-MM-DD.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT * FROM patients WHERE birth_date BETWEEN '1980-01-01' AND '1990-12-31';",
                 "topic": "Basics & Filtering"
@@ -174,7 +174,7 @@ QUESTION_SETS = {
                 "id": 18,
                 "title": "High Admission Doctors",
                 "difficulty": "Medium",
-                "description": "Show attending_doctor_id that have more than 1 admission (HAVING clause).",
+                "description": "Show each attending_doctor_id that has more than 1 admission (use the HAVING clause).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT attending_doctor_id FROM admissions GROUP BY attending_doctor_id HAVING COUNT(*) > 1;",
                 "topic": "Aggregation Mastery"
@@ -320,7 +320,7 @@ QUESTION_SETS = {
                 "id": 59,
                 "title": "Patients No Admissions Only",
                 "difficulty": "Easy",
-                "description": "Find patients who have never been admitted (using LEFT JOIN ... IS NULL).",
+                "description": "Find patients who have never been admitted using a LEFT JOIN and filtering where admission_id IS NULL.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p.first_name, p.last_name FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id WHERE a.admission_id IS NULL;",
                 "topic": "Left Join"
@@ -375,7 +375,7 @@ QUESTION_SETS = {
                 "id": 64,
                 "title": "Admissions / Patients (Right)",
                 "difficulty": "Easy",
-                "description": "Show the first_name of all patients and their admission_id (Simulate Right Join: Patients LEFT JOIN Admissions).",
+                "description": "Show the first_name of all patients and their admission_id, including patients with no admissions (use patients LEFT JOIN admissions).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p.first_name, a.admission_id FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id;",
                 "topic": "Right Join (Simulated)"
@@ -393,7 +393,7 @@ QUESTION_SETS = {
                 "id": 66,
                 "title": "All Allergies",
                 "difficulty": "Easy",
-                "description": "Select distinct allergies from patients (Use Left Join to nothing... actually just distinct is fine but let's do Patients Left Join Admissions for context).",
+                "description": "List all unique, non-null allergies from the patients table. Use a LEFT JOIN between patients and admissions on patient_id to keep full patient context, and exclude rows where allergies is NULL.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT DISTINCT p.allergies FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id WHERE p.allergies IS NOT NULL;",
                 "topic": "Right Join (Simulated)"
@@ -402,7 +402,7 @@ QUESTION_SETS = {
                 "id": 31,
                 "title": "Admissions / Doctors (Right)",
                 "difficulty": "Medium",
-                "description": "Show the last_name of all doctors and their admission_id (Simulate Right Join using Left Join starting with doctors).",
+                "description": "Show the last_name of all doctors and their admission_id, including doctors with no admissions (use doctors LEFT JOIN admissions).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT d.last_name, a.admission_id FROM doctors d LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id;",
                 "topic": "Right Join (Simulated)"
@@ -420,7 +420,7 @@ QUESTION_SETS = {
                 "id": 68,
                 "title": "Province Patient Count",
                 "difficulty": "Hard",
-                "description": "Count patients per province (Simulate Right Join).",
+                "description": "Count the number of patients in each province, including provinces with zero patients (use province_names LEFT JOIN patients).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n.province_name, COUNT(p.patient_id) FROM province_names n LEFT JOIN patients p ON n.province_id = p.province_id GROUP BY n.province_name;",
                 "topic": "Right Join (Simulated)"
@@ -429,16 +429,16 @@ QUESTION_SETS = {
                 "id": 69,
                 "title": "Avg Weight per Province",
                 "difficulty": "Hard",
-                "description": "Avg patient weight per province, including those with 0 patients (returns null).",
+                "description": "Calculate the average patient weight for each province, including provinces with zero patients (which will return NULL).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n.province_name, AVG(p.weight) FROM province_names n LEFT JOIN patients p ON n.province_id = p.province_id GROUP BY n.province_name;",
                 "topic": "Right Join (Simulated)"
             },
             {
                 "id": 70,
-                "title": "Max Cost per Doc (All Docs)",
+                "title": "Max Admission Cost per Doctor (All Doctors)",
                 "difficulty": "Hard",
-                "description": "Max admission cost per doctor (include all doctors).",
+                "description": "Find the maximum admission cost for each doctor, including doctors with no admissions.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT d.last_name, MAX(a.admission_cost) FROM doctors d LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id GROUP BY d.last_name;",
                 "topic": "Right Join (Simulated)"
@@ -528,9 +528,9 @@ QUESTION_SETS = {
             # --- Cross Join ---
             {
                 "id": 79,
-                "title": "Small Cross (2x2)",
+                "title": "Province Pairs (Cross Join)",
                 "difficulty": "Easy",
-                "description": "Cross join province_names with itself (just for demo).",
+                "description": "Use a CROSS JOIN to pair every province_name in province_names with every other province_name (including itself).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n1.province_name, n2.province_name FROM province_names n1 CROSS JOIN province_names n2;",
                 "topic": "Cross Join"
@@ -566,7 +566,7 @@ QUESTION_SETS = {
                 "id": 82,
                 "title": "All Possible Admissions",
                 "difficulty": "Medium",
-                "description": "Generate all possible pairings of patients and doctors (theoretical schedule).",
+                "description": "Generate all possible pairings of patient first_name and doctor last_name using a CROSS JOIN.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p.first_name, d.last_name FROM patients p CROSS JOIN doctors d;",
                 "topic": "Cross Join"

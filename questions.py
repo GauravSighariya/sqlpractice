@@ -57,7 +57,7 @@ QUESTION_SETS = {
                 "id": 6,
                 "title": "Age Range with BETWEEN",
                 "difficulty": "Easy",
-                "description": "Find patients born between 1980 and 1990 (inclusive).Birth date is stored in the format YYYY-MM-DD.",
+                "description": "Find patients born between 1980 and 1990 (inclusive). Birth date is stored in the format YYYY-MM-DD.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT * FROM patients WHERE birth_date BETWEEN '1980-01-01' AND '1990-12-31';",
                 "topic": "Basics & Filtering"
@@ -176,7 +176,7 @@ QUESTION_SETS = {
                 "id": 19,
                 "title": "High Admission Doctors",
                 "difficulty": "Medium",
-                "description": "Show attending_doctor_id that have more than 1 admission (HAVING clause).",
+                "description": "Show each attending_doctor_id that has more than 1 admission (use the HAVING clause).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT attending_doctor_id FROM admissions GROUP BY attending_doctor_id HAVING COUNT(*) > 1;",
                 "topic": "Aggregation Mastery"
@@ -333,7 +333,7 @@ QUESTION_SETS = {
                 "id": 35,
                 "title": "Patients No Admissions Only",
                 "difficulty": "Easy",
-                "description": "Find patients who have never been admitted (using LEFT JOIN ... IS NULL).",
+                "description": "Find patients who have never been admitted using a LEFT JOIN and filtering where admission_id IS NULL.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p.first_name, p.last_name FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id WHERE a.admission_id IS NULL;",
                 "topic": "Left Join"
@@ -390,7 +390,7 @@ QUESTION_SETS = {
                 "id": 42,
                 "title": "Admissions / Patients (Right)",
                 "difficulty": "Easy",
-                "description": "Show the first_name of all patients and their admission_id (Simulate Right Join: Patients LEFT JOIN Admissions).",
+                "description": "Show the first_name of all patients and their admission_id, including patients with no admissions (use patients LEFT JOIN admissions).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p.first_name, a.admission_id FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id;",
                 "topic": "Right Join (Simulated)"
@@ -408,7 +408,7 @@ QUESTION_SETS = {
                 "id": 44,
                 "title": "All Allergies",
                 "difficulty": "Easy",
-                "description": "Select distinct allergies from patients (Use Left Join to nothing... actually just distinct is fine but let's do Patients Left Join Admissions for context).",
+                "description": "List all unique, non-null allergies from the patients table. Use a LEFT JOIN between patients and admissions on patient_id to keep full patient context, and exclude rows where allergies is NULL.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT DISTINCT p.allergies FROM patients p LEFT JOIN admissions a ON p.patient_id = a.patient_id WHERE p.allergies IS NOT NULL;",
                 "topic": "Right Join (Simulated)"
@@ -426,7 +426,7 @@ QUESTION_SETS = {
                 "id": 46,
                 "title": "Admissions / Doctors (Right)",
                 "difficulty": "Medium",
-                "description": "Show the last_name of all doctors and their admission_id (Simulate Right Join using Left Join starting with doctors).",
+                "description": "Show the last_name of all doctors and their admission_id, including doctors with no admissions (use doctors LEFT JOIN admissions).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT d.last_name, a.admission_id FROM doctors d LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id;",
                 "topic": "Right Join (Simulated)"
@@ -435,7 +435,7 @@ QUESTION_SETS = {
                 "id": 47,
                 "title": "Province Patient Count",
                 "difficulty": "Hard",
-                "description": "Count patients per province (Simulate Right Join).",
+                "description": "Count the number of patients in each province, including provinces with zero patients (use province_names LEFT JOIN patients).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n.province_name, COUNT(p.patient_id) FROM province_names n LEFT JOIN patients p ON n.province_id = p.province_id GROUP BY n.province_name;",
                 "topic": "Right Join (Simulated)"
@@ -444,16 +444,16 @@ QUESTION_SETS = {
                 "id": 48,
                 "title": "Avg Weight per Province",
                 "difficulty": "Hard",
-                "description": "Avg patient weight per province, including those with 0 patients (returns null).",
+                "description": "Calculate the average patient weight for each province, including provinces with zero patients (which will return NULL).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n.province_name, AVG(p.weight) FROM province_names n LEFT JOIN patients p ON n.province_id = p.province_id GROUP BY n.province_name;",
                 "topic": "Right Join (Simulated)"
             },
             {
                 "id": 49,
-                "title": "Max Cost per Doc (All Docs)",
+                "title": "Max Admission Cost per Doctor (All Doctors)",
                 "difficulty": "Hard",
-                "description": "Max admission cost per doctor (include all doctors).",
+                "description": "Find the maximum admission cost for each doctor, including doctors with no admissions.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT d.last_name, MAX(a.admission_cost) FROM doctors d LEFT JOIN admissions a ON d.doctor_id = a.attending_doctor_id GROUP BY d.last_name;",
                 "topic": "Right Join (Simulated)"
@@ -544,9 +544,9 @@ QUESTION_SETS = {
             # --- 7. Cross Join ---
             {
                 "id": 59,
-                "title": "Small Cross (2x2)",
+                "title": "Province Pairs (Cross Join)",
                 "difficulty": "Easy",
-                "description": "Cross join province_names with itself (just for demo).",
+                "description": "Use a CROSS JOIN to pair every province_name in province_names with every other province_name (including itself).",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n1.province_name, n2.province_name FROM province_names n1 CROSS JOIN province_names n2;",
                 "topic": "Cross Join"
@@ -582,7 +582,7 @@ QUESTION_SETS = {
                 "id": 63,
                 "title": "All Possible Admissions",
                 "difficulty": "Medium",
-                "description": "Generate all possible pairings of patients and doctors (theoretical schedule).",
+                "description": "Generate all possible pairings of patient first_name and doctor last_name using a CROSS JOIN.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p.first_name, d.last_name FROM patients p CROSS JOIN doctors d;",
                 "topic": "Cross Join"
@@ -1136,7 +1136,7 @@ Calculate cost per patient per day of admission for each specialty. Show:
 - Average cost per day
 - Efficiency rank (1 = most efficient)
 
-Only include specialties with at least 10 patients.
+Only include discharged admissions (where discharge_date is not NULL) and specialties with at least 10 patients.
 Order by cost per day ascending.
 Hint: Calculate days between admission and discharge, then divide cost by days.""",
                 "schema_file": "hospital.sql",
@@ -1352,10 +1352,10 @@ ORDER BY total_admissions DESC;""",
             },
             {
                 "id": 317,
-                "title": "Aggregates with ROLLUP (Subtotals)",
+                "title": "Department Salary Subtotals and Grand Total",
                 "difficulty": "Hard",
                 "company": "TCS",
-                "description": "Use GROUP BY with ROLLUP to get department-wise salary totals plus a grand total. Note: SQLite doesn't support ROLLUP natively, so we use UNION ALL for similar effect.",
+                "description": "Calculate department-wise salary totals along with a grand total row using UNION ALL (since SQLite does not support GROUP BY ROLLUP).",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT dept_id, SUM(salary) FROM employees GROUP BY dept_id UNION ALL SELECT NULL, SUM(salary) FROM employees;",
                 "topic": "Aggregation"
@@ -1394,10 +1394,10 @@ ORDER BY total_admissions DESC;""",
             },
             {
                 "id": 321,
-                "title": "FULL OUTER JOIN (Simulate)",
+                "title": "FULL OUTER JOIN Employees and Departments",
                 "difficulty": "Hard",
                 "company": "Infosys",
-                "description": "Simulate FULL OUTER JOIN to include all employees and all departments.",
+                "description": "Use FULL OUTER JOIN to return all employees and all departments, including unmatched rows from both tables.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT e.name, d.dept_name FROM employees e FULL OUTER JOIN departments d ON e.dept_id = d.id;",
                 "topic": "Joins"
@@ -1447,7 +1447,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Find Departments Without Employees",
                 "difficulty": "Medium",
                 "company": "Deloitte",
-                "description": "Use RIGHT JOIN to find departments with no employees.",
+                "description": "Use LEFT JOIN to find departments that have no employees (where employee id is NULL).",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT d.dept_name FROM departments d LEFT JOIN employees e ON d.id = e.dept_id WHERE e.id IS NULL;",
                 "topic": "Joins"
@@ -1945,7 +1945,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Manager Span of Control",
                 "difficulty": "Easy",
                 "company": "Consulting",
-                "description": "For each manager, count how many employees directly report to them. Only include managers with 3 or more direct reports.",
+                "description": "For each manager (excluding rows where manager_id is NULL), count how many employees directly report to them. Only include managers with 3 or more direct reports.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT manager_id, COUNT(*) AS direct_reports FROM employees WHERE manager_id IS NOT NULL GROUP BY manager_id HAVING COUNT(*) >= 3 ORDER BY direct_reports DESC;",
                 "topic": "Organizational Analytics"

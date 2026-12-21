@@ -139,6 +139,7 @@ def format_date(value):
 templates.env.globals.update({
     "now": datetime.now,
     "start_import": lambda x: None, # Dummy if needed
+    "get_question_slug": sql75_loader.get_question_slug,
 })
 def sum_string_chars(s: str) -> int:
     """Sum the ASCII values of all characters in a string."""

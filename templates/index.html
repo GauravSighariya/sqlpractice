@@ -442,7 +442,7 @@
           {% set qod_index = seed % all_questions|length %}
           {% set qod = all_questions[qod_index] %}
 
-          <a href="#"
+          <a href="/question/{{ qod.slug or get_question_slug(qod.title) }}"
             class="w-full flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 hover:from-amber-100 hover:to-orange-100 rounded-lg text-sm font-medium transition-colors group border border-amber-200"
             data-question-id="{{ qod.id }}"
             data-starter="{{ qod.starter_sql|default('-- Write your solution here')|e }}"
@@ -503,7 +503,7 @@
 
             <div class="space-y-1 mt-1 pl-1">
               {% for q in topic_questions %}
-              <a href="#"
+              <a href="/question/{{ q.slug or get_question_slug(q.title) }}"
                 class="block p-3 rounded-lg border text-left transition-all group/card
                {{ 'bg-white border-primary-200 shadow-sm ring-1 ring-primary-500/20' if q.id == default_question.id else 'border-transparent hover:bg-white hover:shadow-sm text-gray-600' }}"
                 data-question-id="{{ q.id }}"
@@ -670,10 +670,11 @@
     <aside class="hidden lg:flex w-72 bg-gray-50 border-l border-gray-200 flex-col shrink-0 overflow-hidden">
       <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
         <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Database Schema</h2>
-        <button onclick="document.getElementById('schema-modal').showModal()"
+        <a id="schema-diagram-link" href="/static/hospital_schema.png" target="_blank" rel="noopener"
+          onclick="document.getElementById('schema-modal').showModal(); return false;"
           class="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1 transition-colors">
           <i class="fas fa-project-diagram"></i> View Diagram
-        </button>
+        </a>
       </div>
       <div class="flex-1 overflow-y-auto p-3 space-y-2 font-mono text-xs" id="schema-container">
         {% include 'schema_list.html' %}
