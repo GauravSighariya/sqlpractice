@@ -502,6 +502,11 @@
             </summary>
 
             <div class="space-y-1 mt-1 pl-1">
+              {% if topic_descriptions and topic_descriptions.get(topic) %}
+              <p class="text-[11px] leading-relaxed text-gray-500 px-3 py-2 bg-gray-50/70 rounded-md border border-gray-100">
+                {{ topic_descriptions.get(topic) }}
+              </p>
+              {% endif %}
               {% for q in topic_questions %}
               <a href="/question/{{ q.slug or get_question_slug(q.title) }}"
                 class="block p-3 rounded-lg border text-left transition-all group/card
@@ -541,14 +546,14 @@
 
       <!-- FAQ Footer Link (pinned at sidebar bottom) -->
       <div class="shrink-0 border-t border-gray-200 px-3 py-2">
-        <button onclick="document.getElementById('faq-modal').showModal()"
+        <a href="/#faq"
           class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-indigo-50 transition-colors group">
           <span class="flex items-center gap-2 text-xs font-semibold text-gray-500 group-hover:text-indigo-600">
             <i class="fas fa-circle-question text-indigo-400"></i>
             Frequently Asked Questions
           </span>
           <i class="fas fa-chevron-right text-[10px] text-gray-300 group-hover:text-indigo-400 transition-colors"></i>
-        </button>
+        </a>
       </div>
     </aside>
 
@@ -895,104 +900,6 @@
       }
     });
   </script>
-
-  <!-- FAQ Modal -->
-  <dialog id="faq-modal"
-    class="backdrop:bg-gray-900/60 backdrop:backdrop-blur-sm fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-0 w-[90vw] max-w-lg max-h-[85vh] overflow-hidden focus:outline-none ring-1 ring-gray-200 m-0">
-    <div class="flex flex-col h-full">
-      <!-- Header -->
-      <div
-        class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-indigo-50 to-white">
-        <div>
-          <h3 class="font-bold text-gray-800">Frequently Asked Questions</h3>
-          <p class="text-xs text-gray-400 mt-0.5">Everything about SQL Practice</p>
-        </div>
-        <form method="dialog">
-          <button
-            class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors">
-            <i class="fas fa-times text-sm"></i>
-          </button>
-        </form>
-      </div>
-      <!-- FAQ Items -->
-      <div class="overflow-y-auto flex-1 px-4 py-3 space-y-2">
-
-        <details class="group rounded-xl border border-gray-100 overflow-hidden" id="faq-modal-1">
-          <summary
-            class="flex items-center justify-between p-4 cursor-pointer list-none select-none hover:bg-gray-50 transition-colors">
-            <span class="font-semibold text-gray-800 text-sm">Is SQL Practice completely free?</span>
-            <i
-              class="fas fa-chevron-down text-[11px] text-gray-400 group-open:rotate-180 transition-transform duration-200 ml-3"></i>
-          </summary>
-          <div class="px-4 pb-4 text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
-            Yes — 100% free. No sign-up, no credit card. Open the editor and start writing SQL instantly.
-          </div>
-        </details>
-
-        <details class="group rounded-xl border border-gray-100 overflow-hidden" id="faq-modal-2">
-          <summary
-            class="flex items-center justify-between p-4 cursor-pointer list-none select-none hover:bg-gray-50 transition-colors">
-            <span class="font-semibold text-gray-800 text-sm">What SQL dialect does the compiler use?</span>
-            <i
-              class="fas fa-chevron-down text-[11px] text-gray-400 group-open:rotate-180 transition-transform duration-200 ml-3"></i>
-          </summary>
-          <div class="px-4 pb-4 text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
-            SQLite for most sets (covers SELECT, JOINs, CTEs, window functions). The Hospital dataset also supports
-            PostgreSQL.
-          </div>
-        </details>
-
-        <details class="group rounded-xl border border-gray-100 overflow-hidden" id="faq-modal-3">
-          <summary
-            class="flex items-center justify-between p-4 cursor-pointer list-none select-none hover:bg-gray-50 transition-colors">
-            <span class="font-semibold text-gray-800 text-sm">Are these real interview questions?</span>
-            <i
-              class="fas fa-chevron-down text-[11px] text-gray-400 group-open:rotate-180 transition-transform duration-200 ml-3"></i>
-          </summary>
-          <div class="px-4 pb-4 text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
-            Yes — curated from real interview rounds at TCS, Infosys, and Deloitte (2026). Ranges from Easy basics to
-            Hard window functions &amp; CTEs.
-          </div>
-        </details>
-
-        <details class="group rounded-xl border border-gray-100 overflow-hidden" id="faq-modal-4">
-          <summary
-            class="flex items-center justify-between p-4 cursor-pointer list-none select-none hover:bg-gray-50 transition-colors">
-            <span class="font-semibold text-gray-800 text-sm">How does the auto-grader work?</span>
-            <i
-              class="fas fa-chevron-down text-[11px] text-gray-400 group-open:rotate-180 transition-transform duration-200 ml-3"></i>
-          </summary>
-          <div class="px-4 pb-4 text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
-            Your query output is compared with the expected result. A green ✓ means correct — plus you always get the
-            reference SQL solution.
-          </div>
-        </details>
-
-        <details class="group rounded-xl border border-gray-100 overflow-hidden" id="faq-modal-5">
-          <summary
-            class="flex items-center justify-between p-4 cursor-pointer list-none select-none hover:bg-gray-50 transition-colors">
-            <span class="font-semibold text-gray-800 text-sm">Can I try different schemas?</span>
-            <i
-              class="fas fa-chevron-down text-[11px] text-gray-400 group-open:rotate-180 transition-transform duration-200 ml-3"></i>
-          </summary>
-          <div class="px-4 pb-4 text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
-            Yes! Use the schema selector in the header or switch to Playground mode to explore Hospital, E-Commerce,
-            Employees and more.
-          </div>
-        </details>
-
-      </div>
-      <!-- Footer CTA -->
-      <div class="shrink-0 border-t border-gray-100 px-6 py-3 bg-gray-50 flex items-center justify-between">
-        <span class="text-xs text-gray-400">Free forever · No login required</span>
-        <form method="dialog">
-          <button
-            class="px-4 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-lg transition-colors">Got
-            it!</button>
-        </form>
-      </div>
-    </div>
-  </dialog>
 
   <!-- Welcome Popup (first-time visitors only) -->
   <dialog id="welcome-modal"

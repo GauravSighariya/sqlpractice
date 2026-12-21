@@ -550,6 +550,49 @@ def get_available_schemas():
     """List available schema files."""
     return [f.name for f in SCHEMAS_DIR.glob("*.sql")]
 
+TOPIC_DESCRIPTIONS = {
+    # Practice & Super 70 Pack core topics
+    "Basics & Filtering": "Practice core SQL querying with SELECT, WHERE, BETWEEN, IN, LIKE, NULL checks, ORDER BY, and DISTINCT on real tables.",
+    "Aggregation Mastery": "Learn to summarize datasets using COUNT, SUM, AVG, MIN, MAX, GROUP BY, and HAVING to filter grouped results.",
+    "Aggregation": "Summarize business and employee data using COUNT, SUM, AVG, MIN, MAX, GROUP BY, HAVING, and UNION ALL subtotals.",
+    "Inner Join Mastery": "Combine matching records across related tables using INNER JOIN on primary and foreign keys.",
+    "Left Join": "Keep every row from the left table and detect unmatched records with LEFT JOIN and IS NULL filtering.",
+    "Right Join (Simulated)": "Preserve all rows from the secondary table in SQLite by reversing table order with LEFT JOIN.",
+    "Cross Join": "Generate Cartesian products with CROSS JOIN to explore every combination between two sets of rows.",
+    "Self Join": "Join a table to itself using aliases to compare rows, build hierarchies, and find relationships within one dataset.",
+    "Joins": "Master INNER JOIN, LEFT JOIN, FULL OUTER JOIN, and self-joins across employee and department tables.",
+    "Subqueries & CTEs": "Break complex SQL problems into readable steps using nested subqueries, correlated queries, and WITH common table expressions.",
+    "Window Functions": "Compute rankings, running totals, moving averages, quartiles, and row comparisons using OVER(), RANK(), ROW_NUMBER(), LAG(), LEAD(), and NTILE().",
+    "Advanced & Tricky": "Tackle interview-style edge cases including gaps and islands, consecutive dates, deduplication, and multi-step transformations.",
+    "Real-World Scenarios": "Apply joins, aggregation, and window logic to practical reporting and analytics problems from technical interviews.",
+    # Super Hard 10 topics
+    "Advanced Analytics": "Combine CTEs, window functions, and multi-table joins to solve complex analytical reporting questions.",
+    "Age Demographics": "Segment populations by birth date and age groups to analyze distributions and trends.",
+    "Collaboration Analysis": "Measure relationships and shared activity between doctors and patients using self-joins and grouped metrics.",
+    "Cost Analysis": "Break down healthcare admission expenses using conditional aggregation, ratios, and comparisons.",
+    "Cost Management": "Identify high-cost outliers and spending patterns across departments and diagnoses.",
+    "Demographics": "Analyze patient populations across gender, province, and clinical attributes with multi-condition filtering.",
+    "Efficiency Analysis": "Evaluate length of stay, cost per day, and relative efficiency using date math and ranking functions.",
+    "Patient Journey": "Trace multi-visit patient histories chronologically using LAG(), LEAD(), and window framing.",
+    "Readmission Analysis": "Detect repeat admissions within specific time windows using date differences and self-joins or window functions.",
+    "Workload Analysis": "Measure attending doctor caseloads, admission volume, and scheduling balance over time.",
+    # Data Analyst Toolkit topics
+    "Business Intelligence": "Build executive-ready KPI queries covering revenue, margins, and operational reporting.",
+    "Cohort Analysis": "Group customers or users by signup or first-order period to track behavior over time.",
+    "Compensation Analytics": "Analyze salary bands, pay equity, and department compensation distributions.",
+    "Customer Segmentation": "Classify customers into tiers such as new, repeat, and lapsed using conditional logic and aggregates.",
+    "Growth Metrics": "Calculate month-over-month, quarter-over-quarter, and year-over-year percentage growth rates.",
+    "Organizational Analytics": "Query manager-employee hierarchies, spans of control, and reporting depth with recursive CTEs.",
+    "Performance Analysis": "Rank products, teams, and employees by key performance metrics using window functions.",
+    "Retention & Churn": "Measure repeat purchasing, active retention, and customer churn intervals.",
+    "Time Series Analysis": "Aggregate metrics across days, months, and quarters with moving averages and period comparisons.",
+    "Workforce Analytics": "Track employee tenure buckets, headcount trends, and hiring activity over time.",
+    # Master Inner Join difficulty tiers
+    "Easy": "Start with straightforward two-table INNER JOIN queries to match records on primary and foreign keys.",
+    "Medium": "Practice multi-table INNER JOIN queries combined with WHERE filters, GROUP BY, and sorting.",
+    "Hard": "Solve complex multi-table INNER JOIN scenarios with aggregations, HAVING filters, and analytical logic.",
+}
+
 @app.get("/", response_class=HTMLResponse)
 async def editor(request: Request, set: str = "practice"):
     if set == "sql75":
@@ -578,6 +621,7 @@ async def editor(request: Request, set: str = "practice"):
         "request": request,
         "questions": questions,
         "grouped_questions": grouped_questions,
+        "topic_descriptions": TOPIC_DESCRIPTIONS,
         "default_question": questions[0] if questions else None,
         "current_set": set_info,
         "db_schema": db_schema,
