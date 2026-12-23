@@ -432,8 +432,8 @@ window.updateSchemaImage = function (schemaName) {
   const img = document.getElementById('schema-diagram-img');
   const link = document.getElementById('schema-diagram-link');
   const src = schemaName === 'employees.sql'
-    ? '/static/employees_schema.png'
-    : '/static/hospital_schema.png';
+    ? '/static/employees_schema.webp'
+    : '/static/hospital_schema.webp';
 
   if (img) img.src = src;
   if (link) link.href = src;

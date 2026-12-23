@@ -1,0 +1,42 @@
+<!-- Deferred third-party scripts: load ads on first interaction (or 5s after load) -->
+<script>
+(function () {
+    var adsLoaded = false;
+    function loadAds() {
+        if (adsLoaded) return;
+        adsLoaded = true;
+        var s = document.createElement('script');
+        s.type = 'text/javascript';
+        s.async = true;
+        s.setAttribute('data-noptimize', '1');
+        s.setAttribute('data-cfasync', 'false');
+        s.src = 'https://scripts.scriptwrapper.com/tags/f8183c76-21d0-4558-b361-13aa38090539.js';
+        document.head.appendChild(s);
+    }
+    var events = ['pointerdown', 'touchstart', 'keydown', 'scroll'];
+    function onInteract() {
+        events.forEach(function (e) { window.removeEventListener(e, onInteract); });
+        loadAds();
+    }
+    events.forEach(function (e) { window.addEventListener(e, onInteract, { passive: true }); });
+    window.addEventListener('load', function () {
+        setTimeout(loadAds, 5000);
+    });
+
+    // Microsoft Clarity - load after page load / idle
+    function loadClarity() {
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "wsjo1v8r4e");
+    }
+    window.addEventListener('load', function () {
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(loadClarity, { timeout: 3000 });
+        } else {
+            setTimeout(loadClarity, 1500);
+        }
+    });
+})();
+</script>

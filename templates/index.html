@@ -2,17 +2,9 @@
 <html lang="en">
 
 <head>
-    <script type="text/javascript" async="async" data-noptimize="1" data-cfasync="false" src="//scripts.scriptwrapper.com/tags/f8183c76-21d0-4558-b361-13aa38090539.js"></script>
-    <!-- Microsoft Clarity -->
-    <script type="text/javascript">
-        (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "wsjo1v8r4e");
-    </script>
-
-  <!-- Google tag (gtag.js) - Lazy Loaded -->
+    {% include '_deferred_third_party.html' %}
+    <link href="/static/css/fontawesome-subset.css?v=1" rel="stylesheet">
+<!-- Google tag (gtag.js) - Lazy Loaded -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
@@ -123,13 +115,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
       rel="stylesheet">
   </noscript>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" media="print"
-    onload="this.media='all'">
-  <noscript>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-  </noscript>
-
-  <!-- Scripts (Moved to body end for Performance) -->
+<!-- Scripts (Moved to body end for Performance) -->
 
   <style>
     .resize-handle {
@@ -708,7 +694,7 @@
     <aside class="hidden lg:flex w-72 bg-gray-50 border-l border-gray-200 flex-col shrink-0 overflow-hidden">
       <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
         <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Database Schema</h2>
-        <a id="schema-diagram-link" href="/static/hospital_schema.png" target="_blank" rel="noopener"
+        <a id="schema-diagram-link" href="/static/hospital_schema.webp" target="_blank" rel="noopener"
           onclick="document.getElementById('schema-modal').showModal(); return false;"
           class="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1 transition-colors">
           <i class="fas fa-project-diagram"></i> View Diagram
@@ -731,7 +717,7 @@
         </form>
       </div>
       <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-gray-100/50">
-        <img id="schema-diagram-img" src="/static/hospital_schema.png" alt="Database Schema Diagram"
+        <img id="schema-diagram-img" src="/static/hospital_schema.webp" alt="Database Schema Diagram" loading="lazy" decoding="async" width="1024" height="1024"
           class="max-w-full h-auto shadow-lg rounded border border-gray-200">
       </div>
     </div>
@@ -827,23 +813,15 @@
       };
       loadEvents.forEach(e => editorArea.addEventListener(e, handler));
 
-      // Use requestIdleCallback if available for proactive but non-blocking loading
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => {
+      // Safety fallback: load 4s after page load if the user has not interacted yet
+      window.addEventListener('load', () => {
+        setTimeout(() => {
           if (!monacoLoading) {
-            console.log("Idle callback triggered loading");
+            console.log("Fallback loading triggered after 4s");
             loadMonaco();
           }
-        }, { timeout: 3000 });
-      }
-
-      // Reduced safety fallback
-      setTimeout(() => {
-        if (!monacoLoading) {
-          console.log("Fallback loading triggered after 2s");
-          loadMonaco();
-        }
-      }, 2000);
+        }, 4000);
+      });
     });
   </script>
 

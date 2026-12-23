@@ -65,8 +65,14 @@ class CacheControlStaticFiles(StaticFiles):
     async def get_response(self, path: str, scope):
         response = await super().get_response(path, scope)
         if isinstance(response, (FileResponse, Response)):
-            # Cache static assets for 1 day
-            response.headers["Cache-Control"] = "public, max-age=86400"
+            ext = os.path.splitext(path)[1].lower()
+            if ext in (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".woff", ".woff2", ".ttf"):
+                max_age = 2592000  # 30 days for images and fonts
+            elif ext in (".css", ".js"):
+                max_age = 604800  # 7 days for CSS and JS
+            else:
+                max_age = 86400  # 1 day for everything else
+            response.headers["Cache-Control"] = f"public, max-age={max_age}"
         return response
 
 app = FastAPI()

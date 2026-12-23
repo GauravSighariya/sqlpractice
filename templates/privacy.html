@@ -2,17 +2,9 @@
 <html lang="en">
 
 <head>
-    <script type="text/javascript" async="async" data-noptimize="1" data-cfasync="false" src="//scripts.scriptwrapper.com/tags/f8183c76-21d0-4558-b361-13aa38090539.js"></script>
-    <!-- Microsoft Clarity -->
-    <script type="text/javascript">
-        (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "wsjo1v8r4e");
-    </script>
-
-    <!-- Google tag (gtag.js) - Lazy Loaded -->
+    {% include '_deferred_third_party.html' %}
+    <link href="/static/css/fontawesome-subset.css?v=1" rel="stylesheet">
+<!-- Google tag (gtag.js) - Lazy Loaded -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
@@ -63,12 +55,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
             rel="stylesheet">
     </noscript>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"
-        media="print" onload="this.media='all'">
-    <noscript>
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-    </noscript>
-    <style>
+<style>
         :root {
             --bg-main:      #f8fafc; /* Slate-50 Page Background */
             --bg-card:      #ffffff; /* Card Background */

@@ -1,17 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script type="text/javascript" async="async" data-noptimize="1" data-cfasync="false" src="//scripts.scriptwrapper.com/tags/f8183c76-21d0-4558-b361-13aa38090539.js"></script>
-    <!-- Microsoft Clarity -->
-    <script type="text/javascript">
-        (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "wsjo1v8r4e");
-    </script>
-
-    <meta charset="UTF-8">
+    {% include '_deferred_third_party.html' %}
+    <link href="/static/css/fontawesome-subset.css?v=1" rel="stylesheet">
+<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% if current_set.title == 'SQL 75' %}
     <title>{{ current_index }}. {{ question.title }} - SQL Practice</title>
@@ -25,9 +17,8 @@
     <!-- Premium Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-    <link href="/static/css/styles.css?v=2" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/split.js/1.6.5/split.min.js"></script>
+<link href="/static/css/styles.css?v=2" rel="stylesheet">
+    <script src="/static/js/split.min.js"></script>
 
     <style>
         /* ─── CUSTOM PREMIUM DESIGN SYSTEM ─── */
@@ -1754,7 +1745,10 @@
                         </button>
                     </div>
                 </div>
-                <div id="editor"></div>
+                <div id="editor-wrap" style="position:relative;flex:1;min-height:0;display:flex;">
+                    <div id="editor"></div>
+                    <textarea id="editor-fallback" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="SQL query editor" style="position:absolute;inset:0;width:100%;height:100%;background:#ffffff;color:#0f172a;border:none;outline:none;resize:none;padding:16px;font-family:'Fira Code','Consolas',monospace;font-size:14px;line-height:1.5;z-index:5;">{{ question.starter_sql | default('-- Write your SQL here\n', true) }}</textarea>
+                </div>
                 
                 <!-- Silent form submissions via HTMX -->
                 <form id="query-form" style="display:none" hx-post="/run" hx-target="#result" hx-swap="innerHTML">
@@ -2350,6 +2344,11 @@
 
     // ─── MONACO EDITOR INITIALIZATION (DYNAMIC LAZY LOADER) ───
     let monacoLoading = false;
+    function getEditorValue() {
+        if (window.sqlEditor) return window.sqlEditor.getValue();
+        const fb = document.getElementById('editor-fallback');
+        return fb ? fb.value : '';
+    }
     function loadMonaco() {
         console.log("loadMonaco triggered, current editor:", !!window.sqlEditor, "loading:", monacoLoading);
         if (window.sqlEditor || monacoLoading) return;
@@ -2422,7 +2421,7 @@
             
             try {
                 window.sqlEditor = monaco.editor.create(editorContainer, {
-                    value: defaultSQL,
+                    value: getEditorValue() || defaultSQL,
                     language: 'sql',
                     theme: (localStorage.getItem('appTheme') || 'light') === 'light' ? 'vs-light' : 'sqlPracticeTheme',
                     fontFamily: "'Fira Code', 'Consolas', monospace",
@@ -2438,6 +2437,10 @@
                 });
                 console.log("Monaco editor instance created successfully!");
                 window.sqlEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, submitQuery);
+
+                // Remove lightweight fallback textarea once Monaco is ready
+                const fb = document.getElementById('editor-fallback');
+                if (fb) fb.remove();
                 
                 // Force initial layout check
                 setTimeout(() => {
@@ -2451,28 +2454,45 @@
         });
     }
 
-    // Trigger dynamic loading on page load / DOM ready
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-            console.log("DOMContentLoaded: triggering loadMonaco");
-            loadMonaco();
-        });
-    } else {
-        console.log("DOM already ready: triggering loadMonaco");
-        loadMonaco();
-    }
-
-    // Reduced safety fallback
-    setTimeout(() => {
-        if (!monacoLoading) {
-            console.log("Fallback loading triggered after 1.5s");
-            loadMonaco();
+    // Load Monaco on first interaction with the editor area, or 4s after page load
+    (function setupMonacoLazyLoad() {
+        const editorArea = document.getElementById('editor-wrap');
+        const fallback = document.getElementById('editor-fallback');
+        if (fallback) {
+            fallback.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    submitQuery();
+                }
+            });
         }
-    }, 1500);
+        if (editorArea) {
+            const loadEvents = ['mousedown', 'touchstart', 'focusin'];
+            const handler = () => {
+                loadEvents.forEach(ev => editorArea.removeEventListener(ev, handler));
+                loadMonaco();
+            };
+            loadEvents.forEach(ev => editorArea.addEventListener(ev, handler, { passive: true }));
+        }
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if (!monacoLoading) loadMonaco();
+            }, 4000);
+        });
+    })();
 
     // ─── CLICK TO INSERT AT CURSOR UTILITY ───
     window.insertTextAtCursor = function(text) {
-        if (!window.sqlEditor) return;
+        if (!window.sqlEditor) {
+            const fb = document.getElementById('editor-fallback');
+            if (!fb) return;
+            const start = fb.selectionStart || fb.value.length;
+            const end = fb.selectionEnd || fb.value.length;
+            fb.value = fb.value.slice(0, start) + text + fb.value.slice(end);
+            fb.selectionStart = fb.selectionEnd = start + text.length;
+            fb.focus();
+            return;
+        }
         const selection = window.sqlEditor.getSelection();
         const range = new monaco.Range(
             selection.startLineNumber,
@@ -2498,14 +2518,27 @@
 
     // ─── MONACO EDITOR THEME TOGGLER ───
     let localTheme = 'light';
+    function styleFallbackEditor(theme) {
+        const fb = document.getElementById('editor-fallback');
+        if (!fb) return;
+        if (theme === 'light') {
+            fb.style.background = '#ffffff';
+            fb.style.color = '#0f172a';
+        } else {
+            fb.style.background = '#090d16';
+            fb.style.color = '#e2e8f0';
+        }
+    }
     window.toggleEditorTheme = function() {
         const btnIcon = document.getElementById('editor-theme-btn-icon');
         if (localTheme === 'dark') {
-            monaco.editor.setTheme('vs-light');
+            if (window.sqlEditor) monaco.editor.setTheme('vs-light');
+            styleFallbackEditor('light');
             if (btnIcon) btnIcon.className = 'fas fa-adjust text-amber-500';
             localTheme = 'light';
         } else {
-            monaco.editor.setTheme('sqlPracticeTheme');
+            if (window.sqlEditor) monaco.editor.setTheme('sqlPracticeTheme');
+            styleFallbackEditor('dark');
             if (btnIcon) btnIcon.className = 'fas fa-adjust';
             localTheme = 'dark';
         }
@@ -2529,6 +2562,7 @@
             if (btnIcon) btnIcon.className = 'fas fa-adjust';
             localTheme = 'dark';
         }
+        styleFallbackEditor(appTheme);
     })();
 
     window.toggleTheme = function() {
@@ -2555,8 +2589,8 @@
 
     // ─── QUERY SUBMISSION PROCESSOR ───
     function submitQuery() {
-        if (!window.sqlEditor) return;
-        const sql = window.sqlEditor.getValue();
+        const sql = getEditorValue();
+        if (!sql.trim()) return;
         document.getElementById('user_sql_input').value = sql;
         
         // Show loading status in the console & footer status badge
@@ -2579,6 +2613,8 @@
 
     function resetEditor() {
         if (window.sqlEditor) window.sqlEditor.setValue(defaultSQL);
+        const fb = document.getElementById('editor-fallback');
+        if (fb) fb.value = defaultSQL;
     }
     
     function clearResults() {
@@ -2595,7 +2631,7 @@
 
     // ─── HTMX DYNAMIC HOOKS AND PARSERS ───
     document.body.addEventListener('htmx:configRequest', function(e) {
-        if (window.sqlEditor) e.detail.parameters['user_sql'] = window.sqlEditor.getValue();
+        e.detail.parameters['user_sql'] = getEditorValue();
     });
 
     document.body.addEventListener('htmx:afterRequest', function() {
