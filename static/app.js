@@ -227,9 +227,20 @@ window.formatQuestionDescription = function (desc) {
 let timerInterval;
 let pendingQuestionEl = null;
 
+const TIMER_NEVER_KEY = 'sqlpractice_timer_never';
+
 // The public entry point triggered by UI clicks
 window.selectQuestion = function (el) {
   pendingQuestionEl = el;
+
+  // Respect "never show again" preference
+  try {
+    if (localStorage.getItem(TIMER_NEVER_KEY) === '1') {
+      _loadQuestionContent(el);
+      return;
+    }
+  } catch (e) { /* storage unavailable, skip */ }
+
   // Show Modal
   const modal = document.getElementById('timer-modal');
   if (modal) {
@@ -237,6 +248,9 @@ window.selectQuestion = function (el) {
     // Reset custom input
     const custom = document.getElementById('custom-timer');
     if (custom) custom.value = '';
+    // Uncheck never-show checkbox
+    const cb = document.getElementById('never-show-timer');
+    if (cb) cb.checked = false;
   } else {
     // Fallback if modal missing
     _loadQuestionContent(el);
@@ -256,13 +270,15 @@ window.confirmTimer = function () {
     mins = parseInt(custom.value, 10);
   }
 
-  // Default to 15 if empty or invalid, but if 0 was entered, maybe they meant 0? 
-  // Let's assume input means set it. If empty, check buttons.
-  // Actually buttons call setTimerDuration which calls confirmTimer.
-  // If manual input is empty and "Set Timer" clicked, maybe default 15.
   if (!mins || mins <= 0) mins = 15;
 
   startTimer(mins * 60);
+
+  // Save "never show again" preference
+  const cb = document.getElementById('never-show-timer');
+  if (cb && cb.checked) {
+    try { localStorage.setItem(TIMER_NEVER_KEY, '1'); } catch (e) { /* storage unavailable */ }
+  }
 
   // Hide Modal & Load
   document.getElementById('timer-modal').classList.add('hidden');
@@ -271,6 +287,13 @@ window.confirmTimer = function () {
 
 window.skipTimer = function () {
   stopTimer(); // Clear any existing timer
+
+  // Save "never show again" preference
+  const cb = document.getElementById('never-show-timer');
+  if (cb && cb.checked) {
+    try { localStorage.setItem(TIMER_NEVER_KEY, '1'); } catch (e) { /* storage unavailable */ }
+  }
+
   document.getElementById('timer-modal').classList.add('hidden');
   if (pendingQuestionEl) _loadQuestionContent(pendingQuestionEl);
 };
