@@ -13,6 +13,99 @@ function debounce(func, wait) {
   };
 }
 
+// ==========================================
+// Solved Question Tracking (localStorage)
+// ==========================================
+(function () {
+  const STORAGE_KEY = 'sqlpractice_solved_v1';
+
+  function readStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeStore(store) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  window.getSolvedQuestionIds = function (setId) {
+    const store = readStore();
+    const list = store[setId];
+    return Array.isArray(list) ? list.map(String) : [];
+  };
+
+  window.isQuestionSolved = function (setId, questionId) {
+    return window.getSolvedQuestionIds(setId).includes(String(questionId));
+  };
+
+  window.setQuestionSolved = function (setId, questionId, solved) {
+    const store = readStore();
+    const key = String(setId || 'practice');
+    const qid = String(questionId);
+    let list = Array.isArray(store[key]) ? store[key].map(String) : [];
+    if (solved) {
+      if (!list.includes(qid)) list.push(qid);
+    } else {
+      list = list.filter(id => id !== qid);
+    }
+    store[key] = list;
+    writeStore(store);
+    window.refreshSolvedIndicators();
+    return solved;
+  };
+
+  window.markQuestionSolved = function (setId, questionId) {
+    window.setQuestionSolved(setId, questionId, true);
+  };
+
+  window.toggleQuestionSolved = function (setId, questionId) {
+    const next = !window.isQuestionSolved(setId, questionId);
+    window.setQuestionSolved(setId, questionId, next);
+    return next;
+  };
+
+  window.refreshSolvedIndicators = function () {
+    const toggles = document.querySelectorAll('[data-solved-toggle]');
+    toggles.forEach(function (el) {
+      const setId = el.dataset.setId || document.body.dataset.setId || 'practice';
+      const qid = el.dataset.questionId;
+      if (!qid) return;
+      const solved = window.isQuestionSolved(setId, qid);
+      el.classList.toggle('is-solved', solved);
+      el.setAttribute('aria-pressed', solved ? 'true' : 'false');
+      el.setAttribute('title', solved ? 'Completed - click to mark as not done' : 'Mark as completed');
+      const icon = el.querySelector('i');
+      if (icon) icon.className = solved ? 'fas fa-circle-check' : 'far fa-circle';
+    });
+
+    const counter = document.getElementById('sidebar-solved-count');
+    if (counter && toggles.length) {
+      const solvedCount = document.querySelectorAll('[data-solved-toggle].is-solved').length;
+      counter.textContent = solvedCount + '/' + toggles.length + ' solved';
+    }
+  };
+
+  window.handleSolvedToggle = function (evt, el) {
+    if (evt) {
+      evt.preventDefault();
+      evt.stopPropagation();
+    }
+    const setId = el.dataset.setId || document.body.dataset.setId || 'practice';
+    window.toggleQuestionSolved(setId, el.dataset.questionId);
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    window.refreshSolvedIndicators();
+  });
+})();
+
 document.body.addEventListener('htmx:afterSwap', function (evt) {
   if (evt.detail.target.id === 'result') {
     const data = evt.detail.xhr.response;
@@ -481,7 +574,12 @@ function renderResult(resp) {
   // Logic 3: Correctness Badge
   let badgeHtml = '';
   if (resp.correct === true) {
-    // 🎉 Confetti Success!
+    const qInput = document.getElementById('question_id');
+    const setId = document.body.dataset.setId || 'practice';
+    if (qInput && qInput.value && qInput.value !== '-1' && window.markQuestionSolved) {
+      window.markQuestionSolved(setId, qInput.value);
+    }
+    // dYZ% Confetti Success!
     console.log("Success! Triggering confetti celebration...");
     if (typeof confetti === 'function') {
       confetti({

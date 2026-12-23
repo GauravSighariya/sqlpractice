@@ -753,6 +753,7 @@ async def single_question_view(request: Request, question_id_or_slug: str):
         "total_questions": len(set_questions),
         "current_index": idx + 1,
         "question_slug": question_slug,
+        "set_id": target_set_id or "custom",
     })
 
 @app.post("/run")
@@ -822,13 +823,22 @@ async def run_sql(request: Request, question_id: str = Form(), user_sql: str = F
         original_schema_sql = load_schema(ex_schema_file)
         expected_rows, expected_columns = await run_in_threadpool(execute_user_sql, ex_schema_file, original_schema_sql, question["expected_sql"])
         
-        user_set = [tuple(row.values()) if isinstance(row, dict) else tuple(row) for row in user_rows]
-        expected_set = [tuple(row.values()) if isinstance(row, dict) else tuple(row) for row in expected_rows]
+        def _normalize_rows(rows):
+            normalized = []
+            for row in rows:
+                values = row.values() if isinstance(row, dict) else row
+                normalized.append(tuple(v.casefold() if isinstance(v, str) else v for v in values))
+            return normalized
+
+        user_set = _normalize_rows(user_rows)
+        expected_set = _normalize_rows(expected_rows)
 
         # Compare values only, not column aliases. Question prompts don't dictate what
         # to name computed/aggregate columns, so a user's own alias choice (e.g.
         # "maximum_weight" instead of "max_weight") shouldn't fail an otherwise-correct
         # query. Row order still matters (no sorting) since some questions require it.
+        # String values are compared case-insensitively because label capitalization
+        # (e.g. 'Normal' vs 'normal') is presentation, not SQL logic.
         correct = (user_set == expected_set) and (len(user_columns) == len(expected_columns))
     except Exception as e:
         print(f"Expected SQL failed: {e}")

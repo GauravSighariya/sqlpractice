@@ -1518,7 +1518,7 @@
         }
     </style>
 </head>
-<body>
+<body data-set-id="{{ set_id|default('custom') }}">
 <script>
     (function() {
         const persistedTheme = localStorage.getItem('appTheme') || 'light';
@@ -1650,9 +1650,9 @@
                 <div class="static-rules-box">
                     <h5><i class="fas fa-circle-info text-emerald-500"></i> Query Rules</h5>
                     <ul>
-                        <li>The query columns and order must match the expected result schema.</li>
+                        <li>The question lists the expected column aliases; your query must return the same number of columns in the same order.</li>
                         <li>NULL values should be handled appropriately where applicable.</li>
-                        <li>The grader compares output values and sorting order to evaluate.</li>
+                        <li>The grader compares output values, column count, column order, and row order (column alias names themselves are not graded).</li>
                     </ul>
                 </div>
 
@@ -1815,6 +1815,26 @@
     const expectedSQL = {{ question.expected_sql | tojson }};
     const dbSchema = {{ db_schema | tojson }};
     window.questionData = {{ question | tojson }};
+
+    // Mark the current question as solved in the shared localStorage tracker.
+    window.markCurrentQuestionSolved = function () {
+        try {
+            const qid = window.questionData && window.questionData.id;
+            const setId = document.body.dataset.setId || 'custom';
+            if (qid === undefined || qid === null) return;
+            const STORAGE_KEY = 'sqlpractice_solved_v1';
+            let store = {};
+            try {
+                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                store = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+            } catch (_) { store = {}; }
+            const list = Array.isArray(store[setId]) ? store[setId].map(String) : [];
+            const idStr = String(qid);
+            if (!list.includes(idStr)) list.push(idStr);
+            store[setId] = list;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (_) {}
+    };
     
     // ─── LEFT PANEL TABS NAVIGATION SYSTEM ───
     window.switchLeftTab = function(tabName) {
@@ -2053,16 +2073,18 @@
 +-------------+-------------+`;
                 explanation = `<code>patient_id</code> is the primary key (column with unique values) for this table.<br>This table contains vital records of hospital patients including name, gender, birth date, height, weight, city of residence, and known allergies.`;
             } else if (table === "admissions") {
-                asciiBox = `+------------------+-------------+
-| Column Name      | Type        |
-+------------------+-------------+
-| patient_id       | INT         |
-| admission_date   | DATE        |
-| discharge_date   | DATE        |
-| diagnosis        | VARCHAR(50) |
-| attending_doctor | INT         |
-+------------------+-------------+`;
-                explanation = `<code>patient_id</code> and <code>admission_date</code> are key fields for this table.<br>This table contains hospital admission details, diagnosis descriptions, admission/discharge dates, and the attending doctor's ID.`;
+                asciiBox = `+---------------------+--------------+
+| Column Name         | Type         |
++---------------------+--------------+
+| admission_id        | INT          |
+| patient_id          | INT          |
+| admission_date      | DATE         |
+| discharge_date      | DATE         |
+| diagnosis           | VARCHAR(50)  |
+| attending_doctor_id | INT          |
+| admission_cost      | DECIMAL(10,2)|
++---------------------+--------------+`;
+                explanation = `<code>admission_id</code> is the primary key (column with unique values) for this table.<br>This table contains hospital admission details, diagnosis descriptions, admission/discharge dates, the attending doctor's ID, and the admission cost.`;
             } else if (table === "doctors") {
                 asciiBox = `+-------------+-------------+
 | Column Name | Type        |
@@ -2070,7 +2092,7 @@
 | doctor_id   | INT         |
 | first_name  | VARCHAR(30) |
 | last_name   | VARCHAR(30) |
-| specialty   | VARCHAR(30) |
+| specialty   | VARCHAR(25) |
 +-------------+-------------+`;
                 explanation = `<code>doctor_id</code> is the primary key (column with unique values) for this table.<br>This table contains directory details of doctors, including their first and last names and medical specialty area.`;
             } else if (table === "province_names") {
@@ -2093,11 +2115,50 @@
         });
 
         // 2. Examples (Sample Input / Output tables)
-        let primaryTable = tablesUsed[0];
         let sampleInput = "";
         let sampleOutput = "";
-        
-        if (primaryTable === "patients") {
+
+        function asciiTable(headers, rows) {
+            const widths = headers.map((h, i) => Math.max(
+                String(h).length,
+                ...rows.map(r => String(r[i] === undefined || r[i] === null ? '' : r[i]).length)
+            ));
+            const border = '+' + widths.map(w => '-'.repeat(w + 2)).join('+') + '+';
+            const fmt = r => '| ' + r.map((c, i) => String(c === undefined || c === null ? '' : c).padEnd(widths[i])).join(' | ') + ' |';
+            return [border, fmt(headers), border, ...rows.map(fmt), border].join('\n');
+        }
+
+        function parseSelectColumns(sql) {
+            if (!sql) return [];
+            const s = sql.replace(/;\s*$/, '');
+            const m = s.match(/select\s+([\s\S]+?)\s+from\s/i);
+            if (!m) return [];
+            const parts = [];
+            let depth = 0, cur = '';
+            for (const ch of m[1]) {
+                if (ch === '(') depth++;
+                else if (ch === ')') depth--;
+                if (ch === ',' && depth === 0) { parts.push(cur.trim()); cur = ''; }
+                else cur += ch;
+            }
+            if (cur.trim()) parts.push(cur.trim());
+            return parts.map(expr => {
+                const alias = expr.match(/\s+as\s+[`"\[]?([A-Za-z_]\w*)[`"\]]?\s*$/i);
+                if (alias) return alias[1];
+                if (/^[A-Za-z_]\w*(\.[A-Za-z_]\w*)?$/.test(expr)) return expr.split('.').pop();
+                const implicit = expr.match(/\)\s+([A-Za-z_]\w*)\s*$/);
+                if (implicit) return implicit[1];
+                return expr;
+            });
+        }
+
+        function referencedColumns(table, sql) {
+            const cols = (dbSchema && dbSchema[table]) ? dbSchema[table].map(c => c.name) : [];
+            const used = cols.filter(c => new RegExp('\\b' + c + '\\b', 'i').test(sql));
+            return used.length ? used : cols;
+        }
+
+        if (questionId == 5 || questionId == 6 || questionId == 7) {
             sampleInput = `<b>patients Table:</b>
 +------------+------------+-----------+------------+-----------+
 | patient_id | first_name | last_name | birth_date | city      |
@@ -2106,7 +2167,7 @@
 | 2          | Mary       | Jones     | 1992-10-23 | Montreal  |
 | 3          | David      | Lee       | 1989-03-04 | Toronto   |
 +------------+------------+-----------+------------+-----------+`;
-            
+
             if (questionId == 6) { // Age Range with BETWEEN
                 sampleOutput = `+------------+------------+-----------+------------+-----------+
 | patient_id | first_name | last_name | birth_date | city      |
@@ -2120,7 +2181,7 @@
 +------------+------------+-----------+------------+-----------+
 | 1          | John       | Smith     | 1984-05-12 | Toronto   |
 +------------+------------+-----------+------------+-----------+`;
-            } else if (questionId == 7) { // city IN
+            } else { // city IN
                 sampleOutput = `+------------+------------+-----------+------------+-----------+
 | patient_id | first_name | last_name | birth_date | city      |
 +------------+------------+-----------+------------+-----------+
@@ -2128,58 +2189,31 @@
 | 2          | Mary       | Jones     | 1992-10-23 | Montreal  |
 | 3          | David      | Lee       | 1989-03-04 | Toronto   |
 +------------+------------+-----------+------------+-----------+`;
-            } else {
-                sampleOutput = `+------------+------------+
-| first_name | last_name  |
-+------------+------------+
-| John       | Smith      |
-| David      | Lee        |
-+------------+------------+`;
             }
-        } else if (primaryTable === "admissions") {
-            sampleInput = `<b>admissions Table:</b>
-+------------+-------------+-----------------+-----------------+
-| patient_id | doctor_id   | admission_date  | discharge_date  |
-+------------+-------------+-----------------+-----------------+
-| 1          | 10          | 2023-01-10      | 2023-01-15      |
-| 2          | 11          | 2023-02-14      | 2023-02-18      |
-+------------+-------------+-----------------+-----------------+`;
-            sampleOutput = `+------------+-------------+
-| patient_id | doctor_id   |
-+------------+-------------+
-| 1          | 10          |
-+------------+-------------+`;
-        } else if (primaryTable === "doctors") {
-            sampleInput = `<b>doctors Table:</b>
-+-----------+------------+-----------+----------------+
-| doctor_id | first_name | last_name | specialty      |
-+-----------+------------+-----------+----------------+
-| 10        | Lisa       | Wong      | Cardiology     |
-| 11        | Alan       | Turing    | Neurology      |
-+-----------+------------+-----------+----------------+`;
-            sampleOutput = `+------------+-----------+
-| first_name | specialty |
-+------------+-----------+
-| Lisa       | Cardiology|
-+------------+-----------+`;
         } else {
-            sampleInput = `<b>province_names Table:</b>
-+---------------+---------------+
-| province_id   | province_name |
-+---------------+---------------+
-| ON            | Ontario       |
-| QC            | Quebec        |
-+---------------+---------------+`;
-            sampleOutput = `+---------------+
-| province_name |
-+---------------+
-| Ontario       |
-+---------------+`;
+            const inputBlocks = tablesUsed.map(table => {
+                const cols = referencedColumns(table, expectedSQL);
+                if (!cols.length) return '';
+                return `<b>${table} Table:</b>\n` + asciiTable(cols, [cols.map(() => '...')]);
+            }).filter(Boolean);
+            sampleInput = inputBlocks.join('\n\n') || 'See the table schema above.';
+            const outCols = parseSelectColumns(expectedSQL);
+            sampleOutput = outCols.length
+                ? asciiTable(outCols, [outCols.map(() => '...')])
+                : 'The columns requested in the question description.';
         }
 
         html += `
         <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
             <i class="fas fa-desktop text-blue-500"></i> Example
+        </div>
+        <div style="background: rgba(255,255,255,0.015); border: 1px solid var(--border-primary); border-radius: 8px; padding: 14px 16px; margin-bottom: 20px;">
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase;">Sample Input</div>
+            <pre class="desc-sample-input">${sampleInput}</pre>
+            
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase;">Sample Output</div>
+            <pre class="desc-sample-output">${sampleOutput}</pre>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">Illustrative example — actual rows depend on the data in the database.</div>
         </div>
         <div style="background: rgba(255,255,255,0.015); border: 1px solid var(--border-primary); border-radius: 8px; padding: 14px 16px; margin-bottom: 20px;">
             <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase;">Sample Input</div>
@@ -2613,6 +2647,7 @@
         let correctnessHeader = '';
         
         if (isCorrect) {
+            window.markCurrentQuestionSolved();
             statusBadge.className = 'status-badge-accepted';
             statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> Accepted';
             

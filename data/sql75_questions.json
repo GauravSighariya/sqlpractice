@@ -1,7 +1,7 @@
 {
   "set_id": "sql75",
   "title": "SQL 75",
-  "description": "A curated set of 75 essential high-quality scenario-based SQL interview problems covering all major concepts \u2014 from basic queries to advanced analytics.",
+  "description": "A curated set of 75 essential high-quality scenario-based SQL interview problems covering all major concepts — from basic queries to advanced analytics.",
   "icon": "fa-database",
   "schema_locked": true,
   "default_schema": "hospital.sql",
@@ -1440,7 +1440,7 @@
       "difficulty": "Easy",
       "topic": "Aggregation & Grouping",
       "sub_topic": "COUNT",
-      "description": "Google Operations wants a real-time count of total registered patients in the database. Write a query to get the total patient count.",
+      "description": "Google Operations wants a real-time count of total registered patients in the database. Write a query to get the total patient count aliased as 'total_patients'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -1618,7 +1618,7 @@
       "difficulty": "Easy",
       "topic": "Aggregation & Grouping",
       "sub_topic": "MIN & MAX",
-      "description": "Amazon Nutrition wants to find the range of weights currently present in the system. Get the maximum and minimum weight values.",
+      "description": "Amazon Nutrition wants to find the range of weights currently present in the system. Get the maximum weight aliased as 'max_weight' and minimum weight aliased as 'min_weight'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -1796,7 +1796,7 @@
       "difficulty": "Easy",
       "topic": "Aggregation & Grouping",
       "sub_topic": "AVG & SUM",
-      "description": "Meta Finance is calculating healthcare coverage budgets. Return the average and total cost of all admissions.",
+      "description": "Meta Finance is calculating healthcare coverage budgets. Return the average admission cost aliased as 'avg_cost' and total admission cost aliased as 'total_cost'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -2152,7 +2152,7 @@
       "difficulty": "Medium",
       "topic": "Aggregation & Grouping",
       "sub_topic": "GROUP BY & HAVING",
-      "description": "Netflix Marketing wants to target cities with high patient density. List city names along with the patient counts, but only for cities with strictly more than 2 patients, ordered descending.",
+      "description": "Netflix Marketing wants to target cities with high patient density. List city names and the patient count aliased as 'patient_count', but only for cities with strictly more than 2 patients, ordered by 'patient_count' descending.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -2330,7 +2330,7 @@
       "difficulty": "Medium",
       "topic": "Aggregation & Grouping",
       "sub_topic": "GROUP BY",
-      "description": "Microsoft Healthcare AI wants to calculate medical resource cost distribution. Write a query to find the diagnosis and average admission_cost, sorted descending by average cost.",
+      "description": "Microsoft Healthcare AI wants to calculate medical resource cost distribution. Write a query to find the diagnosis and average admission_cost aliased as 'avg_cost', sorted descending by 'avg_cost'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -2508,7 +2508,7 @@
       "difficulty": "Medium",
       "topic": "Aggregation & Grouping",
       "sub_topic": "Group and Aggregation",
-      "description": "Stripe Insurance needs to identify provinces with high rates of recorded allergies. Display province_id and the count of patients who have non-NULL allergies.",
+      "description": "Stripe Insurance needs to identify provinces with high rates of recorded allergies. Display province_id and the count of patients who have non-NULL allergies aliased as 'allergy_count'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -2686,7 +2686,7 @@
       "difficulty": "Medium",
       "topic": "Aggregation & Grouping",
       "sub_topic": "GROUP BY & COUNT",
-      "description": "Uber Medical Logistics wants to balance workload among doctors. Show attending_doctor_id and the total number of admissions they attended.",
+      "description": "Uber Medical Logistics wants to balance workload among doctors. Show attending_doctor_id and the total number of admissions they attended aliased as 'admission_count'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -2864,7 +2864,7 @@
       "difficulty": "Medium",
       "topic": "Aggregation & Grouping",
       "sub_topic": "Multi Grouping",
-      "description": "Airbnb Wellness wants to build province-specific height statistics for bed sizing standards. Display province_id and average patient height, but filter out provinces where the average height is less than 160 cm.",
+      "description": "Airbnb Wellness wants to build province-specific height statistics for bed sizing standards. Display province_id and average patient height aliased as 'avg_height', but include only provinces whose average height is at least 160 cm (filter out provinces where the average height is below 160 cm).",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -3042,7 +3042,7 @@
       "difficulty": "Hard",
       "topic": "Aggregation & Grouping",
       "sub_topic": "Multiple Aggregation Outliers",
-      "description": "Snowflake Health wants to pinpoint diagnoses that represent high volatility in costs. Show diagnosis, total admission cost, average admission cost, and standard deviation or max-min range (maximum admission_cost minus minimum admission_cost) as 'cost_spread'.",
+      "description": "Snowflake Health wants to pinpoint diagnoses that represent high volatility in costs. Show diagnosis, total admission cost as 'total_cost', average admission cost as 'avg_cost', and the cost spread as 'cost_spread' (maximum admission_cost minus minimum admission_cost). Include only diagnoses with at least two admissions.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -3398,7 +3398,7 @@
       "difficulty": "Easy",
       "topic": "Joins (All Types)",
       "sub_topic": "Multi INNER JOIN",
-      "description": "Amazon Pharmacy wants to cross-verify admissions. List the admission_id, patient's first_name, and the attending doctor's first_name and last_name.",
+      "description": "Amazon Pharmacy wants to cross-verify admissions. List the admission_id, the patient's first_name as 'patient_first_name', the attending doctor's first_name as 'doctor_first_name', and the attending doctor's last_name as 'doctor_last_name'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -3754,7 +3754,7 @@
       "difficulty": "Easy",
       "topic": "Joins (All Types)",
       "sub_topic": "INNER JOIN & GROUP BY",
-      "description": "Apple Health Research needs total count of admissions grouped by province name.",
+      "description": "Apple Health Research needs the total count of admissions grouped by province name. Show province_name and the count aliased as 'admission_count'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -4644,7 +4644,7 @@
       "difficulty": "Medium",
       "topic": "Joins (All Types)",
       "sub_topic": "INNER JOIN & Grouping",
-      "description": "Airbnb Health Insurance wants to analyze specialty profitability. Show doctor specialty and the total admission_cost generated by that specialty, sorted descending.",
+      "description": "Airbnb Health Insurance wants to analyze specialty profitability. Show doctor specialty and the total admission_cost generated by that specialty aliased as 'total_cost', sorted descending by 'total_cost'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -5178,7 +5178,7 @@
       "difficulty": "Hard",
       "topic": "Joins (All Types)",
       "sub_topic": "Self Join & Aggregation",
-      "description": "Pinterest Health logs multiple patient visits. Find patients who have been admitted more than once. Show the patient's first_name, last_name, the count of admissions, and the total cost they incurred.",
+      "description": "Pinterest Health logs multiple patient visits. Find patients who have been admitted more than once. Show the patient's first_name, last_name, the count of admissions as 'admission_count', and the total cost they incurred as 'total_cost'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -6424,7 +6424,7 @@
       "difficulty": "Medium",
       "topic": "Subqueries & Correlated",
       "sub_topic": "HAVING Subquery",
-      "description": "Stripe Operations needs to find cities where patients represent higher average weight than the national weight average. Select city and average weight, grouped by city, where average weight is strictly greater than the overall average weight of all patients.",
+      "description": "Stripe Operations needs to find cities where patients represent higher average weight than the national weight average. Select city and average weight aliased as 'avg_city_weight', grouped by city, where average weight is strictly greater than the overall average weight of all patients.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -6740,7 +6740,7 @@
         }
       ],
       "expected_output": "Rows matching: Patient Birth Date Provincial Outliers",
-      "expected_sql": "SELECT p1.first_name, p1.last_name, p1.province_id, p1.birth_date FROM patients p1 WHERE p1.birth_date > (SELECT MIN(p2.birth_date) FROM patients p2 WHERE p2.province_id = p1.province_id);",
+      "expected_sql": "SELECT p1.first_name, p1.last_name, p1.province_id, p1.birth_date FROM patients p1 WHERE julianday(p1.birth_date) < (SELECT AVG(julianday(p2.birth_date)) FROM patients p2 WHERE p2.province_id = p1.province_id) AND p1.birth_date > (SELECT MIN(p2.birth_date) FROM patients p2 WHERE p2.province_id = p1.province_id);",
       "test_cases": [
         {
           "id": 1,
@@ -6750,14 +6750,15 @@
         }
       ],
       "hints": [
-        "Analyze the scenario requirements carefully for topic: Subqueries & Correlated.",
-        "Check columns from target tables of the hospital schema. Target query should implement Correlated Subquery logic."
+        "You need two province-scoped correlated subqueries on patients (alias p2) that reference p1.province_id.",
+        "For 'earlier than average birth date' compare p1.birth_date to AVG(birth_date) in the same province; in SQLite use julianday() for correct date averaging.",
+        "For 'not the earliest birth date' require p1.birth_date > MIN(p2.birth_date) for the same province."
       ],
       "solution_approaches": [
         {
-          "method": "Correlated Subquery",
-          "code": "SELECT p1.first_name, p1.last_name, p1.province_id, p1.birth_date FROM patients p1 WHERE p1.birth_date > (SELECT MIN(p2.birth_date) FROM patients p2 WHERE p2.province_id = p1.province_id);",
-          "explanation": "Leverages SQL standard Correlated Subquery construct to retrieve target columns from appropriate tables under the scenario conditions."
+          "method": "Correlated Subqueries (AVG + MIN)",
+          "code": "SELECT p1.first_name, p1.last_name, p1.province_id, p1.birth_date FROM patients p1 WHERE julianday(p1.birth_date) < (SELECT AVG(julianday(p2.birth_date)) FROM patients p2 WHERE p2.province_id = p1.province_id) AND p1.birth_date > (SELECT MIN(p2.birth_date) FROM patients p2 WHERE p2.province_id = p1.province_id);",
+          "explanation": "Uses two correlated subqueries scoped to the same province: one computes the province-average birth date (via julianday for correct SQLite date averaging) and one finds the province minimum. The outer row must be earlier than the average (< AVG) but not the earliest (> MIN)."
         }
       ],
       "tags": [
@@ -10874,7 +10875,7 @@
       "difficulty": "Medium",
       "topic": "Advanced & Tricky Problems",
       "sub_topic": "Date String Grouping",
-      "description": "Amazon Supply Chain wants to chart monthly inpatient volumes. Extract year and month combined from admission_date (formatted as 'YYYY-MM') and count total admissions, sorted by year-month ascending.",
+      "description": "Amazon Supply Chain wants to chart monthly inpatient volumes. Extract year and month combined from admission_date (formatted as 'YYYY-MM') as 'cohort_month' and count total admissions as 'admissions_count', sorted by 'cohort_month' ascending.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -11942,7 +11943,7 @@
       "difficulty": "Hard",
       "topic": "Advanced & Tricky Problems",
       "sub_topic": "Aggregations with Global Subquery",
-      "description": "Airbnb Premium Accounts is calculating geographic payouts. Write a query that computes each province's total admission cost contribution and expresses it as a percentage of the total national admission cost. Show province_id, total province cost, and 'contribution_percentage', sorted descending.",
+      "description": "Airbnb Premium Accounts is calculating geographic payouts. Write a query that computes each province's total admission cost contribution and expresses it as a percentage of the total national admission cost. Show province_id, total province cost as 'province_total', and 'contribution_percentage', sorted descending by 'contribution_percentage'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -12476,7 +12477,7 @@
       "difficulty": "Medium",
       "topic": "Schema Design & Optimization",
       "sub_topic": "Introspection Analysis",
-      "description": "Google DBA team is evaluating table schema fill rate to identify columns that have high proportions of missing data. Write a query using UNION ALL to return the column name and the count of NULL values for 'allergies' and 'city' columns in the patients table.",
+      "description": "Google DBA team is evaluating table schema fill rate to identify columns that have high proportions of missing data. Write a query using UNION ALL to return the column name as 'column_name' and the count of NULL values as 'null_count' for 'allergies' and 'city' columns in the patients table.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {
@@ -12654,7 +12655,7 @@
       "difficulty": "Medium",
       "topic": "Schema Design & Optimization",
       "sub_topic": "Duplicate Identification",
-      "description": "Amazon Data Cleanliness wants to audit potential duplicate registrations. Identify combinations of first_name, last_name, and birth_date that appear more than once in the patients table. Show first_name, last_name, birth_date, and the duplicate count.",
+      "description": "Amazon Data Cleanliness wants to audit potential duplicate registrations. Identify combinations of first_name, last_name, and birth_date that appear more than once in the patients table. Show first_name, last_name, birth_date, and the duplicate count as 'duplicate_count'.",
       "schema_file": "hospital.sql",
       "starter_sql": "-- Write your SQL here\n",
       "schema": {

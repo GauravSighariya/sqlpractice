@@ -260,6 +260,16 @@
         }
         .question-row:hover .q-arrow { opacity: 1; color: var(--blue); }
 
+        .q-solved-toggle {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 22px; height: 22px; border-radius: 9999px;
+            color: var(--text-muted); cursor: pointer; flex-shrink: 0;
+            transition: color 0.15s, background-color 0.15s;
+        }
+        .q-solved-toggle:hover { color: #16a34a; background: #dcfce7; }
+        .q-solved-toggle.is-solved { color: #16a34a; }
+        .question-row.is-solved .q-title { color: #15803d; }
+
         /* ── EMPTY STATE ──────────────────────────────── */
         .empty-state {
             text-align: center; padding: 48px 24px;
@@ -322,7 +332,7 @@
         }
     </style>
 </head>
-<body>
+<body data-set-id="sql75">
 
 <!-- Navigation -->
 <nav class="nav">
@@ -381,7 +391,7 @@
 <main class="content">
 
     <!-- Progress banner (driven by localStorage) -->
-    <div class="progress-banner" id="progress-banner" style="display:none;">
+    <div class="progress-banner" id="progress-banner">
         <i class="fas fa-chart-line" style="color: #10b981; font-size: 18px;"></i>
         <div class="progress-bar-wrap">
             <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
@@ -412,7 +422,7 @@
                data-difficulty="{{ q.difficulty }}"
                data-topic="{{ q.topic }}"
                data-title="{{ q.title | lower }}"
-               data-id="{{ q.id }}">
+               data-id="{{ q.id }}" data-question-row>
                 <span class="q-num">#{{ loop.index }}</span>
                 <span class="q-title">{{ q.title }}</span>
                 {% if q.sub_topic %}
@@ -421,6 +431,13 @@
                 {% if q.company %}
                 <span class="q-company"><i class="fas fa-building" style="font-size:9px;margin-right:3px;"></i>{{ q.company }}</span>
                 {% endif %}
+                <span class="q-solved-toggle" role="button" tabindex="0" aria-label="Mark question as completed"
+                      data-solved-toggle data-set-id="sql75" data-question-id="{{ q.id }}"
+                      onclick="handleSolvedToggle(event, this)"
+                      onkeydown="if(event.key==='Enter'||event.key===' '){handleSolvedToggle(event, this);}"
+                      title="Mark as completed">
+                    <i class="far fa-circle"></i>
+                </span>
                 <span class="q-diff {{ q.difficulty | lower }}">{{ q.difficulty }}</span>
                 <i class="fas fa-chevron-right q-arrow"></i>
             </a>
@@ -493,19 +510,64 @@
         document.getElementById('empty-state').style.display = anyVisible ? 'none' : '';
     }
 
-    // ── Progress tracking (localStorage) ──────────────────────────────────────
-    (function initProgress() {
-        const solved = JSON.parse(localStorage.getItem('sql75_solved') || '[]');
-        const total = {{ questions | length }};
-        if (solved.length > 0) {
-            const banner = document.getElementById('progress-banner');
-            const fill = document.getElementById('progress-fill');
-            const done = document.getElementById('progress-done');
-            banner.style.display = 'flex';
-            fill.style.width = Math.round((solved.length / total) * 100) + '%';
-            done.textContent = solved.length;
-        }
-    })();
+    // ── Progress tracking (localStorage, shared key with the main editor) ─────
+    const SOLVED_STORAGE_KEY = 'sqlpractice_solved_v1';
+    const SQL75_SET_ID = 'sql75';
+
+    function readSolvedStore() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(SOLVED_STORAGE_KEY) || '{}');
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch (e) { return {}; }
+    }
+
+    function getSql75SolvedIds() {
+        const list = readSolvedStore()[SQL75_SET_ID];
+        return Array.isArray(list) ? list.map(String) : [];
+    }
+
+    function saveSql75SolvedIds(ids) {
+        const store = readSolvedStore();
+        store[SQL75_SET_ID] = ids;
+        try { localStorage.setItem(SOLVED_STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    function refreshSql75SolvedUI() {
+        const solvedIds = getSql75SolvedIds();
+        const toggles = document.querySelectorAll('[data-solved-toggle]');
+        toggles.forEach(el => {
+            const qid = String(el.dataset.questionId);
+            const solved = solvedIds.includes(qid);
+            el.classList.toggle('is-solved', solved);
+            el.setAttribute('aria-pressed', solved ? 'true' : 'false');
+            el.setAttribute('title', solved ? 'Completed - click to mark as not done' : 'Mark as completed');
+            const icon = el.querySelector('i');
+            if (icon) icon.className = solved ? 'fas fa-circle-check' : 'far fa-circle';
+            const row = el.closest('[data-question-row]');
+            if (row) row.classList.toggle('is-solved', solved);
+        });
+        const total = toggles.length || {{ questions | length }};
+        const doneCount = document.querySelectorAll('[data-solved-toggle].is-solved').length;
+        const banner = document.getElementById('progress-banner');
+        const fill = document.getElementById('progress-fill');
+        const doneEl = document.getElementById('progress-done');
+        if (banner) banner.style.display = 'flex';
+        if (fill) fill.style.width = (total ? Math.round((doneCount / total) * 100) : 0) + '%';
+        if (doneEl) doneEl.textContent = doneCount;
+    }
+
+    window.handleSolvedToggle = function (evt, el) {
+        if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+        const qid = String(el.dataset.questionId);
+        let solved = getSql75SolvedIds();
+        if (solved.includes(qid)) solved = solved.filter(id => id !== qid);
+        else solved.push(qid);
+        saveSql75SolvedIds(solved);
+        refreshSql75SolvedUI();
+    };
+
+    document.addEventListener('DOMContentLoaded', refreshSql75SolvedUI);
+    refreshSql75SolvedUI();
 
     // ── URL parameter topic filtering ─────────────────────────────────────────
     window.addEventListener('DOMContentLoaded', () => {

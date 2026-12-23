@@ -66,9 +66,9 @@ QUESTION_SETS = {
                 "id": 7,
                 "title": "Complex Filtering (IN)",
                 "difficulty": "Easy",
-                "description": "Find patients who live in 'Toronto' or 'Montreal'.",
+                "description": "Find patients who live in Ontario ('ON') or Quebec ('QC').",
                 "schema_file": "hospital.sql",
-                "expected_sql": "SELECT * FROM patients WHERE city IN ('Toronto', 'Montreal');",
+                "expected_sql": "SELECT * FROM patients WHERE province_id IN ('ON', 'QC');",
                 "topic": "Basics & Filtering"
             },
             {
@@ -284,7 +284,7 @@ QUESTION_SETS = {
                 "id": 30,
                 "title": "Total Cost by Province",
                 "difficulty": "Hard",
-                "description": "Calculate the total admission_cost for all patients in each province. Show province_name and total cost.",
+                "description": "Calculate the total admission_cost for all patients in each province. Show province_name and the total cost aliased as 'total_cost'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n.province_name, SUM(a.admission_cost) as total_cost FROM admissions a JOIN patients p ON a.patient_id = p.patient_id JOIN province_names n ON p.province_id = n.province_id GROUP BY n.province_name;",
                 "topic": "Inner Join Mastery"
@@ -490,7 +490,7 @@ QUESTION_SETS = {
                 "id": 53,
                 "title": "Same City Pair",
                 "difficulty": "Medium",
-                "description": "Find pairs of patients who live in the same city.",
+                "description": "Find pairs of patients who live in the same city. Show the first patient's first_name as 'patient1', the second patient's first_name as 'patient2', and city.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT p1.first_name AS patient1, p2.first_name AS patient2, p1.city FROM patients p1 JOIN patients p2 ON p1.city = p2.city WHERE p1.patient_id < p2.patient_id;",
                 "topic": "Self Join"
@@ -692,7 +692,7 @@ QUESTION_SETS = {
                 "id": 75,
                 "title": "Scalar Subquery Select",
                 "difficulty": "Hard",
-                "description": "Select patient first_name and the total count of their admissions as a column.",
+                "description": "Select patient first_name and the total count of their admissions as a column aliased 'admission_count'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT first_name, (SELECT COUNT(*) FROM admissions a WHERE a.patient_id = p.patient_id) AS admission_count FROM patients p;",
                 "topic": "Subqueries & CTEs"
@@ -713,7 +713,7 @@ QUESTION_SETS = {
                 "title": "Non-Correlated Subquery Count",
                 "difficulty": "Easy",
                 "company": "Deloitte",
-                "description": "Count the total number of admissions using a subquery in the SELECT clause.",
+                "description": "Count the total number of admissions using a subquery in the SELECT clause. Alias the result as 'total_admissions'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT (SELECT COUNT(*) FROM admissions) as total_admissions;",
                 "topic": "Subqueries & CTEs"
@@ -743,7 +743,7 @@ QUESTION_SETS = {
                 "title": "EXISTS for Departments with Employees",
                 "difficulty": "Medium",
                 "company": "Infosys",
-                "description": "Find all departments that have at least one employee using EXISTS.",
+                "description": "Find all departments that have at least one employee using EXISTS. Return all columns from the departments table (dept_id, dept_name, location_id).",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT * FROM departments d WHERE EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.dept_id);",
                 "topic": "Subqueries & CTEs"
@@ -803,7 +803,7 @@ QUESTION_SETS = {
                 "title": "CTE for Median Salary",
                 "difficulty": "Hard",
                 "company": "Infosys",
-                "description": "Use a CTE with window functions to calculate the median salary across all employees.",
+                "description": "Use a CTE with window functions to calculate the median salary across all employees. Alias the output column as 'median_salary'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH ranked_salaries AS (SELECT salary, ROW_NUMBER() OVER (ORDER BY salary) as rn, COUNT(*) OVER() as total_count FROM employees) SELECT AVG(salary) as median_salary FROM ranked_salaries WHERE rn IN ((total_count + 1) / 2, (total_count + 2) / 2);",
                 "topic": "Subqueries & CTEs"
@@ -852,7 +852,7 @@ QUESTION_SETS = {
                 "id": 80,
                 "title": "Row Number by Height",
                 "difficulty": "Medium",
-                "description": "Rank patients by height (tallest to shortest) using ROW_NUMBER().",
+                "description": "Rank patients by height (tallest to shortest) using ROW_NUMBER(). Show first_name, height, and the row number aliased as 'rnk'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT first_name, height, ROW_NUMBER() OVER(ORDER BY height DESC) as rnk FROM patients;",
                 "topic": "Window Functions"
@@ -861,7 +861,7 @@ QUESTION_SETS = {
                 "id": 81,
                 "title": "Rank vs Dense Rank",
                 "difficulty": "Medium",
-                "description": "Rank patients by weight. Compare RANK() and DENSE_RANK().",
+                "description": "Rank patients by weight. Show first_name, weight, RANK() aliased as 'rk', and DENSE_RANK() aliased as 'dr'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT first_name, weight, RANK() OVER(ORDER BY weight DESC) as rk, DENSE_RANK() OVER(ORDER BY weight DESC) as dr FROM patients;",
                 "topic": "Window Functions"
@@ -879,7 +879,7 @@ QUESTION_SETS = {
                 "id": 83,
                 "title": "Running Total Cost",
                 "difficulty": "Hard",
-                "description": "Calculate the running total of admission costs ordered by admission_date.",
+                "description": "Calculate the running total of admission costs ordered by admission_date. Show admission_date, admission_cost, and the running total aliased as 'running_total'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT admission_date, admission_cost, SUM(admission_cost) OVER(ORDER BY admission_date) as running_total FROM admissions;",
                 "topic": "Window Functions"
@@ -888,7 +888,7 @@ QUESTION_SETS = {
                 "id": 84,
                 "title": "Next Admission Date (LEAD)",
                 "difficulty": "Hard",
-                "description": "For each admission, show the date of the *next* admission for the same patient.",
+                "description": "For each admission, show patient_id, admission_date, and the date of the *next* admission for the same patient aliased as 'next_admission'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT patient_id, admission_date, LEAD(admission_date) OVER(PARTITION BY patient_id ORDER BY admission_date) as next_admission FROM admissions;",
                 "topic": "Window Functions"
@@ -897,7 +897,7 @@ QUESTION_SETS = {
                 "id": 85,
                 "title": "Moving Average Cost",
                 "difficulty": "Hard",
-                "description": "Calculate a 3-period moving average of admission costs (current row and 2 preceding).",
+                "description": "Calculate a 3-period moving average of admission costs (current row and 2 preceding). Show admission_date, admission_cost, and the moving average aliased as 'moving_avg'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT admission_date, admission_cost, AVG(admission_cost) OVER(ORDER BY admission_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) as moving_avg FROM admissions;",
                 "topic": "Window Functions"
@@ -918,9 +918,9 @@ QUESTION_SETS = {
 
 Find patients who had multiple admissions where the time between discharge and next admission was 30 days or less. Show:
 - Patient first and last name
-- Number of readmissions
-- Total admission cost across all visits
-- Most frequent diagnosis
+- Number of readmissions aliased as 'readmission_count'
+- Total admission cost across all visits aliased as 'total_cost'
+- Most frequent diagnosis aliased as 'most_frequent_diagnosis'
 
 Order by total cost descending.
 Hint: Use self-joins on admissions table with date calculations.""",
@@ -940,10 +940,10 @@ ORDER BY total_cost DESC;""",
                 "description": """Hospital administration needs to balance doctor workloads.
 
 Identify doctors whose patient load is more than 20% above their specialty's average. Show:
-- Doctor name and specialty
-- Their patient count
-- Specialty average patient count
-- Percentage above average
+- Doctor name aliased as 'doctor_name' and specialty
+- Their patient count aliased as 'patient_count'
+- Specialty average patient count aliased as 'specialty_avg'
+- Percentage above average aliased as 'percent_above_avg'
 
 Only include doctors with at least 5 patients.
 Hint: Use subqueries or CTEs to calculate specialty averages.""",
@@ -975,9 +975,9 @@ ORDER BY percent_above_avg DESC;""",
 
 Find provinces where the average admission cost for patients WITH allergies is at least 15% higher than for patients WITHOUT allergies. Show:
 - Province name
-- Average cost for patients with allergies
-- Average cost for patients without allergies
-- Cost difference percentage
+- Average cost for patients with allergies aliased as 'avg_cost_with_allergies'
+- Average cost for patients without allergies aliased as 'avg_cost_without_allergies'
+- Cost difference percentage aliased as 'cost_diff_percent'
 
 Order by cost difference percentage descending.
 Hint: Use CASE statements and GROUP BY with HAVING.""",
@@ -998,12 +998,12 @@ ORDER BY cost_diff_percent DESC;""",
                 "description": """Identify patients readmitted within 7 days with the same diagnosis.
 
 Find patients who were readmitted within 7 days of discharge with the same diagnosis. Show:
-- Patient name
+- Patient name aliased as 'patient_name'
 - Diagnosis
-- First admission date
-- Second admission date
-- Days between admissions
-- Total cost for both admissions
+- First admission date aliased as 'first_admission'
+- Second admission date aliased as 'second_admission'
+- Days between admissions aliased as 'days_between'
+- Total cost for both admissions aliased as 'total_cost'
 
 Order by days between admissions.
 Hint: Self-join admissions table with date and diagnosis matching.""",
@@ -1022,10 +1022,10 @@ ORDER BY days_between;""",
                 "description": """Identify doctors who frequently collaborate on patient care.
 
 Find pairs of doctors from DIFFERENT specialties who have treated at least 3 of the same patients. Show:
-- First doctor name and specialty
-- Second doctor name and specialty
-- Number of shared patients
-- Average combined cost per shared patient
+- First doctor name aliased as 'doctor1_name' and specialty aliased as 'doctor1_specialty'
+- Second doctor name aliased as 'doctor2_name' and specialty aliased as 'doctor2_specialty'
+- Number of shared patients aliased as 'shared_patients'
+- Average combined cost per shared patient aliased as 'avg_combined_cost'
 
 Order by shared patient count descending.
 Hint: Self-join doctors through admissions, ensuring different specialties.""",
@@ -1048,11 +1048,11 @@ ORDER BY shared_patients DESC;""",
                 "description": """Identify the top 10% most expensive patients for targeted care management.
 
 Find patients whose total admission costs are in the top 10 percentile. Show:
-- Patient name and birth date
-- Total number of admissions
-- Total admission cost
-- Average cost per admission
-- Most recent admission date
+- Patient name aliased as 'patient_name' and birth date aliased as 'birth_date'
+- Total number of admissions aliased as 'admission_count'
+- Total admission cost aliased as 'total_cost'
+- Average cost per admission aliased as 'avg_cost'
+- Most recent admission date aliased as 'last_admission'
 
 Order by total cost descending, limit to top 10% of patients.
 Hint: Use subquery to calculate the 90th percentile threshold.""",
@@ -1077,10 +1077,10 @@ ORDER BY total_cost DESC;""",
 
 For each specialty, calculate the percentage of male vs female patients. Show only specialties where one gender represents more than 60% of patients. Display:
 - Specialty name
-- Total patients treated
-- Male patient count and percentage
-- Female patient count and percentage
-- Dominant gender
+- Total patients treated aliased as 'total_patients'
+- Male patient count aliased as 'male_count' and percentage aliased as 'male_percentage'
+- Female patient count aliased as 'female_count' and percentage aliased as 'female_percentage'
+- Dominant gender aliased as 'dominant_gender'
 
 Order by total patients descending.
 Hint: Use CASE statements for gender counting and percentage calculations.""",
@@ -1101,11 +1101,11 @@ ORDER BY total_patients DESC;""",
                 "description": """Understand healthcare usage patterns across age groups.
 
 Create age groups (0-18, 19-35, 36-50, 51-65, 66+) and for each group show:
-- Age group
-- Total patients in group
-- Average number of admissions per patient
-- Average total cost per patient
-- Most common diagnosis
+- Age group aliased as 'age_group'
+- Total patients in group aliased as 'total_patients'
+- Average number of admissions per patient aliased as 'avg_admissions_per_patient'
+- Average total cost per patient aliased as 'avg_cost_per_patient'
+- Most common diagnosis aliased as 'most_common_diagnosis'
 
 Order by age group.
 Hint: Use CASE for age grouping and multiple aggregations.""",
@@ -1131,10 +1131,10 @@ ORDER BY CASE ag.age_group WHEN '0-18' THEN 1 WHEN '19-35' THEN 2 WHEN '36-50' T
 
 Calculate cost per patient per day of admission for each specialty. Show:
 - Specialty name
-- Total patients treated
-- Average length of stay (admission to discharge)
-- Average cost per day
-- Efficiency rank (1 = most efficient)
+- Total patients treated aliased as 'total_patients'
+- Average length of stay (admission to discharge) aliased as 'avg_length_of_stay'
+- Average cost per day aliased as 'avg_cost_per_day'
+- Efficiency rank (1 = most efficient) aliased as 'efficiency_rank'
 
 Only include discharged admissions (where discharge_date is not NULL) and specialties with at least 10 patients.
 Order by cost per day ascending.
@@ -1156,12 +1156,12 @@ ORDER BY avg_cost_per_day;""",
                 "description": """Create a detailed patient care timeline for patients with complex medical histories.
 
 For patients with 3 or more admissions, create a comprehensive view showing:
-- Patient name and age
-- Total number of admissions
-- All admission dates (chronological)
-- All doctors seen (unique list)
-- All diagnoses (unique list)
-- Cumulative total cost
+- Patient name aliased as 'patient_name' and age aliased as 'age'
+- Total number of admissions aliased as 'total_admissions'
+- All admission dates (chronological) aliased as 'admission_dates'
+- All doctors seen (unique list) aliased as 'doctors_seen'
+- All diagnoses (unique list) aliased as 'diagnoses'
+- Cumulative total cost aliased as 'cumulative_cost'
 
 Order by total admissions descending.
 Hint: Use GROUP_CONCAT or string aggregation for lists, multiple joins.""",
@@ -1537,7 +1537,7 @@ ORDER BY total_admissions DESC;""",
             "title": "EXISTS for Departments with Employees",
             "difficulty": "Medium",
             "company": "Infosys",
-            "description": "Find all departments that have at least one employee using EXISTS.",
+            "description": "Find all departments that have at least one employee using EXISTS. Return all columns from the departments table (dept_id, dept_name, location_id).",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT * FROM departments d WHERE EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.dept_id);",
             "topic": "Subqueries & CTEs"
@@ -1587,7 +1587,7 @@ ORDER BY total_admissions DESC;""",
             "title": "Non-Correlated Subquery Count",
             "difficulty": "Easy",
             "company": "Deloitte",
-            "description": "Count the total number of employees using a subquery in the SELECT clause.",
+            "description": "Count the total number of employees using a subquery in the SELECT clause. Alias the result as 'total_employees'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT (SELECT COUNT(*) FROM employees) AS total_employees;",
             "topic": "Subqueries & CTEs"
@@ -1597,7 +1597,7 @@ ORDER BY total_admissions DESC;""",
             "title": "CTE for Median Salary",
             "difficulty": "Hard",
             "company": "Infosys",
-            "description": "Use a CTE with window functions to calculate the median salary across all employees.",
+            "description": "Use a CTE with window functions to calculate the median salary across all employees. Alias the output column as 'median_salary'.",
             "schema_file": "employees.sql",
             "expected_sql": "WITH ranked_salaries AS (SELECT salary, ROW_NUMBER() OVER (ORDER BY salary) AS rn, COUNT(*) OVER() AS total_count FROM employees) SELECT AVG(salary) AS median_salary FROM ranked_salaries WHERE rn IN ((total_count + 1) / 2, (total_count + 2) / 2);",
             "topic": "Subqueries & CTEs"
@@ -1607,7 +1607,7 @@ ORDER BY total_admissions DESC;""",
             "title": "ROW_NUMBER() Ranking Employees",
             "difficulty": "Medium",
             "company": "TCS",
-            "description": "Rank employees by salary descending using ROW_NUMBER().",
+            "description": "Rank employees by salary descending using ROW_NUMBER(). Show name, salary, and the row number aliased as 'rn'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT name, salary, ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn FROM employees;",
             "topic": "Window Functions"
@@ -1617,7 +1617,7 @@ ORDER BY total_admissions DESC;""",
             "title": "RANK vs DENSE_RANK for Ties",
             "difficulty": "Medium",
             "company": "Infosys",
-            "description": "Show rank and dense rank of employees by salary to illustrate tie handling.",
+            "description": "Show rank and dense rank of employees by salary to illustrate tie handling. Show name, salary, RANK() aliased as 'rnk', and DENSE_RANK() aliased as 'drnk'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT name, salary, RANK() OVER (ORDER BY salary DESC) AS rnk, DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk FROM employees;",
             "topic": "Window Functions"
@@ -1627,7 +1627,7 @@ ORDER BY total_admissions DESC;""",
             "title": "Running Total of Salaries by Dept",
             "difficulty": "Medium",
             "company": "Deloitte",
-            "description": "Calculate a running total of salaries within each department ordered by employee id.",
+            "description": "Calculate a running total of salaries within each department ordered by employee id. Show emp_id, name, salary, and the running total aliased as 'running_total'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT emp_id, name, salary, SUM(salary) OVER (PARTITION BY dept_id ORDER BY emp_id) AS running_total FROM employees;",
             "topic": "Window Functions"
@@ -1637,7 +1637,7 @@ ORDER BY total_admissions DESC;""",
             "title": "LAG() Previous Salary",
             "difficulty": "Hard",
             "company": "TCS",
-            "description": "Show each employee's previous salary using LAG().",
+            "description": "Show each employee's previous salary using LAG(). Show emp_id, name, salary, and the previous salary aliased as 'prev_salary'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT emp_id, name, salary, LAG(salary) OVER (ORDER BY emp_id) AS prev_salary FROM employees;",
             "topic": "Window Functions"
@@ -1647,7 +1647,7 @@ ORDER BY total_admissions DESC;""",
             "title": "NTILE Quartiles",
             "difficulty": "Hard",
             "company": "Deloitte",
-            "description": "Divide employees into four salary quartiles using NTILE(4).",
+            "description": "Divide employees into four salary quartiles using NTILE(4). Show emp_id, name, salary, and the quartile number aliased as 'quartile'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT emp_id, name, salary, NTILE(4) OVER (ORDER BY salary) AS quartile FROM employees;",
             "topic": "Window Functions"
@@ -1657,7 +1657,7 @@ ORDER BY total_admissions DESC;""",
             "title": "FIRST_VALUE() Department Head",
             "difficulty": "Hard",
             "company": "Deloitte",
-            "description": "Show the highest-paid employee name per department using FIRST_VALUE().",
+            "description": "Show the highest-paid employee name per department using FIRST_VALUE(). Show dept_id and the employee name aliased as 'top_earner'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT dept_id, FIRST_VALUE(name) OVER (PARTITION BY dept_id ORDER BY salary DESC) AS top_earner FROM employees;",
             "topic": "Window Functions"
@@ -1667,7 +1667,7 @@ ORDER BY total_admissions DESC;""",
             "title": "Percentile Rank of Salaries",
             "difficulty": "Hard",
             "company": "TCS",
-            "description": "Calculate the percentile rank of each employee's salary.",
+            "description": "Calculate the percentile rank of each employee's salary. Show emp_id, name, salary, and the percentile rank aliased as 'pct'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT emp_id, name, salary, PERCENT_RANK() OVER (ORDER BY salary) AS pct FROM employees;",
             "topic": "Window Functions"
@@ -1677,7 +1677,7 @@ ORDER BY total_admissions DESC;""",
             "title": "Moving Average Salary (Window Frame)",
             "difficulty": "Hard",
             "company": "Infosys",
-            "description": "Calculate a 3-row moving average of salary (current row and two preceding rows).",
+            "description": "Calculate a 3-row moving average of salary (current row and two preceding rows). Show emp_id, name, salary, and the moving average aliased as 'moving_avg'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT emp_id, name, salary, AVG(salary) OVER (ORDER BY emp_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg FROM employees;",
             "topic": "Window Functions"
@@ -1687,7 +1687,7 @@ ORDER BY total_admissions DESC;""",
             "title": "LEAD() Next Year's Salary",
             "difficulty": "Medium",
             "company": "Deloitte",
-            "description": "Show each employee's next salary (if any) using LEAD().",
+            "description": "Show each employee's next salary (if any) using LEAD(). Show emp_id, name, salary, and the next salary aliased as 'next_salary'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT emp_id, name, salary, LEAD(salary) OVER (ORDER BY emp_id) AS next_salary FROM employees;",
             "topic": "Window Functions"
@@ -1697,7 +1697,7 @@ ORDER BY total_admissions DESC;""",
             "title": "CUME_DIST() Cumulative Distribution",
             "difficulty": "Hard",
             "company": "TCS",
-            "description": "Calculate the cumulative distribution of salaries.",
+            "description": "Calculate the cumulative distribution of salaries. Show emp_id, name, salary, and the cumulative distribution aliased as 'cum_dist'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT emp_id, name, salary, CUME_DIST() OVER (ORDER BY salary) AS cum_dist FROM employees;",
             "topic": "Window Functions"
@@ -1707,7 +1707,7 @@ ORDER BY total_admissions DESC;""",
             "title": "PIVOT Salaries by Department",
             "difficulty": "Hard",
             "company": "Deloitte",
-            "description": "Pivot employee salaries to show each department as a column (using CASE aggregation as SQLite lacks PIVOT).",
+            "description": "Pivot employee salaries to show each department as a column (using CASE aggregation as SQLite lacks PIVOT). Show dept_id and columns aliased 'Engineering' (dept_id 10), 'HR' (dept_id 20), and 'Sales' (dept_id 30).",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT dept_id,\n   MAX(CASE WHEN dept_id = 10 THEN salary END) AS Engineering,\n   MAX(CASE WHEN dept_id = 20 THEN salary END) AS HR,\n   MAX(CASE WHEN dept_id = 30 THEN salary END) AS Sales\nFROM employees GROUP BY dept_id;",
             "topic": "Advanced & Tricky"
@@ -1717,7 +1717,7 @@ ORDER BY total_admissions DESC;""",
             "title": "Find Gaps in Employee IDs",
             "difficulty": "Hard",
             "company": "Infosys",
-            "description": "Identify missing employee IDs in the sequence.",
+            "description": "Identify missing employee IDs in the sequence. Alias the next available employee ID as 'gap'.",
             "schema_file": "employees.sql",
             "expected_sql": "SELECT (SELECT MIN(emp_id) FROM employees e2 WHERE e2.emp_id > e1.emp_id + 1) AS gap FROM employees e1 WHERE EXISTS (SELECT 1 FROM employees e2 WHERE e2.emp_id > e1.emp_id + 1);",
             "topic": "Advanced & Tricky"
@@ -1747,7 +1747,7 @@ ORDER BY total_admissions DESC;""",
             "title": "Find Islands (Consecutive Dates)",
             "difficulty": "Hard",
             "company": "Infosys",
-            "description": "Identify consecutive date ranges (islands) of admission dates in the admissions table.",
+            "description": "Identify consecutive date ranges (islands) of admission dates in the admissions table. Show the start date aliased as 'island_start', end date aliased as 'island_end', and day count aliased as 'days_in_island', ordered by 'island_start'.",
             "schema_file": "hospital.sql",
             "expected_sql": "WITH distinct_dates AS (SELECT DISTINCT admission_date FROM admissions), grp AS (SELECT admission_date, DATE(admission_date, '-' || ROW_NUMBER() OVER (ORDER BY admission_date) || ' days') AS grp_key FROM distinct_dates) SELECT MIN(admission_date) AS island_start, MAX(admission_date) AS island_end, COUNT(*) AS days_in_island FROM grp GROUP BY grp_key ORDER BY island_start;",
             "topic": "Advanced & Tricky"
@@ -1757,7 +1757,7 @@ ORDER BY total_admissions DESC;""",
             "title": "Find Missing Dates in Orders",
             "difficulty": "Hard",
             "company": "TCS",
-            "description": "Generate every date across the full range of order dates and find which date(s) have no orders at all.",
+            "description": "Generate every date across the full range of order dates and find which date(s) have no orders at all. Alias the date column as 'missing_date'.",
             "schema_file": "employees.sql",
             "expected_sql": "WITH RECURSIVE date_range(d) AS (SELECT MIN(order_date) FROM orders UNION ALL SELECT DATE(d, '+1 day') FROM date_range WHERE d < (SELECT MAX(order_date) FROM orders)) SELECT d AS missing_date FROM date_range WHERE d NOT IN (SELECT DISTINCT order_date FROM orders);",
             "topic": "Real-World Scenarios"
@@ -1767,7 +1767,7 @@ ORDER BY total_admissions DESC;""",
             "title": "Consecutive Order-Day Streaks (per Employee)",
             "difficulty": "Hard",
             "company": "Deloitte",
-            "description": "Calculate each employee's longest streak of consecutive calendar days with at least one order, keeping only employees whose longest streak is 2 or more days.",
+            "description": "Calculate each employee's longest streak of consecutive calendar days with at least one order, keeping only employees whose longest streak is 2 or more days. Show emp_id and the longest streak aliased as 'longest_streak', ordered by 'longest_streak' descending then emp_id.",
             "schema_file": "employees.sql",
             "expected_sql": "WITH grp AS (SELECT emp_id, order_date, DATE(order_date, '-' || ROW_NUMBER() OVER (PARTITION BY emp_id ORDER BY order_date) || ' days') AS grp_key FROM orders), streaks AS (SELECT emp_id, COUNT(*) AS streak_length FROM grp GROUP BY emp_id, grp_key) SELECT emp_id, MAX(streak_length) AS longest_streak FROM streaks GROUP BY emp_id HAVING MAX(streak_length) >= 2 ORDER BY longest_streak DESC, emp_id;",
             "topic": "Real-World Scenarios"
@@ -1795,7 +1795,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Monthly Sales Growth (MoM)",
                 "difficulty": "Medium",
                 "company": "Startup",
-                "description": "Calculate the total sales for each month and the percentage growth compared to the previous month.",
+                "description": "Calculate the total sales for each month and the percentage growth compared to the previous month. Show month, total sales aliased as 'total_sales', and growth percentage aliased as 'mom_growth'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH monthly_sales AS (SELECT strftime('%Y-%m', order_date) AS month, SUM(amount) AS total_sales FROM orders GROUP BY month) SELECT month, total_sales, (total_sales - LAG(total_sales) OVER (ORDER BY month)) * 100.0 / LAG(total_sales) OVER (ORDER BY month) AS mom_growth FROM monthly_sales;",
                 "topic": "Growth Metrics"
@@ -1805,7 +1805,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "7-Day Moving Average of Sales",
                 "difficulty": "Hard",
                 "company": "FinTech",
-                "description": "Calculate the 7-day moving average of daily sales to smooth out volatility.",
+                "description": "Calculate the 7-day moving average of daily sales to smooth out volatility. Show order_date, daily sales aliased as 'daily_sales', and the 7-day moving average aliased as 'moving_avg_7d'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT order_date, SUM(amount) AS daily_sales, AVG(SUM(amount)) OVER (ORDER BY order_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS moving_avg_7d FROM orders GROUP BY order_date;",
                 "topic": "Time Series Analysis"
@@ -1815,7 +1815,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Customer Retention (Repeat Buyers)",
                 "difficulty": "Medium",
                 "company": "E-Commerce",
-                "description": "Identify customers who have placed more than one order.",
+                "description": "Identify customers who have placed more than one order. Show customer_name and the order count aliased as 'total_orders', ordered by 'total_orders' descending.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT customer_name, COUNT(order_id) AS total_orders FROM orders GROUP BY customer_name HAVING COUNT(order_id) > 1 ORDER BY total_orders DESC;",
                 "topic": "Retention & Churn"
@@ -1825,7 +1825,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Top 3 Product Categories by Revenue",
                 "difficulty": "Easy",
                 "company": "Retail",
-                "description": "Find the top 3 product categories generating the most revenue.",
+                "description": "Find the top 3 product categories generating the most revenue. Show product_category and total revenue aliased as 'total_revenue', ordered by 'total_revenue' descending.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT product_category, SUM(amount) AS total_revenue FROM orders GROUP BY product_category ORDER BY total_revenue DESC LIMIT 3;",
                 "topic": "Business Intelligence"
@@ -1835,7 +1835,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Pareto Principle (80/20 Rule)",
                 "difficulty": "Hard",
                 "company": "Consulting",
-                "description": "Calculate the cumulative percentage of revenue contributed by product categories to see which top categories drive 80% of sales.",
+                "description": "Calculate the cumulative percentage of revenue contributed by product categories to see which top categories drive 80% of sales. Show product_category, revenue, and cumulative percentage aliased as 'cumulative_pct'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH cat_sales AS (SELECT product_category, SUM(amount) AS revenue FROM orders GROUP BY product_category), total_sales AS (SELECT SUM(revenue) as global_total FROM cat_sales) SELECT product_category, revenue, SUM(revenue) OVER (ORDER BY revenue DESC) * 100.0 / (SELECT global_total FROM total_sales) AS cumulative_pct FROM cat_sales;",
                 "topic": "Advanced Analytics"
@@ -1845,7 +1845,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Orders by Day of Week",
                 "difficulty": "Easy",
                 "company": "Logistics",
-                "description": "Analyze which day of the week gets the most orders (0=Sunday, 6=Saturday in SQLite strftime %w).",
+                "description": "Analyze which day of the week gets the most orders (0=Sunday, 6=Saturday in SQLite strftime %w). Show the day number aliased as 'day_of_week' and order count aliased as 'order_count', ordered by 'order_count' descending.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT strftime('%w', order_date) AS day_of_week, COUNT(*) AS order_count FROM orders GROUP BY day_of_week ORDER BY order_count DESC;",
                 "topic": "Business Intelligence"
@@ -1855,7 +1855,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "High-Value Customers (Top 10%)",
                 "difficulty": "Hard",
                 "company": "Marketing",
-                "description": "Identify customers whose average order value is in the top 10% of all average order values.",
+                "description": "Identify customers whose average order value is in the top 10% of all average order values. Show customer_name and average order value aliased as 'avg_spend'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH cust_avg AS (SELECT customer_name, AVG(amount) as avg_spend FROM orders GROUP BY customer_name) SELECT customer_name, avg_spend FROM (SELECT customer_name, avg_spend, NTILE(10) OVER (ORDER BY avg_spend DESC) as decile FROM cust_avg) WHERE decile = 1;",
                 "topic": "Customer Segmentation"
@@ -1865,7 +1865,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Year-Over-Year (YoY) Growth",
                 "difficulty": "Medium",
                 "company": "Finance",
-                "description": "Compare total sales of the current year vs the previous year.",
+                "description": "Compare total sales of the current year vs the previous year. Show year, total sales aliased as 'total', previous year's total sales aliased as 'prev_year_total', and year-over-year growth percentage aliased as 'yoy_growth'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH yearly_sales AS (SELECT strftime('%Y', order_date) AS year, SUM(amount) AS total FROM orders GROUP BY year) SELECT year, total, LAG(total) OVER (ORDER BY year) AS prev_year_total, (total - LAG(total) OVER (ORDER BY year)) * 100.0 / LAG(total) OVER (ORDER BY year) AS yoy_growth FROM yearly_sales;",
                 "topic": "Growth Metrics"
@@ -1875,7 +1875,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Employee Sales Contribution",
                 "difficulty": "Medium",
                 "company": "HR Analytics",
-                "description": "Calculate the total sales processed by each employee and their percentage contribution to overall sales.",
+                "description": "Calculate the total sales processed by each employee and their percentage contribution to overall sales. Show employee name aliased as 'name', total sales aliased as 'emp_sales', and contribution percentage aliased as 'pct_contribution', ordered by 'emp_sales' descending.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT e.name, SUM(o.amount) AS emp_sales, SUM(o.amount) * 100.0 / (SELECT SUM(amount) FROM orders) AS pct_contribution FROM employees e JOIN orders o ON e.emp_id = o.emp_id GROUP BY e.name ORDER BY emp_sales DESC;",
                 "topic": "Performance Analysis"
@@ -1885,7 +1885,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Churn Risk (No Orders > 6 Months)",
                 "difficulty": "Hard",
                 "company": "SaaS",
-                "description": "Find customers who ordered previously but have NOT placed an order in the last 6 months (assuming 'today' is 2025-12-11).",
+                "description": "Find customers who ordered previously but have NOT placed an order in the last 6 months (assuming 'today' is 2025-12-11). Show customer_name and their last order date aliased as 'last_order'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT customer_name, MAX(order_date) as last_order FROM orders GROUP BY customer_name HAVING last_order < date('2025-12-11', '-6 months');",
                 "topic": "Retention & Churn"
@@ -1895,7 +1895,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Cohort Retention Analysis",
                 "difficulty": "Hard",
                 "company": "SaaS",
-                "description": "For each customer, find their 'cohort month' (the calendar month of their first-ever order). Then, for each cohort, count how many distinct customers from that cohort placed at least one more order in a later month.",
+                "description": "For each customer, find their 'cohort month' (the calendar month of their first-ever order). Then, for each cohort, count how many distinct customers from that cohort placed at least one more order in a later month. Show the cohort month aliased as 'cohort_month', cohort size aliased as 'cohort_size', and retained customers aliased as 'retained_customers', ordered by 'cohort_month'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH first_order AS (SELECT customer_name, MIN(strftime('%Y-%m', order_date)) AS cohort_month FROM orders GROUP BY customer_name), repeat_customers AS (SELECT DISTINCT o.customer_name, f.cohort_month FROM orders o JOIN first_order f ON o.customer_name = f.customer_name WHERE strftime('%Y-%m', o.order_date) > f.cohort_month) SELECT f.cohort_month, COUNT(DISTINCT f.customer_name) AS cohort_size, COUNT(DISTINCT r.customer_name) AS retained_customers FROM first_order f LEFT JOIN repeat_customers r ON f.customer_name = r.customer_name AND f.cohort_month = r.cohort_month GROUP BY f.cohort_month ORDER BY f.cohort_month;",
                 "topic": "Cohort Analysis"
@@ -1905,7 +1905,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Department Headcount Growth",
                 "difficulty": "Medium",
                 "company": "HR Analytics",
-                "description": "For each year, show how many employees were hired that year and the cumulative company headcount by the end of that year.",
+                "description": "For each year, show how many employees were hired that year and the cumulative company headcount by the end of that year. Show hire year aliased as 'hire_year', new hires aliased as 'new_hires', and cumulative headcount aliased as 'cumulative_headcount', ordered by 'hire_year'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH yearly_hires AS (SELECT strftime('%Y', hire_date) AS hire_year, COUNT(*) AS new_hires FROM employees GROUP BY hire_year) SELECT hire_year, new_hires, SUM(new_hires) OVER (ORDER BY hire_year) AS cumulative_headcount FROM yearly_hires ORDER BY hire_year;",
                 "topic": "Workforce Analytics"
@@ -1915,7 +1915,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "RFM Customer Segmentation",
                 "difficulty": "Medium",
                 "company": "E-Commerce",
-                "description": "Calculate Recency (days since last order, relative to 2025-12-11), Frequency (total number of orders), and Monetary (total amount spent) for each customer.",
+                "description": "Calculate Recency (days since last order, relative to 2025-12-11), Frequency (total number of orders), and Monetary (total amount spent) for each customer. Show customer_name, recency aliased as 'recency_days', frequency aliased as 'frequency', and monetary aliased as 'monetary', ordered by 'monetary' descending.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT customer_name, CAST(JULIANDAY('2025-12-11') - JULIANDAY(MAX(order_date)) AS INTEGER) AS recency_days, COUNT(*) AS frequency, SUM(amount) AS monetary FROM orders GROUP BY customer_name ORDER BY monetary DESC;",
                 "topic": "Customer Segmentation"
@@ -1925,7 +1925,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Customer Lifecycle Stage",
                 "difficulty": "Medium",
                 "company": "Retail",
-                "description": "Classify each customer as 'New' (exactly 1 order), 'Repeat' (2+ orders with the most recent one within the last 6 months of 2025-12-11), or 'Lapsed' (2+ orders but none in the last 6 months).",
+                "description": "Classify each customer as 'New' (exactly 1 order), 'Repeat' (2+ orders with the most recent one within the last 6 months of 2025-12-11), or 'Lapsed' (2+ orders but none in the last 6 months). Show customer_name and the classification aliased as 'lifecycle_stage', ordered by customer_name.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT customer_name, CASE WHEN COUNT(*) = 1 THEN 'New' WHEN MAX(order_date) >= DATE('2025-12-11', '-6 months') THEN 'Repeat' ELSE 'Lapsed' END AS lifecycle_stage FROM orders GROUP BY customer_name ORDER BY customer_name;",
                 "topic": "Retention & Churn"
@@ -1935,7 +1935,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Employee Tenure Buckets",
                 "difficulty": "Easy",
                 "company": "HR Analytics",
-                "description": "Bucket each employee's tenure (as of 2025-12-11) into '<1 year', '1-3 years', '3-5 years', or '5+ years', and count employees in each bucket.",
+                "description": "Bucket each employee's tenure (as of 2025-12-11) into '<1 year', '1-3 years', '3-5 years', or '5+ years', and count employees in each bucket. Show the bucket aliased as 'tenure_bucket' and count aliased as 'employee_count', ordered by 'employee_count' descending.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH tenure AS (SELECT emp_id, (JULIANDAY('2025-12-11') - JULIANDAY(hire_date)) / 365.0 AS years_tenure FROM employees) SELECT CASE WHEN years_tenure < 1 THEN '<1 year' WHEN years_tenure < 3 THEN '1-3 years' WHEN years_tenure < 5 THEN '3-5 years' ELSE '5+ years' END AS tenure_bucket, COUNT(*) AS employee_count FROM tenure GROUP BY tenure_bucket ORDER BY employee_count DESC;",
                 "topic": "Workforce Analytics"
@@ -1945,7 +1945,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Manager Span of Control",
                 "difficulty": "Easy",
                 "company": "Consulting",
-                "description": "For each manager (excluding rows where manager_id is NULL), count how many employees directly report to them. Only include managers with 3 or more direct reports.",
+                "description": "For each manager (excluding rows where manager_id is NULL), count how many employees directly report to them. Only include managers with 3 or more direct reports. Show manager_id and the direct report count aliased as 'direct_reports', ordered by 'direct_reports' descending.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT manager_id, COUNT(*) AS direct_reports FROM employees WHERE manager_id IS NOT NULL GROUP BY manager_id HAVING COUNT(*) >= 3 ORDER BY direct_reports DESC;",
                 "topic": "Organizational Analytics"
@@ -1955,7 +1955,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Salary Bands per Department",
                 "difficulty": "Medium",
                 "company": "Finance",
-                "description": "For each department, count how many employees fall into each salary band: 'Under 75k', '75k-125k', '125k-175k', or 'Over 175k'.",
+                "description": "For each department, count how many employees fall into each salary band: 'Under 75k', '75k-125k', '125k-175k', or 'Over 175k'. Show dept_id, the band aliased as 'salary_band', and count aliased as 'employee_count', ordered by dept_id and 'salary_band'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT dept_id, CASE WHEN salary < 75000 THEN 'Under 75k' WHEN salary < 125000 THEN '75k-125k' WHEN salary < 175000 THEN '125k-175k' ELSE 'Over 175k' END AS salary_band, COUNT(*) AS employee_count FROM employees GROUP BY dept_id, salary_band ORDER BY dept_id, salary_band;",
                 "topic": "Compensation Analytics"
@@ -1965,7 +1965,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Reporting Chain Depth",
                 "difficulty": "Hard",
                 "company": "Startup",
-                "description": "Using a recursive CTE, calculate how many levels below the top-level manager(s) (manager_id IS NULL) each employee sits, and count employees at each level.",
+                "description": "Using a recursive CTE, calculate how many levels below the top-level manager(s) (manager_id IS NULL) each employee sits, and count employees at each level. Show level and count aliased as 'employee_count', ordered by level.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH RECURSIVE hierarchy AS (SELECT emp_id, manager_id, 0 AS level FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.emp_id, e.manager_id, h.level + 1 FROM employees e JOIN hierarchy h ON e.manager_id = h.emp_id) SELECT level, COUNT(*) AS employee_count FROM hierarchy GROUP BY level ORDER BY level;",
                 "topic": "Organizational Analytics"
@@ -1975,7 +1975,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Average Order Value by Quarter",
                 "difficulty": "Medium",
                 "company": "FinTech",
-                "description": "Calculate the average order value (AOV) for each year-quarter combination.",
+                "description": "Calculate the average order value (AOV) for each year-quarter combination. Show year aliased as 'year', quarter aliased as 'quarter', and average order value aliased as 'avg_order_value', ordered by year and quarter.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT strftime('%Y', order_date) AS year, ((CAST(strftime('%m', order_date) AS INTEGER) - 1) / 3) + 1 AS quarter, AVG(amount) AS avg_order_value FROM orders GROUP BY year, quarter ORDER BY year, quarter;",
                 "topic": "Time Series Analysis"
@@ -1985,7 +1985,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Top Customer per Product Category",
                 "difficulty": "Medium",
                 "company": "Marketing",
-                "description": "Find the single highest-spending customer within each product category.",
+                "description": "Find the single highest-spending customer within each product category. Show product_category, customer_name, and total spent aliased as 'total_spent', ordered by product_category.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT product_category, customer_name, total_spent FROM (SELECT product_category, customer_name, SUM(amount) AS total_spent, ROW_NUMBER() OVER (PARTITION BY product_category ORDER BY SUM(amount) DESC) AS rn FROM orders GROUP BY product_category, customer_name) sub WHERE rn = 1 ORDER BY product_category;",
                 "topic": "Customer Segmentation"
@@ -1995,7 +1995,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Department Salary Variance vs Company Average",
                 "difficulty": "Medium",
                 "company": "HR Analytics",
-                "description": "For each department, show its average salary and how much higher or lower it is than the company-wide average salary.",
+                "description": "For each department, show its average salary and how much higher or lower it is than the company-wide average salary. Show dept_id, department average salary aliased as 'dept_avg_salary', and difference from company average aliased as 'variance_from_company_avg', ordered by 'variance_from_company_avg' descending.",
                 "schema_file": "employees.sql",
                 "expected_sql": "SELECT dept_id, AVG(salary) AS dept_avg_salary, AVG(salary) - (SELECT AVG(salary) FROM employees) AS variance_from_company_avg FROM employees GROUP BY dept_id ORDER BY variance_from_company_avg DESC;",
                 "topic": "Compensation Analytics"
@@ -2005,7 +2005,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "Average Days Between Orders per Customer",
                 "difficulty": "Hard",
                 "company": "E-Commerce",
-                "description": "For customers with at least 2 orders, calculate the average number of days between their consecutive orders.",
+                "description": "For customers with at least 2 orders, calculate the average number of days between their consecutive orders. Show customer_name and average days aliased as 'avg_days_between_orders', ordered by 'avg_days_between_orders'.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH ordered AS (SELECT customer_name, order_date, LAG(order_date) OVER (PARTITION BY customer_name ORDER BY order_date) AS prev_order_date FROM orders) SELECT customer_name, AVG(JULIANDAY(order_date) - JULIANDAY(prev_order_date)) AS avg_days_between_orders FROM ordered WHERE prev_order_date IS NOT NULL GROUP BY customer_name ORDER BY avg_days_between_orders;",
                 "topic": "Advanced Analytics"
@@ -2015,7 +2015,7 @@ ORDER BY total_admissions DESC;""",
                 "title": "New vs Returning Customer Revenue Split",
                 "difficulty": "Hard",
                 "company": "Growth",
-                "description": "For each month, split total revenue between 'New' customers (placing their first-ever order that month) and 'Returning' customers (who had ordered before).",
+                "description": "For each month, split total revenue between 'New' customers (placing their first-ever order that month) and 'Returning' customers (who had ordered before). Show month, new customer revenue aliased as 'new_customer_revenue', and returning customer revenue aliased as 'returning_customer_revenue', ordered by month.",
                 "schema_file": "employees.sql",
                 "expected_sql": "WITH first_order AS (SELECT customer_name, MIN(strftime('%Y-%m', order_date)) AS first_month FROM orders GROUP BY customer_name) SELECT strftime('%Y-%m', o.order_date) AS month, SUM(CASE WHEN strftime('%Y-%m', o.order_date) = f.first_month THEN o.amount ELSE 0 END) AS new_customer_revenue, SUM(CASE WHEN strftime('%Y-%m', o.order_date) != f.first_month THEN o.amount ELSE 0 END) AS returning_customer_revenue FROM orders o JOIN first_order f ON o.customer_name = f.customer_name GROUP BY month ORDER BY month;",
                 "topic": "Business Intelligence"
@@ -2128,7 +2128,7 @@ ORDER BY total_admissions DESC;""",
                 "id": 30,
                 "title": "Total Cost by Province",
                 "difficulty": "Hard",
-                "description": "Calculate the total admission_cost for all patients in each province. Show province_name and total cost.",
+                "description": "Calculate the total admission_cost for all patients in each province. Show province_name and the total cost aliased as 'total_cost'.",
                 "schema_file": "hospital.sql",
                 "expected_sql": "SELECT n.province_name, SUM(a.admission_cost) as total_cost FROM admissions a JOIN patients p ON a.patient_id = p.patient_id JOIN province_names n ON p.province_id = n.province_id GROUP BY n.province_name;",
                 "topic": "Hard"

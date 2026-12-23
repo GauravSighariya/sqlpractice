@@ -326,10 +326,32 @@
     #run-query-btn:hover {
       background-color: #1d4ed8 !important;
     }
+
+    /* Solved question toggle */
+    .solved-toggle {
+      color: #9ca3af;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .solved-toggle:hover {
+      color: #16a34a;
+      background-color: #dcfce7;
+    }
+    .solved-toggle.is-solved {
+      color: #16a34a;
+    }
   </style>
 </head>
 
-<body class="bg-white text-gray-900 h-screen flex flex-col overflow-hidden font-sans">
+<body class="bg-white text-gray-900 h-screen flex flex-col overflow-hidden font-sans" data-set-id="{{ current_set.id|default('sql75') }}">
 
   <!-- Top Navigation Bar -->
   <header class="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4 shrink-0 z-10">
@@ -467,6 +489,7 @@
 
         <div class="p-3 border-b flex items-center justify-between bg-gray-50/50">
           <h2 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Challenges</h2>
+          <span id="sidebar-solved-count" class="text-[10px] font-semibold text-green-600"></span>
         </div>
 
         <!-- Community Stats — compact single-line strip -->
@@ -511,7 +534,8 @@
               <a href="/question/{{ q.slug or get_question_slug(q.title) }}"
                 class="block p-3 rounded-lg border text-left transition-all group/card
                {{ 'bg-white border-primary-200 shadow-sm ring-1 ring-primary-500/20' if q.id == default_question.id else 'border-transparent hover:bg-white hover:shadow-sm text-gray-600' }}"
-                data-question-id="{{ q.id }}"
+                data-question-id="{{ q.id }}" data-question-row
+                data-set-id="{{ current_set.id|default('sql75') }}"
                 data-starter="{{ q.starter_sql|default('-- Write your solution here')|e }}" data-title="{{ q.title|e }}"
                 data-description="{{ q.description|e }}" data-difficulty="{{ q.difficulty|e }}"
                 data-company="{{ q.company|e if q.company else '' }}" onclick="selectQuestion(this); return false;">
@@ -521,10 +545,19 @@
                     class="font-medium text-sm {{ 'text-primary-700' if q.id == default_question.id else 'text-gray-900 group-hover/card:text-primary-600' }}">
                     {{ q.title }}
                   </span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded font-medium 
-                  {{ 'bg-green-100 text-green-700' if q.difficulty == 'Easy' else 
-                     ('bg-yellow-100 text-yellow-700' if q.difficulty == 'Medium' else 'bg-red-100 text-red-700') }}">
-                    {{ q.difficulty.split()[0] if ' ' in q.difficulty else q.difficulty }}
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span class="solved-toggle" role="button" tabindex="0" aria-label="Mark question as completed"
+                      data-solved-toggle data-set-id="{{ current_set.id|default('sql75') }}" data-question-id="{{ q.id }}"
+                      onclick="handleSolvedToggle(event, this)"
+                      onkeydown="if(event.key==='Enter'||event.key===' '){handleSolvedToggle(event, this);}"
+                      title="Mark as completed">
+                      <i class="far fa-circle"></i>
+                    </span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-medium 
+                    {{ 'bg-green-100 text-green-700' if q.difficulty == 'Easy' else 
+                       ('bg-yellow-100 text-yellow-700' if q.difficulty == 'Medium' else 'bg-red-100 text-red-700') }}">
+                      {{ q.difficulty.split()[0] if ' ' in q.difficulty else q.difficulty }}
+                    </span>
                   </span>
                 </div>
                 <div class="flex items-center gap-2">
